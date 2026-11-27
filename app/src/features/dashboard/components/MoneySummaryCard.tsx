@@ -2,10 +2,10 @@ import React from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "@design";
 import { Card, Text, Divider, Icon, Badge } from "../../../components";
-import type { DashboardMockData } from "../mock";
+import type { DashboardData } from "../types";
 
 export type MoneySummaryCardProps = {
-  data: DashboardMockData["money"];
+  data: DashboardData["money"];
   onPress: () => void;
 };
 

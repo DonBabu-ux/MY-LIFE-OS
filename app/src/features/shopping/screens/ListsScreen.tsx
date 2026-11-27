@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -37,17 +37,23 @@ export const ListsScreen: React.FC = () => {
   const [newListBudget, setNewListBudget] = useState("");
 
   const lists = useShoppingStore((state) => state.lists);
+  const hydrateShopping = useShoppingStore((state) => state.hydrateShopping);
   const filterStatus = useShoppingStore((state) => state.filterStatus);
   const setFilterStatus = useShoppingStore((state) => state.setFilterStatus);
   const createList = useShoppingStore((state) => state.createList);
   const getListStats = useShoppingStore((state) => state.getListStats);
 
+  useEffect(() => {
+    hydrateShopping();
+  }, [hydrateShopping]);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    hydrateShopping();
     setTimeout(() => {
       setRefreshing(false);
     }, 600);
-  }, []);
+  }, [hydrateShopping]);
 
   const filteredLists = lists.filter((l) => {
     if (filterStatus === "all") return true;

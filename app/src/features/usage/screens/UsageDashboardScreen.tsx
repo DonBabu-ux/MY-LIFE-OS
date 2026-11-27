@@ -10,7 +10,7 @@
  * Batch 9.1
  */
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -32,6 +32,7 @@ import {
 } from "../../../components";
 import { useUsageStore } from "../state/usageSlice";
 import { formatDuration, APP_CATEGORIES, type AppUsageItem } from "../mock";
+import { getUsageWeekLabels } from "../services/usageService";
 import { Routes } from "../../../navigation/routes";
 
 export const UsageDashboardScreen: React.FC = () => {
@@ -48,6 +49,11 @@ export const UsageDashboardScreen: React.FC = () => {
   const getYesterdayTotalMinutes = useUsageStore((s) => s.getYesterdayTotalMinutes);
   const getWeeklyTrend = useUsageStore((s) => s.getWeeklyTrend);
   const getCategoryBreakdown = useUsageStore((s) => s.getCategoryBreakdown);
+  const hydrateUsage = useUsageStore((s) => s.hydrateUsage);
+
+  useEffect(() => {
+    hydrateUsage();
+  }, [hydrateUsage]);
 
   const todayMinutes = getTodayTotalMinutes();
   const yesterdayMinutes = getYesterdayTotalMinutes();
@@ -76,10 +82,12 @@ export const UsageDashboardScreen: React.FC = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
+    hydrateUsage();
     setTimeout(() => setRefreshing(false), 600);
   };
 
-  const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dayLabels = getUsageWeekLabels();
+  const hasWeeklyData = weeklyTrend.some((minutes) => minutes > 0);
   const maxWeekDay = Math.max(...weeklyTrend, 1);
 
   return (
@@ -222,47 +230,53 @@ export const UsageDashboardScreen: React.FC = () => {
           </View>
 
           {/* 7-Day Bar Chart */}
-          <View style={styles.weekChart}>
-            {weeklyTrend.map((minutes, idx) => {
-              const heightPercent = Math.max(12, Math.round((minutes / maxWeekDay) * 100));
-              const isToday = idx === 3; // Thursday in our mock
-              return (
-                <View key={idx} style={styles.barCol}>
-                  <Text variant="caption" color="textMuted" style={styles.barValueText}>
-                    {Math.round(minutes / 60)}h
-                  </Text>
-                  <View
-                    style={[
-                      styles.barTrack,
-                      { backgroundColor: theme.colors.surfaceAlt },
-                    ]}
-                  >
+          {hasWeeklyData ? (
+            <View style={styles.weekChart}>
+              {weeklyTrend.map((minutes, idx) => {
+                const heightPercent = Math.max(12, Math.round((minutes / maxWeekDay) * 100));
+                const isToday = idx === weeklyTrend.length - 1;
+                return (
+                  <View key={idx} style={styles.barCol}>
+                    <Text variant="caption" color="textMuted" style={styles.barValueText}>
+                      {Math.round(minutes / 60)}h
+                    </Text>
                     <View
                       style={[
-                        styles.barFill,
-                        {
-                          height: `${heightPercent}%`,
-                          backgroundColor: isToday
-                            ? theme.colors.accent
-                            : `${theme.colors.accent}66`,
-                        },
+                        styles.barTrack,
+                        { backgroundColor: theme.colors.surfaceAlt },
                       ]}
-                    />
+                    >
+                      <View
+                        style={[
+                          styles.barFill,
+                          {
+                            height: `${heightPercent}%`,
+                            backgroundColor: isToday
+                              ? theme.colors.accent
+                              : `${theme.colors.accent}66`,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      variant="captionStrong"
+                      style={{
+                        fontSize: 10,
+                        color: isToday ? theme.colors.accent : theme.colors.textMuted,
+                        marginTop: 4,
+                      }}
+                    >
+                      {dayLabels[idx]}
+                    </Text>
                   </View>
-                  <Text
-                    variant="captionStrong"
-                    style={{
-                      fontSize: 10,
-                      color: isToday ? theme.colors.accent : theme.colors.textMuted,
-                      marginTop: 4,
-                    }}
-                  >
-                    {dayLabels[idx]}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text variant="caption" color="textMuted" style={styles.emptyChartText}>
+              No local usage recorded for the last 7 days.
+            </Text>
+          )}
         </Card>
 
         {/* Category Breakdown */}
@@ -455,7 +469,7 @@ export const UsageDashboardScreen: React.FC = () => {
                 App Limits & Focus Rules
               </Text>
               <Text variant="caption" color="textMuted">
-                {activeRulesCount} active limit{activeRulesCount === 1 ? "" : "s"} enforced today
+                {activeRulesCount} active limit{activeRulesCount === 1 ? "" : "s"} configured locally
               </Text>
             </View>
             <Icon
@@ -543,6 +557,10 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     height: 120,
     paddingTop: 10,
+  },
+  emptyChartText: {
+    paddingVertical: 24,
+    textAlign: "center",
   },
   barCol: {
     flex: 1,

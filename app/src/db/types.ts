@@ -216,3 +216,63 @@ export interface SyncConflictRow {
   resolved: number;
   resolution?: string | null;
 }
+
+export interface NotificationScheduleRow {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  channel_id: string;
+  fire_at: string;
+  repeat_rule?: string | null;
+  notification_id: number;
+  payload_json?: string | null;
+  enabled: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GoalRow {
+  id: string;
+  title: string;
+  category: string;
+  target_value: number;
+  current_value: number;
+  unit?: string | null;
+  deadline?: string | null;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavingsContributionRow {
+  id: string;
+  goal_id: string;
+  amount_minor: number;
+  currency: string;
+  note?: string | null;
+  created_at: string;
+}
+
+export interface SubscriptionRow {
+  id: string;
+  name: string;
+  cost_minor: number;
+  currency: string;
+  billing_frequency: string;
+  renewal_date: string;
+  payment_method?: string | null;
+  reminder_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmergencyItemRow {
+  id: string;
+  title: string;
+  category: string;
+  value: string;
+  is_sensitive: number;
+  created_at: string;
+  updated_at: string;
+}

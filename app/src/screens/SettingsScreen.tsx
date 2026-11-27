@@ -20,6 +20,8 @@ import {
   Alert,
 } from "react-native";
 import { useTheme } from "@design";
+import { enableBiometricGate, disableBiometricGate } from "../security/keystore";
+import RNFS from "react-native-fs";
 import {
   Screen,
   Header,
@@ -92,7 +94,7 @@ const SettingRow: React.FC<{
 const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const theme = useTheme();
 
-  const pin = useSettingsStore((s) => s.pin);
+  const pinConfigured = useSettingsStore((s) => Boolean(s.pin));
   const setPin = useSettingsStore((s) => s.setPin);
   const isBiometricEnabled = useSettingsStore((s) => s.isBiometricEnabled);
   const setBiometricEnabled = useSettingsStore((s) => s.setBiometricEnabled);
@@ -132,13 +134,37 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
   };
 
-  const handleExportBackup = () => {
-    const json = exportBackupJson();
-    Alert.alert(
-      "Backup Created",
-      `Encrypted local backup generated successfully.\nSize: ${(json.length / 1024).toFixed(1)} KB\nDestination: Local Storage / Backups`,
-      [{ text: "OK" }]
-    );
+  const handleBiometricToggle = async (enabled: boolean) => {
+    if (enabled) {
+      const available = await enableBiometricGate();
+      if (!available) {
+        Alert.alert(
+          "Biometrics unavailable",
+          "No biometric credential is enrolled on this device, or the device does not support it.",
+        );
+        return;
+      }
+    } else {
+      await disableBiometricGate();
+    }
+    setBiometricEnabled(enabled);
+  };
+
+  const handleExportBackup = async () => {
+    try {
+      const json = exportBackupJson();
+      const directory = `${RNFS.DocumentDirectoryPath}/backups`;
+      await RNFS.mkdir(directory);
+      const path = `${directory}/mylifeos-${Date.now()}.json`;
+      await RNFS.writeFile(path, json, "utf8");
+      Alert.alert(
+        "Local Snapshot Saved",
+        `All local tables were exported.\nSize: ${(json.length / 1024).toFixed(1)} KB\nApp-private storage only. This snapshot is not encrypted.`,
+        [{ text: "OK" }],
+      );
+    } catch {
+      Alert.alert("Backup Failed", "The backup could not be written to app storage.");
+    }
   };
 
   const handleClearData = () => {
@@ -195,7 +221,7 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <SettingRow
               icon="key-outline"
               title="Change Master PIN"
-              subtitle={`Current PIN: ${pin.replace(/./g, "•")}`}
+              subtitle={pinConfigured ? "PIN is set on this device" : "No PIN configured"}
               right={<Icon name="chevron-forward" size={16} color={theme.colors.textSubtle} />}
               onPress={() => {
                 setNewPin("");
@@ -212,7 +238,7 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
               right={
                 <Switch
                   value={isBiometricEnabled}
-                  onValueChange={setBiometricEnabled}
+                  onValueChange={handleBiometricToggle}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />

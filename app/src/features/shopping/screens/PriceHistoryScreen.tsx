@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, StyleSheet, ScrollView, Dimensions } from "react-native";
 import { useRoute, useNavigation, type RouteProp } from "@react-navigation/native";
 import Svg, { Path, Circle, Line, Text as SvgText } from "react-native-svg";
@@ -11,6 +11,7 @@ import {
   Badge,
   StatTile,
   Icon,
+  EmptyState,
 } from "../../../components";
 import type { MoneyStackParamList } from "../../../navigation/types";
 import { useShoppingStore } from "../state/shoppingSlice";
@@ -22,19 +23,29 @@ export const PriceHistoryScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<PriceHistoryRouteProp>();
 
-  const itemKey = route.params?.itemKey ?? "milk_500ml";
+  const itemKey = route.params?.itemKey ?? "";
   const itemName = route.params?.itemName ?? "Item Price History";
 
+  const hydrateShopping = useShoppingStore((state) => state.hydrateShopping);
   const getPriceHistory = useShoppingStore((state) => state.getPriceHistory);
-  let history = getPriceHistory(itemKey);
 
-  // Fallback to sample history if item has no records yet
-  if (!history || history.length === 0) {
-    history = [
-      { id: "h1", item_key: itemKey, price_minor: 6500, currency: "KES", observed_at: "2026-05-10T00:00:00Z", source: "Carrefour" },
-      { id: "h2", item_key: itemKey, price_minor: 7000, currency: "KES", observed_at: "2026-07-15T00:00:00Z", source: "QuickMart" },
-      { id: "h3", item_key: itemKey, price_minor: 7500, currency: "KES", observed_at: "2026-09-22T00:00:00Z", source: "Naivas" },
-    ];
+  useEffect(() => {
+    hydrateShopping();
+  }, [hydrateShopping]);
+
+  const history = getPriceHistory(itemKey);
+
+  if (history.length === 0) {
+    return (
+      <Screen style={styles.container}>
+        <Header title={itemName} subtitle="Historical price trend" showBack />
+        <EmptyState
+          icon={<Icon name="pricetag-outline" size={44} color={theme.colors.textMuted} />}
+          title="No price history yet"
+          description="Mark an item as purchased to record its first local price observation."
+        />
+      </Screen>
+    );
   }
 
   const prices = history.map((h) => h.price_minor / 100);

@@ -1,7 +1,9 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@design";
+import { GlassCard } from "../components/primitives/GlassCard";
 import type { BottomTabParamList } from "./types";
 import { Routes } from "./routes";
 import { Icon } from "../components/primitives/Icon";
@@ -140,13 +142,11 @@ type CustomTabBarProps = {
 
 const CustomTabBar: React.FC<CustomTabBarProps> = ({ state, navigation }) => {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabBarOuter, { backgroundColor: theme.colors.bg }]}>
-      <View style={[styles.tabBar, {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-      }]}>
+    <View style={[styles.tabBarOuter, { paddingBottom: insets.bottom + 8 }]}>
+      <GlassCard intensity="strong" style={styles.tabBar}>
         {state.routes.map((route: any, index: number) => {
           const isFocused = state.index === index;
           const tab = TABS[index];
@@ -192,7 +192,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({ state, navigation }) => {
             </Pressable>
           );
         })}
-      </View>
+      </GlassCard>
     </View>
   );
 };
@@ -214,21 +214,19 @@ export const BottomTabs: React.FC = () => (
 
 const styles = StyleSheet.create({
   tabBarOuter: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
     paddingHorizontal: 12,
-    paddingBottom: Platform.OS === "ios" ? 20 : 6,
     paddingTop: 4,
+    backgroundColor: "transparent",
   },
   tabBar: {
     flexDirection: "row",
-    borderRadius: 22,
-    borderWidth: 1,
-    paddingVertical: 5,
+    borderRadius: 24,
+    paddingVertical: 6,
     paddingHorizontal: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 8,
   },
   tabItem: {
     flex: 1,

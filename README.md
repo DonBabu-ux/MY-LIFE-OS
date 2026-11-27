@@ -81,4 +81,3 @@ mylifeos/
 ## License
 
 UNLICENSED — Private project.
->>>>>>> cd5542b (feat: setup project, fix TypeScript errors, and add OtaKit automated update workflow)

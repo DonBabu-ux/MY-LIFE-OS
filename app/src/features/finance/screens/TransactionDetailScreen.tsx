@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -39,9 +39,14 @@ export const TransactionDetailScreen: React.FC = () => {
 
   const transaction = useFinanceStore((state) => state.getTransactionById(txId));
   const categories = useFinanceStore((state) => state.categories);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
   const getCategoryById = useFinanceStore((state) => state.getCategoryById);
   const updateTransaction = useFinanceStore((state) => state.updateTransaction);
   const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
+
+  useEffect(() => {
+    hydrateFinance();
+  }, [hydrateFinance]);
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -53,6 +58,14 @@ export const TransactionDetailScreen: React.FC = () => {
     transaction ? (transaction.amount_minor / 100).toString() : ""
   );
   const [editCategoryId, setEditCategoryId] = useState(transaction?.category_id ?? null);
+
+  useEffect(() => {
+    if (!transaction) return;
+    setEditMerchant(transaction.merchant ?? "");
+    setEditDescription(transaction.description ?? "");
+    setEditAmountStr((transaction.amount_minor / 100).toString());
+    setEditCategoryId(transaction.category_id ?? null);
+  }, [transaction]);
 
   if (!transaction) {
     return (

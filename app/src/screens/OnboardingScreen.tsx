@@ -3,7 +3,7 @@
  * Flow:
  *  Step 1: Welcome & Offline-first Manifesto
  *  Step 2: Create Master PIN (using PinKeypad)
- *  Step 3: Device Permissions Walkthrough (mock toggles)
+ *  Step 3: Device Permissions Walkthrough (real Android prompts)
  *  Step 4: Sync & Privacy Consent (per-category opt-in)
  *  Step 5: Completion & Launch
  * Batch 12.1
@@ -29,13 +29,14 @@ import {
   Divider,
 } from "../components";
 import { useSettingsStore } from "../state/settingsStore";
+import { requestAppPermission } from "../permissions/requestPermission";
 import { Routes } from "../navigation/routes";
 
 const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const theme = useTheme();
   const completeOnboarding = useSettingsStore((s) => s.completeOnboarding);
   const permissions = useSettingsStore((s) => s.permissions);
-  const togglePermission = useSettingsStore((s) => s.togglePermission);
+  const setPermission = useSettingsStore((s) => s.setPermission);
   const syncCategories = useSettingsStore((s) => s.syncCategories);
   const toggleSyncCategory = useSettingsStore((s) => s.toggleSyncCategory);
 
@@ -87,8 +88,18 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
   };
 
+  const handlePermissionToggle = async (
+    key: keyof typeof permissions,
+  ): Promise<void> => {
+    if (permissions[key]) {
+      setPermission(key, false);
+      return;
+    }
+    await requestAppPermission(key);
+  };
+
   const handleFinish = () => {
-    completeOnboarding(createdPin || "1234");
+    completeOnboarding(createdPin);
     navigation.replace(Routes.Main);
   };
 
@@ -293,7 +304,7 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 </View>
                 <Switch
                   value={permissions.sms}
-                  onValueChange={() => togglePermission("sms")}
+                  onValueChange={() => handlePermissionToggle("sms")}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -316,7 +327,7 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 </View>
                 <Switch
                   value={permissions.location}
-                  onValueChange={() => togglePermission("location")}
+                  onValueChange={() => handlePermissionToggle("location")}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -339,7 +350,7 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 </View>
                 <Switch
                   value={permissions.camera}
-                  onValueChange={() => togglePermission("camera")}
+                  onValueChange={() => handlePermissionToggle("camera")}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -362,7 +373,7 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 </View>
                 <Switch
                   value={permissions.notifications}
-                  onValueChange={() => togglePermission("notifications")}
+                  onValueChange={() => handlePermissionToggle("notifications")}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />

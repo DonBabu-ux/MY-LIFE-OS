@@ -10,7 +10,7 @@
  * Batch 11.1
  */
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -40,6 +40,11 @@ export const ContactsListScreen: React.FC = () => {
   const contacts = useContactsStore((s) => s.contacts);
   const duplicatePairs = useContactsStore((s) => s.duplicatePairs);
   const toggleStarred = useContactsStore((s) => s.toggleStarred);
+  const hydrateContacts = useContactsStore((s) => s.hydrateContacts);
+
+  useEffect(() => {
+    hydrateContacts();
+  }, [hydrateContacts]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLabel, setSelectedLabel] = useState("All");
@@ -292,7 +297,7 @@ export const ContactsListScreen: React.FC = () => {
               No Contacts Found
             </Text>
             <Text variant="caption" color="textMuted" style={{ marginTop: 4 }}>
-              Try adjusting your search query or label filters
+              No local contact snapshots to show. Try adjusting your search or label filters.
             </Text>
           </View>
         }

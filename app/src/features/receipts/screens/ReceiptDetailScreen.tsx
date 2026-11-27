@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -38,11 +38,18 @@ export const ReceiptDetailScreen: React.FC = () => {
   const receiptId = route.params?.id;
 
   const receipt = useReceiptsStore((state) => state.getReceiptById(receiptId));
+  const hydrateReceipts = useReceiptsStore((state) => state.hydrateReceipts);
   const updateReceipt = useReceiptsStore((state) => state.updateReceipt);
   const deleteReceipt = useReceiptsStore((state) => state.deleteReceipt);
 
   const categories = useFinanceStore((state) => state.categories);
   const transactions = useFinanceStore((state) => state.transactions);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
+
+  useEffect(() => {
+    hydrateReceipts();
+    hydrateFinance();
+  }, [hydrateReceipts, hydrateFinance]);
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showRawOcr, setShowRawOcr] = useState(false);
@@ -53,6 +60,14 @@ export const ReceiptDetailScreen: React.FC = () => {
   const [editAmountStr, setEditAmountStr] = useState(
     receipt?.amount_minor ? (receipt.amount_minor / 100).toString() : ""
   );
+
+  useEffect(() => {
+    if (!receipt) return;
+    setEditMerchant(receipt.merchant ?? "");
+    setEditAmountStr(
+      receipt.amount_minor ? (receipt.amount_minor / 100).toString() : ""
+    );
+  }, [receipt]);
 
   if (!receipt) {
     return (

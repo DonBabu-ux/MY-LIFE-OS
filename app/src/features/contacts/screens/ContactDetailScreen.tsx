@@ -17,6 +17,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Linking,
+  Share,
 } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTheme } from "@design";
@@ -31,6 +33,7 @@ import {
   Button,
 } from "../../../components";
 import { useContactsStore } from "../state/contactsSlice";
+import { Routes } from "../../../navigation/routes";
 import type { MoreStackParamList } from "../../../navigation/types";
 
 type DetailRoute = RouteProp<MoreStackParamList, "ContactDetail">;
@@ -85,8 +88,54 @@ export const ContactDetailScreen: React.FC = () => {
     );
   };
 
-  const handleAction = (type: string, target?: string) => {
-    Alert.alert(type, target ? `${type}: ${target}` : `Simulating ${type}...`);
+  const openExternal = async (url: string, label: string): Promise<void> => {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert(label, `No app is available to handle ${label.toLowerCase()}.`);
+    }
+  };
+
+  const handleCall = (number?: string): void => {
+    if (!number) return;
+    void openExternal(`tel:${number}`, "Call");
+  };
+
+  const handleMessage = (number?: string): void => {
+    if (!number) return;
+    void openExternal(`sms:${number}`, "Message");
+  };
+
+  const handleEmail = (address?: string): void => {
+    if (!address) return;
+    void openExternal(`mailto:${address}`, "Email");
+  };
+
+  const handleShare = async (): Promise<void> => {
+    const lines = [
+      `${contact.firstName} ${contact.lastName}`.trim(),
+      ...contact.phones.map((phone) => `${phone.label}: ${phone.number}`),
+      ...contact.emails.map((email) => `${email.label}: ${email.address}`),
+    ];
+    try {
+      await Share.share({ message: lines.join("\n") });
+    } catch {
+      // User cancellation is not an error worth reporting.
+    }
+  };
+
+  const openLinkedNote = (id: string): void => {
+    navigation.navigate(Routes.Main, {
+      screen: Routes.TabVault,
+      params: { screen: Routes.NoteEditor, params: { id } },
+    });
+  };
+
+  const openLinkedDiary = (id: string): void => {
+    navigation.navigate(Routes.Main, {
+      screen: Routes.TabVault,
+      params: { screen: Routes.DiaryEditor, params: { id } },
+    });
   };
 
   return (
@@ -143,7 +192,7 @@ export const ContactDetailScreen: React.FC = () => {
           <View style={styles.quickActionsRow}>
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => handleAction("Call", contact.phones[0]?.number)}
+              onPress={() => handleCall(contact.phones[0]?.number)}
               style={styles.quickActionBtn}
             >
               <View
@@ -161,7 +210,7 @@ export const ContactDetailScreen: React.FC = () => {
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => handleAction("Message", contact.phones[0]?.number)}
+              onPress={() => handleMessage(contact.phones[0]?.number)}
               style={styles.quickActionBtn}
             >
               <View
@@ -179,7 +228,7 @@ export const ContactDetailScreen: React.FC = () => {
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => handleAction("Email", contact.emails[0]?.address)}
+              onPress={() => handleEmail(contact.emails[0]?.address)}
               style={styles.quickActionBtn}
             >
               <View
@@ -197,7 +246,7 @@ export const ContactDetailScreen: React.FC = () => {
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => handleAction("Share Contact")}
+              onPress={() => void handleShare()}
               style={styles.quickActionBtn}
             >
               <View
@@ -233,7 +282,7 @@ export const ContactDetailScreen: React.FC = () => {
                     </Text>
                   </View>
                   <TouchableOpacity
-                    onPress={() => handleAction("Call", p.number)}
+                    onPress={() => handleCall(p.number)}
                     style={styles.rowActionBtn}
                   >
                     <Icon name="call-outline" size={18} color={theme.colors.accent} />
@@ -262,7 +311,7 @@ export const ContactDetailScreen: React.FC = () => {
                     </Text>
                   </View>
                   <TouchableOpacity
-                    onPress={() => handleAction("Email", e.address)}
+                    onPress={() => handleEmail(e.address)}
                     style={styles.rowActionBtn}
                   >
                     <Icon name="mail-outline" size={18} color={theme.colors.accent} />
@@ -300,7 +349,7 @@ export const ContactDetailScreen: React.FC = () => {
                 <TouchableOpacity
                   key={note.id}
                   activeOpacity={0.7}
-                  onPress={() => handleAction("Open Note", note.title)}
+                  onPress={() => openLinkedNote(note.id)}
                   style={[
                     styles.linkedItem,
                     { backgroundColor: theme.colors.surfaceAlt },
@@ -345,7 +394,7 @@ export const ContactDetailScreen: React.FC = () => {
                 <TouchableOpacity
                   key={entry.id}
                   activeOpacity={0.7}
-                  onPress={() => handleAction("Open Diary Entry", entry.title)}
+                  onPress={() => openLinkedDiary(entry.id)}
                   style={[
                     styles.linkedItem,
                     { backgroundColor: theme.colors.surfaceAlt },

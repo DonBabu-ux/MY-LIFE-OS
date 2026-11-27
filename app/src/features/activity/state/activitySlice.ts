@@ -1,17 +1,22 @@
 /**
- * Activity Zustand store (mock, in-memory)
+ * Activity Zustand store backed by local SQLite data.
  */
 
 import { create } from "zustand";
+import { v4 as uuidv4 } from "uuid";
 import {
   mockTodayActivity,
-  mockWeeklyActivity,
-  mockActivityHistory,
-  mockWorkouts,
   type ActivityToday,
   type ActivityDay,
   type WorkoutItem,
 } from "../mock";
+import {
+  applyStepsTargetToDays,
+  hydrateActivityData,
+  persistLocationEnabled,
+  persistStepsTarget,
+  persistWorkouts,
+} from "../services/activityService";
 
 interface ActivityState {
   today: ActivityToday;
@@ -21,50 +26,87 @@ interface ActivityState {
   isLocationEnabled: boolean;
 
   // Actions
+  hydrateActivity: (now?: Date) => void;
   toggleLocation: (val?: boolean) => void;
   updateStepsTarget: (target: number) => void;
   addWorkout: (item: Omit<WorkoutItem, "id">) => void;
+
+  // Selectors
   getWeeklyAverageSteps: () => number;
   getDaysGoalReachedThisMonth: () => number;
 }
 
+const emptyToday = (): ActivityToday => ({
+  ...mockTodayActivity,
+  hourlySteps: [...mockTodayActivity.hourlySteps],
+});
+
 export const useActivityStore = create<ActivityState>((set, get) => ({
-  today: mockTodayActivity,
-  weekly: mockWeeklyActivity,
-  history: mockActivityHistory,
-  workouts: mockWorkouts,
-  isLocationEnabled: true,
+  today: emptyToday(),
+  weekly: [],
+  history: [],
+  workouts: [],
+  isLocationEnabled: false,
+
+  hydrateActivity: (now) => {
+    let data: Omit<ActivityState, "hydrateActivity" | "toggleLocation" | "updateStepsTarget" | "addWorkout" | "getWeeklyAverageSteps" | "getDaysGoalReachedThisMonth">;
+    try {
+      data = hydrateActivityData(now);
+    } catch {
+      data = {
+        today: emptyToday(),
+        weekly: [],
+        history: [],
+        workouts: [],
+        isLocationEnabled: false,
+      };
+    }
+    set(data);
+  },
 
   toggleLocation: (val) => {
-    set((state) => ({
-      isLocationEnabled: typeof val === "boolean" ? val : !state.isLocationEnabled,
-    }));
+    const next = typeof val === "boolean" ? val : !get().isLocationEnabled;
+    persistLocationEnabled(next);
+    set({ isLocationEnabled: next });
   },
 
   updateStepsTarget: (target) => {
+    const nextTarget = Math.max(0, Math.round(target));
+    persistStepsTarget(nextTarget);
     set((state) => ({
-      today: { ...state.today, stepsTarget: target },
+      today: { ...state.today, stepsTarget: nextTarget },
+      weekly: applyStepsTargetToDays(state.weekly, nextTarget),
+      history: applyStepsTargetToDays(state.history, nextTarget),
     }));
   },
 
   addWorkout: (item) => {
-    const newWorkout: WorkoutItem = {
-      ...item,
-      id: `workout_${Date.now()}`,
-    };
-    set((state) => ({
-      workouts: [newWorkout, ...state.workouts],
-    }));
+    const newWorkout: WorkoutItem = { ...item, id: uuidv4() };
+    const nextWorkouts = [newWorkout, ...get().workouts];
+    persistWorkouts(nextWorkouts);
+    set({ workouts: nextWorkouts });
   },
 
   getWeeklyAverageSteps: () => {
     const weekly = get().weekly;
     if (weekly.length === 0) return 0;
-    const total = weekly.reduce((sum, d) => sum + d.steps, 0);
+    const total = weekly.reduce((sum, day) => sum + day.steps, 0);
     return Math.round(total / weekly.length);
   },
 
   getDaysGoalReachedThisMonth: () => {
-    return get().history.filter((d) => d.goalAchieved).length;
+    return get().history.filter((day) => day.goalAchieved).length;
   },
 }));
+
+/** Named entry point for central post-bootstrap hydration. */
+export const hydrateActivity = (now?: Date): void => {
+  useActivityStore.getState().hydrateActivity(now);
+};
+
+// The database may not be open at import time; central wiring calls this again.
+try {
+  hydrateActivity();
+} catch {
+  // Keep neutral empty state when local data is unavailable.
+}

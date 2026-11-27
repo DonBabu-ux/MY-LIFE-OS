@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -32,15 +32,22 @@ export const ReceiptImportScreen: React.FC = () => {
   const { show: showToast } = useToast();
 
   const addReceipt = useReceiptsStore((state) => state.addReceipt);
+  const hydrateReceipts = useReceiptsStore((state) => state.hydrateReceipts);
   const addTransaction = useFinanceStore((state) => state.addTransaction);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
+
+  useEffect(() => {
+    hydrateReceipts();
+    hydrateFinance();
+  }, [hydrateReceipts, hydrateFinance]);
 
   const [selectedSource, setSelectedSource] = useState<ImportSource | null>("camera");
   const [isProcessing, setIsProcessing] = useState(false);
   const [extracted, setExtracted] = useState(true);
 
-  // Extracted fields
-  const [merchant, setMerchant] = useState("QuickMart Supermarket");
-  const [amountStr, setAmountStr] = useState("3450.00");
+  // User-entered receipt fields
+  const [merchant, setMerchant] = useState("");
+  const [amountStr, setAmountStr] = useState("");
   const [createLedgerTx, setCreateLedgerTx] = useState(true);
 
   const handleSourceSelect = (source: ImportSource) => {
@@ -49,12 +56,16 @@ export const ReceiptImportScreen: React.FC = () => {
     setTimeout(() => {
       setIsProcessing(false);
       setExtracted(true);
-      showToast("OCR extracted 4 items and total", "success");
+      showToast("Receipt source selected", "success");
     }, 700);
   };
 
   const handleSave = () => {
     const amount = parseFloat(amountStr);
+    if (!merchant.trim()) {
+      showToast("Please enter a merchant", "danger");
+      return;
+    }
     if (isNaN(amount) || amount <= 0) {
       showToast("Please enter a valid amount", "danger");
       return;
@@ -70,17 +81,10 @@ export const ReceiptImportScreen: React.FC = () => {
 
     // 1. Add receipt
     const newReceipt = addReceipt({
-      merchant,
+      merchant: merchant.trim(),
       amount_minor: amountMinor,
       source: sourceEnum,
-      category_id: "cat-2", // Groceries
-      extracted_text: `${merchant.toUpperCase()}\nTEL: 0712-345678\n4 ITEMS\nTOTAL: KES ${amount.toFixed(2)}`,
-      items: [
-        { name: "Fresh Milk 500ml", quantity: 2, unit_price_minor: 7500 },
-        { name: "Brown Bread 400g", quantity: 1, unit_price_minor: 8500 },
-        { name: "Sugar 2kg", quantity: 1, unit_price_minor: 32000 },
-        { name: "Washing Powder 3kg", quantity: 1, unit_price_minor: 289500 },
-      ],
+      extracted_text: `${merchant.trim().toUpperCase()}\nTOTAL: KES ${amount.toFixed(2)}`,
     });
 
     // 2. Optionally create ledger transaction
@@ -89,10 +93,9 @@ export const ReceiptImportScreen: React.FC = () => {
         type: TransactionType.Expense,
         amount_minor: amountMinor,
         currency: "KES",
-        merchant,
-        category_id: "cat-2",
+        merchant: merchant.trim(),
         receipt_id: newReceipt.id,
-        description: "Scanned paper receipt purchase",
+        description: "Receipt import",
       });
     }
 
@@ -102,7 +105,7 @@ export const ReceiptImportScreen: React.FC = () => {
 
   return (
     <Screen style={styles.container}>
-      <Header title="Scan & Import Receipt" subtitle="Offline on-device OCR" showBack />
+      <Header title="Scan & Import Receipt" subtitle="Local receipt entry" showBack />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Source Selection Cards */}
@@ -153,13 +156,13 @@ export const ReceiptImportScreen: React.FC = () => {
               <Icon name="scan" size={16} color={theme.colors.accent} />
               <Text variant="bodyStrong">
                 {selectedSource === "camera"
-                  ? "Camera Frame (Capture Disabled in Demo)"
+                  ? "Camera Source Selected"
                   : selectedSource === "gallery"
-                  ? "Photo Selected"
-                  : "Document Picked"}
+                  ? "Gallery Source Selected"
+                  : "Document Source Selected"}
               </Text>
             </View>
-            <Badge label="Local OCR" tone="success" />
+            <Badge label="Local" tone="success" />
           </View>
 
           {/* Simulated scanning frame */}
@@ -167,7 +170,7 @@ export const ReceiptImportScreen: React.FC = () => {
             <View style={[styles.scannerBeam, { backgroundColor: theme.colors.accent }]} />
             <Icon name="receipt" size={60} color={theme.colors.textSubtle} />
             <Text variant="caption" color="textMuted" style={{ marginTop: 12 }}>
-              {isProcessing ? "Processing with on-device Tesseract..." : "Receipt bounds detected"}
+              {isProcessing ? "Preparing receipt form..." : "Manual receipt details"}
             </Text>
           </View>
         </Card>
@@ -176,8 +179,8 @@ export const ReceiptImportScreen: React.FC = () => {
         {extracted && (
           <Card style={styles.fieldsCard} padding="md">
             <View style={styles.fieldsHeader}>
-              <Text variant="h3">Parsed Information</Text>
-              <Badge label="94% Confidence" tone="neutral" />
+              <Text variant="h3">Receipt Details</Text>
+              <Badge label="Manual Entry" tone="neutral" />
             </View>
 
             <Input

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { writeLocalBackup } from "../services/backup/localBackup";
 import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "@design";
 import { Screen, Header, Text, Icon, Badge, Card, Divider } from "../components";
@@ -15,16 +16,19 @@ export const MoreHubScreen: React.FC = () => {
   const permissions = useSettingsStore((s) => s.permissions);
   const grantedCount = Object.values(permissions).filter(Boolean).length;
   const totalPermissions = Object.keys(permissions).length;
-  const exportBackupJson = useSettingsStore((s) => s.exportBackupJson);
   const lastBackupTime = useSettingsStore((s) => s.lastBackupTime);
 
-  const handleExportBackup = () => {
-    const json = exportBackupJson();
-    Alert.alert(
-      "Sovereign Backup Created",
-      `Encrypted local backup generated successfully.\nSize: ${(json.length / 1024).toFixed(1)} KB\nDestination: Local Offline Vault`,
-      [{ text: "OK" }]
-    );
+  const handleExportBackup = async () => {
+    try {
+      const { bytes } = await writeLocalBackup();
+      Alert.alert(
+        "Local Snapshot Saved",
+        `All local tables were exported.\nSize: ${(bytes / 1024).toFixed(1)} KB\nApp-private storage only. This snapshot is not encrypted.`,
+        [{ text: "OK" }],
+      );
+    } catch {
+      Alert.alert("Export Failed", "The snapshot could not be written to app storage.");
+    }
   };
 
   return (
@@ -81,6 +85,27 @@ export const MoreHubScreen: React.FC = () => {
                 </Text>
                 <Text variant="caption" color="textMuted">
                   Master PIN, Auto-Lock, Theme, Appearance & Sync
+                </Text>
+              </View>
+              <Icon name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            </TouchableOpacity>
+
+            <Divider />
+
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={() => navigation.navigate(Routes.Search)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.actionIconBox, { backgroundColor: "#8B5CF620" }]}>
+                <Icon name="search" size={20} color="#8B5CF6" />
+              </View>
+              <View style={styles.actionTextCol}>
+                <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
+                  Global Search
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  Find notes, money, tasks, receipts and contacts locally
                 </Text>
               </View>
               <Icon name="chevron-forward" size={16} color={theme.colors.textMuted} />

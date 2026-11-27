@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -34,16 +34,22 @@ export const TransactionsListScreen: React.FC = () => {
   const transactions = useFinanceStore((state) => state.transactions);
   const categories = useFinanceStore((state) => state.categories);
   const filter = useFinanceStore((state) => state.filter);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
   const setFilter = useFinanceStore((state) => state.setFilter);
   const resetFilter = useFinanceStore((state) => state.resetFilter);
   const getCategoryById = useFinanceStore((state) => state.getCategoryById);
 
+  useEffect(() => {
+    hydrateFinance();
+  }, [hydrateFinance]);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    hydrateFinance();
     setTimeout(() => {
       setRefreshing(false);
     }, 600);
-  }, []);
+  }, [hydrateFinance]);
 
   // Filtered transactions
   const filteredTransactions = useMemo(() => {

@@ -9,6 +9,7 @@ export const Routes = {
   Main: "Main",
   Settings: "Settings",
   Updates: "Updates",
+  Search: "Search",
   NotFound: "NotFound",
   Playground: "Playground",
 

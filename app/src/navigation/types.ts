@@ -9,6 +9,7 @@ export type RootStackParamList = {
   Main: NavigatorScreenParams<BottomTabParamList>;
   Settings: undefined;
   Updates: undefined;
+  Search: undefined;
   NotFound: undefined;
   Playground: undefined;
 };

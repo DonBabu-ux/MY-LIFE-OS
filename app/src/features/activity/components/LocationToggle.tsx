@@ -19,19 +19,19 @@ export const LocationToggle: React.FC<LocationToggleProps> = ({ compact = false 
   const isEnabled = useActivityStore((s) => s.isLocationEnabled);
   const toggleLocation = useActivityStore((s) => s.toggleLocation);
 
-  const [permissionStatus, setPermissionStatus] = useState<"granted" | "denied">("granted");
+  const [permissionNoticeSeen, setPermissionNoticeSeen] = useState(false);
 
   const handleToggle = (value: boolean) => {
-    if (value && permissionStatus === "denied") {
+    if (value && !permissionNoticeSeen) {
       Alert.alert(
         "Location Permission",
-        "Activity tracking requires location access for route and distance calculation. Would you like to enable it?",
+        "This switch only stores a local preference. MyLifeOS needs Android location permission before any route data can be used.",
         [
           { text: "Cancel", style: "cancel" },
           {
-            text: "Allow Location",
+            text: "Got it",
             onPress: () => {
-              setPermissionStatus("granted");
+              setPermissionNoticeSeen(true);
               toggleLocation(true);
             },
           },
@@ -52,7 +52,7 @@ export const LocationToggle: React.FC<LocationToggleProps> = ({ compact = false 
             color={isEnabled ? theme.colors.accent : theme.colors.textMuted}
           />
           <Text variant="captionStrong" color={isEnabled ? "text" : "textMuted"}>
-            GPS Route Tracking
+            Route Tracking Preference
           </Text>
         </View>
         <Switch
@@ -94,13 +94,13 @@ export const LocationToggle: React.FC<LocationToggleProps> = ({ compact = false 
               Location Services
             </Text>
             <Badge
-              label={isEnabled ? "GPS Ready" : "Off"}
+              label={isEnabled ? "Preference On" : "Off"}
               variant={isEnabled ? "success" : "neutral"}
               size="small"
             />
           </View>
           <Text variant="caption" color="textMuted" style={{ marginTop: 2 }}>
-            Enhances route accuracy & distance metrics
+            Requires Android location permission before any route data is used
           </Text>
         </View>
 
@@ -119,7 +119,7 @@ export const LocationToggle: React.FC<LocationToggleProps> = ({ compact = false 
         <View style={styles.infoRow}>
           <Icon name="battery-charging-outline" size={14} color={theme.colors.success} />
           <Text variant="caption" color="textSubtle" style={{ fontSize: 11 }}>
-            Battery optimized • Updates only while actively moving
+            No background tracking without an explicit Android permission
           </Text>
         </View>
       )}

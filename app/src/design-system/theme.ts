@@ -14,7 +14,16 @@ export type Theme = {
   spacing: typeof spacing;
   radii: typeof radii;
   shadows: Shadows;
-  motion: { timing: typeof timing; springs: typeof springs };
+  motion: {
+    timing: Record<
+      keyof typeof timing,
+      { duration: number; easing: (typeof timing)[keyof typeof timing]["easing"] }
+    >;
+    springs: Record<
+      keyof typeof springs,
+      { damping: number; stiffness: number; mass: number }
+    >;
+  };
 };
 
 export const lightTheme: Theme = {

@@ -1,6 +1,7 @@
 /**
- * Registers SyncEngine and restores pending queue from storage.
+ * Offline-first bootstrap. Sync remains opt-in per category and never blocks
+ * local functionality. No network calls are made here.
  */
 export const initSync = async (): Promise<void> => {
-  // Stubbed for frontend-first milestone. Sync engine queue attaches in Sync batch.
+  return;
 };

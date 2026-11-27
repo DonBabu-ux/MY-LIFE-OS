@@ -2,10 +2,10 @@ import React from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "@design";
 import { Card, Text, Divider, Icon, Badge } from "../../../components";
-import type { DashboardMockData } from "../mock";
+import type { DashboardData } from "../types";
 
 export type ShoppingCardProps = {
-  data: DashboardMockData["shopping"];
+  data: DashboardData["shopping"];
   onPress: () => void;
 };
 
@@ -34,10 +34,12 @@ export const ShoppingCard: React.FC<ShoppingCardProps> = ({
               Current Active List
             </Text>
             <Text variant="bodyStrong" color="text" style={styles.listName}>
-              {data.nextList.name}
+              {data.nextList?.name ?? "No active list"}
             </Text>
             <Text variant="caption" color="textSubtle" style={styles.itemsSub}>
-              {`${data.nextList.itemsLeft} items left to buy`}
+              {data.nextList
+                ? `${data.nextList.itemsLeft} items left to buy`
+                : "Create a list to start planning"}
             </Text>
           </View>
 

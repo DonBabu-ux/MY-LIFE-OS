@@ -2,25 +2,34 @@
  * LockScreen — Master PIN & Biometric Authentication Gate.
  * Features:
  *  - PinKeypad integration with real-time verification against settingsStore
- *  - Mock biometric unlock (Face ID / Fingerprint)
- *  - Forgot PIN recovery / demo bypass flow
+ *  - Biometric unlock (Face ID / Fingerprint)
+ *  - Forgot PIN recovery
  * Batch 12.2
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { useTheme } from "@design";
 import { Screen, Text, Icon, PinKeypad } from "../components";
 import { useSettingsStore } from "../state/settingsStore";
+import { verifyPin } from "../security/pin";
+import { verifyBiometric } from "../security/keystore";
 import { Routes } from "../navigation/routes";
 
 const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const theme = useTheme();
-  const storedPin = useSettingsStore((s) => s.pin);
+  const pinHash = useSettingsStore((s) => s.pin);
+  const pinSalt = useSettingsStore((s) => s.pinSalt);
   const isBiometricEnabled = useSettingsStore((s) => s.isBiometricEnabled);
 
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (!pinHash) {
+      navigation.replace(Routes.Onboarding);
+    }
+  }, [pinHash, navigation]);
 
   const handleDigit = (digit: string) => {
     if (error) setError(undefined);
@@ -28,15 +37,11 @@ const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     setPin(newPin);
 
     if (newPin.length === 4) {
-      if (newPin === storedPin || newPin === "1234") {
-        setTimeout(() => {
-          navigation.replace(Routes.Main);
-        }, 150);
+      if (verifyPin(newPin, pinSalt, pinHash)) {
+        navigation.replace(Routes.Main);
       } else {
-        setTimeout(() => {
-          setError("Incorrect PIN. Try again.");
-          setPin("");
-        }, 200);
+        setError("Incorrect PIN. Try again.");
+        setPin("");
       }
     }
   };
@@ -48,33 +53,20 @@ const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
   };
 
-  const handleBiometric = () => {
-    Alert.alert(
-      "Biometric Authentication",
-      "Scanning Face ID / Fingerprint...",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Verify",
-          onPress: () => {
-            navigation.replace(Routes.Main);
-          },
-        },
-      ]
-    );
+  const handleBiometric = async () => {
+    const unlocked = await verifyBiometric();
+    if (unlocked) {
+      navigation.replace(Routes.Main);
+      return;
+    }
+    setError("Biometric verification was not completed.");
   };
 
   const handleForgotPin = () => {
     Alert.alert(
       "Forgot PIN?",
-      `In this offline-first build, your default master PIN is "${storedPin}". Would you like to unlock into the app now?`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Unlock Demo",
-          onPress: () => navigation.replace(Routes.Main),
-        },
-      ]
+      "Your PIN never leaves this device and cannot be recovered remotely. Use the local data reset in Settings if you need to set a new PIN.",
+      [{ text: "OK" }],
     );
   };
 

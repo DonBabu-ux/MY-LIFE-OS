@@ -11,7 +11,7 @@
  * Batch 10.1
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -44,14 +44,21 @@ export const ActivityDashboardScreen: React.FC = () => {
   const weekly = useActivityStore((s) => s.weekly);
   const workouts = useActivityStore((s) => s.workouts);
   const getWeeklyAverageSteps = useActivityStore((s) => s.getWeeklyAverageSteps);
+  const hydrateActivity = useActivityStore((s) => s.hydrateActivity);
+
+  useEffect(() => {
+    hydrateActivity();
+  }, [hydrateActivity]);
 
   const stepRatio = today.stepsTarget > 0 ? today.steps / today.stepsTarget : 0;
   const weeklyAvg = getWeeklyAverageSteps();
   const maxWeeklySteps = Math.max(...weekly.map((d) => d.steps), today.stepsTarget);
   const maxHourSteps = Math.max(...today.hourlySteps, 1);
+  const hasHourlySteps = today.hourlySteps.some((count) => count > 0);
 
   const onRefresh = () => {
     setRefreshing(true);
+    hydrateActivity();
     setTimeout(() => setRefreshing(false), 500);
   };
 
@@ -166,7 +173,7 @@ export const ActivityDashboardScreen: React.FC = () => {
                 {today.caloriesBurned} <Text variant="caption" color="textMuted">kcal</Text>
               </Text>
               <Text variant="caption" color="textMuted">
-                Calories
+                Calories (no data)
               </Text>
             </View>
           </View>
@@ -190,42 +197,48 @@ export const ActivityDashboardScreen: React.FC = () => {
             />
           </View>
 
-          <View style={styles.hourlyChart}>
-            {today.hourlySteps.map((steps, h) => {
-              const heightPercent =
-                steps === 0 ? 3 : Math.max(8, Math.round((steps / maxHourSteps) * 100));
-              return (
-                <View key={h} style={styles.hourBarCol}>
-                  <View
-                    style={[
-                      styles.hourBarTrack,
-                      { backgroundColor: theme.colors.surfaceAlt },
-                    ]}
-                  >
+          {hasHourlySteps ? (
+            <View style={styles.hourlyChart}>
+              {today.hourlySteps.map((steps, h) => {
+                const heightPercent =
+                  steps === 0 ? 3 : Math.max(8, Math.round((steps / maxHourSteps) * 100));
+                return (
+                  <View key={h} style={styles.hourBarCol}>
                     <View
                       style={[
-                        styles.hourBarFill,
-                        {
-                          height: `${heightPercent}%`,
-                          backgroundColor:
-                            steps > 800 ? theme.colors.accent : `${theme.colors.accent}66`,
-                        },
+                        styles.hourBarTrack,
+                        { backgroundColor: theme.colors.surfaceAlt },
                       ]}
-                    />
-                  </View>
-                  {(h === 0 || h === 6 || h === 12 || h === 18 || h === 23) && (
-                    <Text
-                      variant="caption"
-                      color="textSubtle"
-                      style={styles.hourMarker}
                     >
-                      {h}h
-                    </Text>
-                  )}
-                </View>
-              );
-            })}
-          </View>
+                      <View
+                        style={[
+                          styles.hourBarFill,
+                          {
+                            height: `${heightPercent}%`,
+                            backgroundColor:
+                              steps > 800 ? theme.colors.accent : `${theme.colors.accent}66`,
+                          },
+                        ]}
+                      />
+                    </View>
+                    {(h === 0 || h === 6 || h === 12 || h === 18 || h === 23) && (
+                      <Text
+                        variant="caption"
+                        color="textSubtle"
+                        style={styles.hourMarker}
+                      >
+                        {h}h
+                      </Text>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text variant="caption" color="textMuted" style={styles.emptyChartText}>
+              No hourly step data is recorded on this device.
+            </Text>
+          )}
         </Card>
 
         {/* 7-Day Weekly Trend */}
@@ -250,60 +263,66 @@ export const ActivityDashboardScreen: React.FC = () => {
           </View>
 
           {/* Bar Chart */}
-          <View style={styles.weeklyChart}>
-            {weekly.map((day, idx) => {
-              const heightPercent = Math.max(
-                12,
-                Math.round((day.steps / maxWeeklySteps) * 100)
-              );
-              const isToday = idx === weekly.length - 1;
+          {weekly.length > 0 ? (
+            <View style={styles.weeklyChart}>
+              {weekly.map((day, idx) => {
+                const heightPercent = Math.max(
+                  12,
+                  Math.round((day.steps / maxWeeklySteps) * 100)
+                );
+                const isToday = idx === weekly.length - 1;
 
-              return (
-                <View key={day.date} style={styles.weeklyBarCol}>
-                  <Text variant="caption" color="textMuted" style={{ fontSize: 9 }}>
-                    {(day.steps / 1000).toFixed(1)}k
-                  </Text>
-                  <View
-                    style={[
-                      styles.weeklyBarTrack,
-                      { backgroundColor: theme.colors.surfaceAlt },
-                    ]}
-                  >
+                return (
+                  <View key={day.date} style={styles.weeklyBarCol}>
+                    <Text variant="caption" color="textMuted" style={{ fontSize: 9 }}>
+                      {(day.steps / 1000).toFixed(1)}k
+                    </Text>
                     <View
                       style={[
-                        styles.weeklyBarFill,
-                        {
-                          height: `${heightPercent}%`,
-                          backgroundColor: day.goalAchieved
-                            ? theme.colors.success
-                            : isToday
-                            ? theme.colors.accent
-                            : `${theme.colors.accent}66`,
-                        },
+                        styles.weeklyBarTrack,
+                        { backgroundColor: theme.colors.surfaceAlt },
                       ]}
-                    />
+                    >
+                      <View
+                        style={[
+                          styles.weeklyBarFill,
+                          {
+                            height: `${heightPercent}%`,
+                            backgroundColor: day.goalAchieved
+                              ? theme.colors.success
+                              : isToday
+                              ? theme.colors.accent
+                              : `${theme.colors.accent}66`,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      variant="captionStrong"
+                      style={{
+                        fontSize: 11,
+                        color: isToday ? theme.colors.text : theme.colors.textMuted,
+                        marginTop: 4,
+                      }}
+                    >
+                      {day.dayLabel}
+                    </Text>
                   </View>
-                  <Text
-                    variant="captionStrong"
-                    style={{
-                      fontSize: 11,
-                      color: isToday ? theme.colors.text : theme.colors.textMuted,
-                      marginTop: 4,
-                    }}
-                  >
-                    {day.dayLabel}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text variant="caption" color="textMuted" style={styles.emptyChartText}>
+              No local activity days recorded in the last 7 days.
+            </Text>
+          )}
         </Card>
 
         {/* Recent Workouts */}
         {workouts.length > 0 && (
           <Card style={styles.sectionCard}>
             <Text variant="title" color="text" style={{ marginBottom: 12 }}>
-              Today's Workouts
+              Saved Workouts
             </Text>
 
             <View style={styles.workoutsList}>
@@ -463,6 +482,10 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     height: 85,
     paddingTop: 6,
+  },
+  emptyChartText: {
+    paddingVertical: 20,
+    textAlign: "center",
   },
   hourBarCol: {
     flex: 1,

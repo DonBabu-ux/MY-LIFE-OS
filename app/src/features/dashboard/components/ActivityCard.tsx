@@ -2,10 +2,10 @@ import React from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "@design";
 import { Card, Text, Divider, Icon, ProgressRing } from "../../../components";
-import type { DashboardMockData } from "../mock";
+import type { DashboardData } from "../types";
 
 export type ActivityCardProps = {
-  data: DashboardMockData["activity"];
+  data: DashboardData["activity"];
   onPress: () => void;
 };
 

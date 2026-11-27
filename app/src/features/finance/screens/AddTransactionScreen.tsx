@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -28,7 +28,12 @@ export const AddTransactionScreen: React.FC = () => {
   const { show: showToast } = useToast();
 
   const categories = useFinanceStore((state) => state.categories);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
   const addTransaction = useFinanceStore((state) => state.addTransaction);
+
+  useEffect(() => {
+    hydrateFinance();
+  }, [hydrateFinance]);
 
   const [type, setType] = useState<TransactionType>(TransactionType.Expense);
   const [amountStr, setAmountStr] = useState<string>("0");

@@ -8,7 +8,7 @@
  * Batch 9.3
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -43,6 +43,11 @@ export const FocusRulesScreen: React.FC = () => {
   const focusRules = useUsageStore((s) => s.focusRules);
   const toggleFocusRule = useUsageStore((s) => s.toggleFocusRule);
   const deleteFocusRule = useUsageStore((s) => s.deleteFocusRule);
+  const hydrateUsage = useUsageStore((s) => s.hydrateUsage);
+
+  useEffect(() => {
+    hydrateUsage();
+  }, [hydrateUsage]);
 
   const activeCount = focusRules.filter((r) => r.isEnabled).length;
 
@@ -107,13 +112,13 @@ export const FocusRulesScreen: React.FC = () => {
                 {activeCount} of {focusRules.length} Rules Active
               </Text>
               <Text variant="caption" color="textMuted">
-                Automated app blocking & reminders
+                Local limits and reminders. Enforcement requires Android support.
               </Text>
             </View>
           </View>
 
           <Badge
-            label={activeCount > 0 ? "Protected" : "Inactive"}
+            label={activeCount > 0 ? "Configured" : "Inactive"}
             variant={activeCount > 0 ? "success" : "neutral"}
             size="small"
           />

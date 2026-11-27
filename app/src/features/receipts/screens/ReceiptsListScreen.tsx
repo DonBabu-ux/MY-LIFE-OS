@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -34,6 +34,7 @@ export const ReceiptsListScreen: React.FC = () => {
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
 
   const viewMode = useReceiptsStore((state) => state.viewMode);
+  const hydrateReceipts = useReceiptsStore((state) => state.hydrateReceipts);
   const setViewMode = useReceiptsStore((state) => state.setViewMode);
   const filter = useReceiptsStore((state) => state.filter);
   const setFilter = useReceiptsStore((state) => state.setFilter);
@@ -42,14 +43,19 @@ export const ReceiptsListScreen: React.FC = () => {
   const activeDuplicate = useReceiptsStore((state) => state.activeDuplicate);
   const resolveDuplicate = useReceiptsStore((state) => state.resolveDuplicate);
 
+  useEffect(() => {
+    hydrateReceipts();
+  }, [hydrateReceipts]);
+
   const receipts = getFilteredReceipts();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    hydrateReceipts();
     setTimeout(() => {
       setRefreshing(false);
     }, 600);
-  }, []);
+  }, [hydrateReceipts]);
 
   const handleResolveDuplicate = (action: "keep_both" | "merge" | "ignore") => {
     resolveDuplicate(action);
@@ -65,10 +71,10 @@ export const ReceiptsListScreen: React.FC = () => {
 
   const categoryFilters = [
     { label: "All", categoryId: undefined },
-    { label: "Groceries", categoryId: "cat-2" },
-    { label: "Dining", categoryId: "cat-1" },
-    { label: "Fuel", categoryId: "cat-3" },
-    { label: "Health", categoryId: "cat-6" },
+    { label: "Food", categoryId: "cat-food" },
+    { label: "Transport", categoryId: "cat-transport" },
+    { label: "Shopping", categoryId: "cat-shopping" },
+    { label: "Health", categoryId: "cat-health" },
   ];
 
   return (

@@ -1,6 +1,6 @@
 ﻿import "react-native-gesture-handler";
-import React from "react";
-import { StatusBar } from "react-native";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, StatusBar, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
@@ -10,6 +10,8 @@ import { ThemeProvider, useTheme } from "@design";
 import { ToastProvider } from "@components/feedback";
 import { RootNavigator } from "@navigation/RootNavigator";
 import { linking } from "@navigation/linking";
+import { bootstrap } from "./src/bootstrap/index";
+import { useSettingsStore } from "./src/state/settingsStore";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,14 +38,121 @@ const ThemedShell: React.FC = () => {
   );
 };
 
+const BootScreen: React.FC = () => {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 14,
+        backgroundColor: theme.colors.bg,
+      }}
+    >
+      <ActivityIndicator size="large" color={theme.colors.accent} />
+    </View>
+  );
+};
+
+const BootstrapErrorScreen: React.FC<{
+  failedSteps: string[];
+  onRetry: () => void;
+}> = ({ failedSteps, onRetry }) => {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 16,
+        padding: 24,
+        backgroundColor: theme.colors.bg,
+      }}
+    >
+      <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: "700" }}>
+        MyLifeOS could not start
+      </Text>
+      <Text
+        style={{
+          color: theme.colors.textMuted,
+          fontSize: 14,
+          textAlign: "center",
+          lineHeight: 20,
+        }}
+      >
+        Your local data has not been changed. Check that this build has Android
+        storage and Keystore access, then try again.
+      </Text>
+      {failedSteps.length > 0 ? (
+        <Text style={{ color: theme.colors.textSubtle, fontSize: 12 }}>
+          Failed step: {failedSteps.join(", ")}
+        </Text>
+      ) : null}
+      <View
+        style={{
+          marginTop: 8,
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+          borderRadius: theme.radii.md,
+          backgroundColor: theme.colors.accent,
+        }}
+      >
+        <Text
+          onPress={onRetry}
+          style={{ color: "#fff", fontSize: 15, fontWeight: "700" }}
+        >
+          Retry startup
+        </Text>
+      </View>
+    </View>
+  );
+};
+
 const App: React.FC = () => {
+  const [phase, setPhase] = useState<"booting" | "ready" | "error">("booting");
+  const [failedSteps, setFailedSteps] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const themeMode = useSettingsStore((s) => s.themeMode);
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion);
+
+  useEffect(() => {
+    let mounted = true;
+    void bootstrap().then((result) => {
+      if (!mounted) return;
+      if (result.ok) {
+        setFailedSteps([]);
+        setPhase("ready");
+        return;
+      }
+      setFailedSteps(result.errors.map((error) => error.split(":")[0]));
+      setPhase("error");
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [attempt]);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
+          <ThemeProvider override={themeMode} reducedMotion={reducedMotion}>
             <ToastProvider>
-              <ThemedShell />
+              {phase === "ready" ? (
+                <ThemedShell />
+              ) : phase === "error" ? (
+                <BootstrapErrorScreen
+                  failedSteps={failedSteps}
+                  onRetry={() => {
+                    setPhase("booting");
+                    setAttempt((value) => value + 1);
+                  }}
+                />
+              ) : (
+                <BootScreen />
+              )}
             </ToastProvider>
           </ThemeProvider>
         </QueryClientProvider>

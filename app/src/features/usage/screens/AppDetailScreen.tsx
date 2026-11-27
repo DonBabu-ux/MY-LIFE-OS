@@ -10,7 +10,7 @@
  * Batch 9.2
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -38,6 +38,7 @@ import {
   APP_CATEGORIES,
   type AppCategory,
 } from "../mock";
+import { getUsageWeekLabels } from "../services/usageService";
 import type { MoreStackParamList } from "../../../navigation/types";
 
 type AppDetailRoute = RouteProp<MoreStackParamList, "AppDetail">;
@@ -55,6 +56,11 @@ export const AppDetailScreen: React.FC = () => {
   const updateAppCategory = useUsageStore((s) => s.updateAppCategory);
   const getFocusRuleByAppId = useUsageStore((s) => s.getFocusRuleByAppId);
   const toggleFocusRule = useUsageStore((s) => s.toggleFocusRule);
+  const hydrateUsage = useUsageStore((s) => s.hydrateUsage);
+
+  useEffect(() => {
+    hydrateUsage();
+  }, [hydrateUsage]);
 
   const app = getAppById(appId);
   const focusRule = getFocusRuleByAppId(appId);
@@ -80,12 +86,18 @@ export const AppDetailScreen: React.FC = () => {
   const catCfg = APP_CATEGORIES[app.category];
 
   // Hourly stats
+  const hasHourlyData = app.hourlyMinutes.some((minutes) => minutes > 0);
   const maxHourMinute = Math.max(...app.hourlyMinutes, 1);
-  const peakHourIdx = app.hourlyMinutes.indexOf(Math.max(...app.hourlyMinutes));
-  const peakHourStr = `${peakHourIdx}:00 - ${peakHourIdx + 1}:00`;
+  const peakHourIdx = hasHourlyData
+    ? app.hourlyMinutes.indexOf(Math.max(...app.hourlyMinutes))
+    : -1;
+  const peakHourStr = hasHourlyData
+    ? `${peakHourIdx}:00 - ${peakHourIdx + 1}:00`
+    : "No hourly data recorded";
 
   // Weekly stats
-  const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dayLabels = getUsageWeekLabels();
+  const hasWeeklyData = app.weeklyMinutes.some((minutes) => minutes > 0);
   const maxWeeklyMinute = Math.max(...app.weeklyMinutes, 1);
   const weeklyAvg = Math.round(
     app.weeklyMinutes.reduce((a, b) => a + b, 0) / (app.weeklyMinutes.length || 1)
@@ -262,50 +274,56 @@ export const AppDetailScreen: React.FC = () => {
           </View>
 
           {/* 24 Vertical Bars */}
-          <View style={styles.hourlyChart}>
-            {app.hourlyMinutes.map((mins, h) => {
-              const heightPercent =
-                mins === 0
-                  ? 4
-                  : Math.max(10, Math.round((mins / maxHourMinute) * 100));
-              const isPeak = h === peakHourIdx && mins > 0;
+          {hasHourlyData ? (
+            <View style={styles.hourlyChart}>
+              {app.hourlyMinutes.map((mins, h) => {
+                const heightPercent =
+                  mins === 0
+                    ? 4
+                    : Math.max(10, Math.round((mins / maxHourMinute) * 100));
+                const isPeak = hasHourlyData && h === peakHourIdx && mins > 0;
 
-              return (
-                <View key={h} style={styles.hourBarCol}>
-                  <View
-                    style={[
-                      styles.hourBarTrack,
-                      { backgroundColor: theme.colors.surfaceAlt },
-                    ]}
-                  >
+                return (
+                  <View key={h} style={styles.hourBarCol}>
                     <View
                       style={[
-                        styles.hourBarFill,
-                        {
-                          height: `${heightPercent}%`,
-                          backgroundColor: isPeak
-                            ? theme.colors.accent
-                            : mins > 0
-                            ? app.color
-                            : "transparent",
-                        },
+                        styles.hourBarTrack,
+                        { backgroundColor: theme.colors.surfaceAlt },
                       ]}
-                    />
-                  </View>
-                  {/* Show hour labels at intervals: 0, 6, 12, 18, 23 */}
-                  {(h === 0 || h === 6 || h === 12 || h === 18 || h === 23) && (
-                    <Text
-                      variant="caption"
-                      color="textSubtle"
-                      style={styles.hourLabelText}
                     >
-                      {h}h
-                    </Text>
-                  )}
-                </View>
-              );
-            })}
-          </View>
+                      <View
+                        style={[
+                          styles.hourBarFill,
+                          {
+                            height: `${heightPercent}%`,
+                            backgroundColor: isPeak
+                              ? theme.colors.accent
+                              : mins > 0
+                              ? app.color
+                              : "transparent",
+                          },
+                        ]}
+                      />
+                    </View>
+                    {/* Show hour labels at intervals: 0, 6, 12, 18, 23 */}
+                    {(h === 0 || h === 6 || h === 12 || h === 18 || h === 23) && (
+                      <Text
+                        variant="caption"
+                        color="textSubtle"
+                        style={styles.hourLabelText}
+                      >
+                        {h}h
+                      </Text>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text variant="caption" color="textMuted" style={styles.emptyChartText}>
+              No hourly distribution is available from the device.
+            </Text>
+          )}
         </Card>
 
         {/* 7-Day Weekly History */}
@@ -321,50 +339,56 @@ export const AppDetailScreen: React.FC = () => {
             </View>
           </View>
 
-          <View style={styles.weeklyChart}>
-            {app.weeklyMinutes.map((mins, idx) => {
-              const heightPercent = Math.max(
-                10,
-                Math.round((mins / maxWeeklyMinute) * 100)
-              );
-              const isToday = idx === 3;
-              return (
-                <View key={idx} style={styles.weeklyBarCol}>
-                  <Text variant="caption" color="textMuted" style={{ fontSize: 9 }}>
-                    {formatDuration(mins)}
-                  </Text>
-                  <View
-                    style={[
-                      styles.weeklyBarTrack,
-                      { backgroundColor: theme.colors.surfaceAlt },
-                    ]}
-                  >
+          {hasWeeklyData ? (
+            <View style={styles.weeklyChart}>
+              {app.weeklyMinutes.map((mins, idx) => {
+                const heightPercent = Math.max(
+                  10,
+                  Math.round((mins / maxWeeklyMinute) * 100)
+                );
+                const isToday = idx === app.weeklyMinutes.length - 1;
+                return (
+                  <View key={idx} style={styles.weeklyBarCol}>
+                    <Text variant="caption" color="textMuted" style={{ fontSize: 9 }}>
+                      {formatDuration(mins)}
+                    </Text>
                     <View
                       style={[
-                        styles.weeklyBarFill,
-                        {
-                          height: `${heightPercent}%`,
-                          backgroundColor: isToday
-                            ? app.color
-                            : `${app.color}77`,
-                        },
+                        styles.weeklyBarTrack,
+                        { backgroundColor: theme.colors.surfaceAlt },
                       ]}
-                    />
+                    >
+                      <View
+                        style={[
+                          styles.weeklyBarFill,
+                          {
+                            height: `${heightPercent}%`,
+                            backgroundColor: isToday
+                              ? app.color
+                              : `${app.color}77`,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      variant="captionStrong"
+                      style={{
+                        fontSize: 11,
+                        color: isToday ? theme.colors.text : theme.colors.textMuted,
+                        marginTop: 4,
+                      }}
+                    >
+                      {dayLabels[idx]}
+                    </Text>
                   </View>
-                  <Text
-                    variant="captionStrong"
-                    style={{
-                      fontSize: 11,
-                      color: isToday ? theme.colors.text : theme.colors.textMuted,
-                      marginTop: 4,
-                    }}
-                  >
-                    {dayLabels[idx]}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text variant="caption" color="textMuted" style={styles.emptyChartText}>
+              No local history recorded for this app.
+            </Text>
+          )}
         </Card>
 
         {/* App Limit / Focus Rule Section */}
@@ -592,6 +616,10 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     height: 100,
     paddingTop: 8,
+  },
+  emptyChartText: {
+    paddingVertical: 20,
+    textAlign: "center",
   },
   hourBarCol: {
     flex: 1,

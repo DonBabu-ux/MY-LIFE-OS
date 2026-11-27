@@ -1,12 +1,26 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { View, StyleSheet, RefreshControl, ScrollView, TouchableOpacity } from "react-native";
+import React from "react";
+import {
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  View,
+  RefreshControl,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "@design";
-import { Screen, Header, Badge, Skeleton, Card, Icon, Text } from "../../../components";
+import {
+  Screen,
+  Header,
+  Badge,
+  Card,
+  Icon,
+  Text,
+  GlassCard,
+} from "../../../components";
 import { Routes } from "../../../navigation/routes";
-import { mockDashboardData, type DashboardMockData } from "../mock";
 import { PermissionsModal } from "../../../permissions";
 import { useSettingsStore } from "../../../state/settingsStore";
+import { useDashboard } from "../hooks/useDashboard";
 import {
   MoneySummaryCard,
   PlannerCard,
@@ -16,67 +30,85 @@ import {
   VaultCard,
 } from "../components";
 
+const QUICK_ACTIONS = [
+  {
+    label: "Expense",
+    icon: "arrow-down-circle-outline",
+    tab: Routes.TabMoney,
+    screen: Routes.AddTransaction,
+  },
+  {
+    label: "Income",
+    icon: "arrow-up-circle-outline",
+    tab: Routes.TabMoney,
+    screen: Routes.AddTransaction,
+  },
+  {
+    label: "Task",
+    icon: "checkbox-outline",
+    tab: Routes.TabPlan,
+    screen: Routes.DayView,
+  },
+  {
+    label: "Note",
+    icon: "document-outline",
+    tab: Routes.TabVault,
+    screen: Routes.NoteEditor,
+  },
+  {
+    label: "Diary",
+    icon: "book-outline",
+    tab: Routes.TabVault,
+    screen: Routes.DiaryEditor,
+  },
+  {
+    label: "Shopping",
+    icon: "cart-outline",
+    tab: Routes.TabMoney,
+    screen: Routes.ShoppingLists,
+  },
+  {
+    label: "Reminder",
+    icon: "alarm-outline",
+    tab: Routes.TabPlan,
+    screen: Routes.Upcoming,
+  },
+  {
+    label: "Event",
+    icon: "calendar-outline",
+    tab: Routes.TabPlan,
+    screen: Routes.DayView,
+  },
+] as const;
+
 export const DashboardScreen: React.FC = () => {
   const theme = useTheme();
   const navigation = useNavigation<any>();
-
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [data, setData] = useState<DashboardMockData | null>(null);
-  const [permissionsModalVisible, setPermissionsModalVisible] = useState(false);
-
+  const { data, refreshing, refresh } = useDashboard();
   const hasPromptedPermissions = useSettingsStore((s) => s.hasPromptedPermissions);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setData(mockDashboardData);
-      setLoading(false);
-    }, 700); // Simulate initial loading skeleton
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setData({ ...mockDashboardData });
-      setRefreshing(false);
-    }, 800);
-  }, []);
-
-  if (loading || !data) {
-    return (
-      <Screen style={styles.container}>
-        <Header
-          title="Loading..."
-          subtitle="Syncing local database"
-          right={<Badge label="Offline" variant="neutral" size="small" />}
-        />
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          {[1, 2, 3, 4].map((key) => (
-            <Card key={key} style={styles.skeletonCard} padding="md">
-              <Skeleton width="40%" height={24} style={{ marginBottom: 12 }} />
-              <Skeleton width="70%" height={36} style={{ marginBottom: 16 }} />
-              <Skeleton width="100%" height={16} />
-            </Card>
-          ))}
-        </ScrollView>
-      </Screen>
-    );
-  }
+  const [permissionsModalVisible, setPermissionsModalVisible] = React.useState(false);
 
   return (
-    <Screen style={styles.container}>
+    <Screen style={styles.container} padded={false}>
       <Header
         title={data.greeting}
         subtitle={data.formattedDate}
         right={
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={styles.headerRight}>
             <Badge label="Offline" variant="neutral" size="small" />
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate(Routes.Search)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel="Search local data"
+            >
+              <Icon name="search" size={20} color={theme.colors.text} />
+            </TouchableOpacity>
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => navigation.navigate(Routes.Settings)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel="Settings"
             >
               <Icon name="settings-outline" size={20} color={theme.colors.text} />
             </TouchableOpacity>
@@ -84,24 +116,39 @@ export const DashboardScreen: React.FC = () => {
         }
       />
 
+      {/* Dynamic Island-inspired contextual pill */}
+      <View style={{ paddingHorizontal: 16 }}>
+        <GlassCard intensity="subtle" style={styles.island}>
+          <Icon name="shield-checkmark-outline" size={16} color={theme.colors.success} />
+          <Text variant="caption" color="textMuted">
+            Your data stays on this device
+          </Text>
+          <Text variant="captionStrong" color="accent">
+            M.Y.O.S.
+          </Text>
+        </GlassCard>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={onRefresh}
+            onRefresh={refresh}
             tintColor={theme.colors.accent}
             colors={[theme.colors.accent]}
           />
         }
       >
-        {/* Sovereign Permissions Prompt Banner */}
         {!hasPromptedPermissions && (
           <Card
             style={[
               styles.permissionBanner,
-              { backgroundColor: `${theme.colors.accent}14`, borderColor: `${theme.colors.accent}40` },
+              {
+                backgroundColor: `${theme.colors.accent}14`,
+                borderColor: `${theme.colors.accent}40`,
+              },
             ]}
           >
             <View style={styles.permissionBannerRow}>
@@ -109,14 +156,11 @@ export const DashboardScreen: React.FC = () => {
                 <Icon name="shield-checkmark" size={20} color="#FFF" />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
-                    Setup App Permissions
-                  </Text>
-                  <Badge label="Required" variant="accent" size="small" />
-                </View>
+                <Text variant="bodyStrong" color="text">
+                  Set up permissions
+                </Text>
                 <Text variant="caption" color="textMuted">
-                  Grant camera, reminders & offline GPS to activate full OS features.
+                  Enable only the features you want to use. Nothing is requested upfront.
                 </Text>
               </View>
             </View>
@@ -126,52 +170,89 @@ export const DashboardScreen: React.FC = () => {
               activeOpacity={0.8}
             >
               <Text variant="captionStrong" style={{ color: "#FFF" }}>
-                Review & Grant Permissions ›
+                Review permissions
               </Text>
             </TouchableOpacity>
           </Card>
         )}
 
-        {/* 1. Money Card */}
+        <GlassCard intensity="regular" style={styles.quickPanel}>
+          <Text variant="h3" color="text" style={styles.quickTitle}>
+            Quick actions
+          </Text>
+          <View style={styles.quickGrid}>
+            {QUICK_ACTIONS.map((action) => (
+              <TouchableOpacity
+                key={action.label}
+                style={styles.quickItem}
+                activeOpacity={0.75}
+                onPress={() =>
+                  navigation.navigate(action.tab, { screen: action.screen })
+                }
+              >
+                <View style={[styles.quickIcon, { backgroundColor: `${theme.colors.accent}1A` }]}>
+                  <Icon name={action.icon} size={19} color={theme.colors.accent} />
+                </View>
+                <Text variant="caption" color="textMuted">
+                  {action.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </GlassCard>
+
         <MoneySummaryCard
           data={data.money}
           onPress={() => navigation.navigate(Routes.TabMoney)}
         />
-
-        {/* 2. Planner Card */}
         <PlannerCard
           data={data.planner}
           onPress={() => navigation.navigate(Routes.TabPlan)}
         />
-
-        {/* 3. Phone Usage Card */}
         <UsageCard
           data={data.phoneUsage}
           onPress={() => navigation.navigate(Routes.TabMore)}
         />
-
-        {/* 4. Activity Card */}
         <ActivityCard
           data={data.activity}
           onPress={() =>
             navigation.navigate(Routes.TabMore, { screen: Routes.ActivityDashboard })
           }
         />
-
-        {/* 5. Shopping Card */}
         <ShoppingCard
           data={data.shopping}
           onPress={() => navigation.navigate(Routes.TabMoney)}
         />
-
-        {/* 6. Vault Card */}
         <VaultCard
           data={data.vault}
           onPress={() => navigation.navigate(Routes.TabVault)}
         />
+
+        {data.vault.latestDiary && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate(Routes.TabVault, { screen: Routes.DiaryTimeline })
+            }
+          >
+            <Card style={styles.diaryShortcut} padding="md">
+              <View style={styles.diaryRow}>
+                <Icon name="calendar-text-outline" size={18} color={theme.colors.accent} />
+                <View style={{ flex: 1 }}>
+                  <Text variant="bodyStrong" color="text">
+                    Latest diary entry
+                  </Text>
+                  <Text variant="caption" color="textMuted">
+                    {data.vault.latestDiary.title} · {data.vault.latestDiary.entryDate}
+                  </Text>
+                </View>
+                <Icon name="chevron-forward" size={16} color={theme.colors.textMuted} />
+              </View>
+            </Card>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
-      {/* Permissions Modal */}
       <PermissionsModal
         visible={permissionsModalVisible}
         onClose={() => setPermissionsModalVisible(false)}
@@ -181,16 +262,21 @@ export const DashboardScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  container: { flex: 1 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  island: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 6,
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 32,
+    paddingTop: 8,
+    paddingBottom: 112,
     gap: 12,
-  },
-  skeletonCard: {
-    marginBottom: 12,
   },
   permissionBanner: {
     padding: 14,
@@ -215,6 +301,32 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 10,
     borderRadius: 10,
+  },
+  quickPanel: { marginBottom: 4 },
+  quickTitle: { marginBottom: 12 },
+  quickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
+  },
+  quickItem: {
+    width: "23%",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 4,
+  },
+  quickIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  diaryShortcut: { marginBottom: 4 },
+  diaryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
 });
 

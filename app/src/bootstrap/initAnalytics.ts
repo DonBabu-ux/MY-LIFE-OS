@@ -1,6 +1,6 @@
 /**
- * Initializes local privacy-first event telemetry (strictly on-device).
+ * Local-only analytics bootstrap. No telemetry is transmitted.
  */
 export const initAnalytics = async (): Promise<void> => {
-  // Stubbed for frontend-first milestone. Local event buffer attaches in Analytics batch.
+  return;
 };

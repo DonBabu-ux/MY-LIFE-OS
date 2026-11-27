@@ -2,10 +2,10 @@ import React from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "@design";
 import { Card, Text, Divider, Icon, Badge, ProgressRing } from "../../../components";
-import type { DashboardMockData } from "../mock";
+import type { DashboardData } from "../types";
 
 export type PlannerCardProps = {
-  data: DashboardMockData["planner"];
+  data: DashboardData["planner"];
   onPress: () => void;
 };
 

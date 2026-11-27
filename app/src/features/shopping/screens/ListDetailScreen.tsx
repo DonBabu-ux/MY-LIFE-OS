@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -21,6 +21,7 @@ import {
 import type { MoneyStackParamList } from "../../../navigation/types";
 import { Routes } from "../../../navigation/routes";
 import { useShoppingStore } from "../state/shoppingSlice";
+import { useFinanceStore } from "../../finance/state/financeSlice";
 import { BudgetBar } from "../components/BudgetBar";
 import { AddItemSheet } from "../components/AddItemSheet";
 import { LinkToTransactionSheet } from "../components/LinkToTransactionSheet";
@@ -39,6 +40,8 @@ export const ListDetailScreen: React.FC = () => {
   const listId = route.params?.id;
 
   const list = useShoppingStore((state) => state.getListById(listId));
+  const hydrateShopping = useShoppingStore((state) => state.hydrateShopping);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
   const getItemsByListId = useShoppingStore((state) => state.getItemsByListId);
   const getListStats = useShoppingStore((state) => state.getListStats);
   const addItem = useShoppingStore((state) => state.addItem);
@@ -48,6 +51,11 @@ export const ListDetailScreen: React.FC = () => {
   const linkItemToTransaction = useShoppingStore((state) => state.linkItemToTransaction);
   const updateList = useShoppingStore((state) => state.updateList);
   const deleteList = useShoppingStore((state) => state.deleteList);
+
+  useEffect(() => {
+    hydrateShopping();
+    hydrateFinance();
+  }, [hydrateShopping, hydrateFinance]);
 
   const [showAddSheet, setShowAddSheet] = useState(false);
   const [showLinkSheet, setShowLinkSheet] = useState(false);

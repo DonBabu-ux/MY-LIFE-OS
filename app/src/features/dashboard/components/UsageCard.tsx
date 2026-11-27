@@ -2,10 +2,10 @@ import React from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "@design";
 import { Card, Text, Divider, Icon, Sparkline } from "../../../components";
-import type { DashboardMockData } from "../mock";
+import type { DashboardData } from "../types";
 
 export type UsageCardProps = {
-  data: DashboardMockData["phoneUsage"];
+  data: DashboardData["phoneUsage"];
   onPress: () => void;
 };
 
@@ -43,10 +43,18 @@ export const UsageCard: React.FC<UsageCardProps> = ({
               {screenTimeText}
             </Text>
             <View style={styles.topAppRow}>
-              <Icon name={data.topApp.icon} size={14} color={theme.colors.accent} />
-              <Text variant="captionStrong" color="text">
-                {`${data.topApp.name} (${Math.floor(data.topApp.durationMinutes / 60)}h ${data.topApp.durationMinutes % 60}m)`}
-              </Text>
+              {data.topApp ? (
+                <>
+                  <Icon name={data.topApp.icon} size={14} color={theme.colors.accent} />
+                  <Text variant="captionStrong" color="text">
+                    {`${data.topApp.name} (${Math.floor(data.topApp.durationMinutes / 60)}h ${data.topApp.durationMinutes % 60}m)`}
+                  </Text>
+                </>
+              ) : (
+                <Text variant="caption" color="textMuted">
+                  {data.source === "unavailable" ? "Usage access not enabled" : "No app usage recorded"}
+                </Text>
+              )}
             </View>
           </View>
 

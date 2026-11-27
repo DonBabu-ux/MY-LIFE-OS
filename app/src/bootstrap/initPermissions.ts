@@ -1,6 +1,7 @@
 /**
- * Inspects initial permission grant statuses and loads into local state.
+ * Permissions are deliberately requested only when a feature is enabled.
+ * This bootstrap step is intentionally a no-op.
  */
 export const initPermissions = async (): Promise<void> => {
-  // Stubbed for frontend-first milestone. Android runtime checks attach in Permissions batch.
+  return;
 };

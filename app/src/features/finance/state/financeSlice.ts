@@ -1,8 +1,15 @@
 import { create } from "zustand";
 import { v4 as uuidv4 } from "uuid";
-import { TransactionType, SourceType } from "@shared/enums";
+import { TransactionType, SourceType, CategoryKind } from "@shared/enums";
 import type { Transaction, Category } from "@shared/entities";
-import { initialMockTransactions, mockCategories } from "../mock";
+import { categoryRepository } from "@db/repositories/categoryRepository";
+import { transactionRepository } from "@db/repositories/transactionRepository";
+import type { TransactionRow } from "@db/types";
+import {
+  mapCategoryRow,
+  mapTransactionRow,
+  transactionRowPatch,
+} from "../services/financePersistence";
 
 export type FinanceFilter = {
   type: TransactionType | "all";
@@ -16,6 +23,7 @@ export type FinanceState = {
   filter: FinanceFilter;
 
   // Actions
+  hydrateFinance: () => void;
   setFilter: (filter: Partial<FinanceFilter>) => void;
   resetFilter: () => void;
   addTransaction: (data: {
@@ -61,11 +69,27 @@ export type FinanceState = {
 };
 
 export const useFinanceStore = create<FinanceState>((set, get) => ({
-  transactions: initialMockTransactions,
-  categories: mockCategories,
+  transactions: [],
+  categories: [],
   filter: {
     type: "all",
     search: "",
+  },
+
+  hydrateFinance: () => {
+    try {
+      const transactionRows = transactionRepository.findAll();
+      const categoryRows = categoryRepository.all();
+      set({
+        transactions: transactionRows
+          .map(mapTransactionRow)
+          .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)),
+        categories: categoryRows.map(mapCategoryRow),
+      });
+    } catch {
+      // The database may not be open yet; screens call this again on mount.
+      set({ transactions: [], categories: [] });
+    }
   },
 
   setFilter: (newFilter) =>
@@ -80,8 +104,8 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
 
   addTransaction: (data) => {
     const now = new Date().toISOString();
-    const newTx: Transaction = {
-      id: `tx-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    const row: TransactionRow = {
+      id: uuidv4(),
       type: data.type,
       amount_minor: data.amount_minor,
       currency: data.currency ?? "KES",
@@ -96,7 +120,11 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
       version: 1,
       created_at: now,
       updated_at: now,
+      deleted_at: null,
     };
+
+    transactionRepository.create(row);
+    const newTx = mapTransactionRow(row);
 
     set((state) => ({
       transactions: [newTx, ...state.transactions],
@@ -105,24 +133,36 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     return newTx;
   },
 
-  updateTransaction: (id, updates) =>
-    set((state) => ({
-      transactions: state.transactions.map((tx) =>
-        tx.id === id
-          ? {
-              ...tx,
-              ...updates,
-              updated_at: new Date().toISOString(),
-              version: tx.version + 1,
-            }
-          : tx
-      ),
-    })),
+  updateTransaction: (id, updates) => {
+    const existing = get().transactions.find((tx) => tx.id === id);
+    if (!existing) return;
 
-  deleteTransaction: (id) =>
+    const now = new Date().toISOString();
+    const version = existing.version + 1;
+    transactionRepository.update(id, {
+      ...transactionRowPatch(updates),
+      updated_at: now,
+      version,
+    });
+
+    const updated: Transaction = {
+      ...existing,
+      ...updates,
+      updated_at: now,
+      version,
+    };
+
+    set((state) => ({
+      transactions: state.transactions.map((tx) => (tx.id === id ? updated : tx)),
+    }));
+  },
+
+  deleteTransaction: (id) => {
+    transactionRepository.softDelete(id);
     set((state) => ({
       transactions: state.transactions.filter((tx) => tx.id !== id),
-    })),
+    }));
+  },
 
   getTransactionById: (id) => {
     return get().transactions.find((tx) => tx.id === id);
@@ -135,15 +175,12 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   getFilteredTransactions: () => {
     const { transactions, filter, categories } = get();
     return transactions.filter((tx) => {
-      // Type filter
       if (filter.type !== "all" && tx.type !== filter.type) {
         return false;
       }
-      // Category filter
       if (filter.categoryId && tx.category_id !== filter.categoryId) {
         return false;
       }
-      // Search filter
       if (filter.search.trim()) {
         const query = filter.search.toLowerCase().trim();
         const categoryName =
@@ -180,9 +217,13 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     const expenseCategoryTotals: Record<string, number> = {};
     let totalExpenseMinor = 0;
 
-    // Daily breakdown for the last 7 days
     const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const last7Days: Array<{ label: string; incomeMinor: number; expenseMinor: number; timestamp: number }> = [];
+    const last7Days: Array<{
+      label: string;
+      incomeMinor: number;
+      expenseMinor: number;
+      timestamp: number;
+    }> = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
       last7Days.push({
@@ -213,8 +254,11 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
         expenseCategoryTotals[catId] = (expenseCategoryTotals[catId] ?? 0) + tx.amount_minor;
       }
 
-      // Check for 7 days bucket
-      const txDayStart = new Date(txDate.getFullYear(), txDate.getMonth(), txDate.getDate()).getTime();
+      const txDayStart = new Date(
+        txDate.getFullYear(),
+        txDate.getMonth(),
+        txDate.getDate(),
+      ).getTime();
       const bucket = last7Days.find((b) => b.timestamp === txDayStart);
       if (bucket) {
         if (tx.type === TransactionType.Income) {
@@ -230,9 +274,9 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     const categoryBreakdown = Object.entries(expenseCategoryTotals)
       .map(([catId, total]) => {
         const cat = categories.find((c) => c.id === catId) ?? {
-          id: "other",
-          name: "Other",
-          kind: "expense" as any,
+          id: "uncategorized",
+          name: "Uncategorized",
+          kind: CategoryKind.Expense,
           icon: "ellipsis-horizontal-circle-outline",
           color: "#9E9E9E",
           is_system: false,
@@ -270,3 +314,9 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     };
   },
 }));
+
+try {
+  useFinanceStore.getState().hydrateFinance();
+} catch {
+  // Database may still be initializing; screens hydrate on mount.
+}

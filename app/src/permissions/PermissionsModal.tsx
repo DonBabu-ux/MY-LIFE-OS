@@ -60,15 +60,15 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
   const theme = useTheme();
   const permissions = useSettingsStore((s) => s.permissions);
   const togglePermission = useSettingsStore((s) => s.togglePermission);
-  const grantAll = useSettingsStore((s) => s.grantAllPermissions);
   const setHasPrompted = useSettingsStore((s) => s.setHasPromptedPermissions);
 
   const handleGrantAll = async () => {
-    // Request real browser/native permissions if available
-    await requestAppPermission("notifications");
-    await requestAppPermission("location");
-    await requestAppPermission("camera");
-    grantAll();
+    // Each request is explicit; denied permissions stay off. Usage access and
+    // biometrics are system settings and are handled by their own toggles.
+    for (const key of ["notifications", "camera", "location", "contacts"] as const) {
+      await requestAppPermission(key);
+    }
+    setHasPrompted(true);
     onClose();
   };
 

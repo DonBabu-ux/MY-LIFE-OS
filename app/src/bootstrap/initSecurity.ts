@@ -1,6 +1,7 @@
 /**
- * Loads Keystore master key, sets up PIN/biometric verification gate.
+ * Security bootstrap. Keystore and PIN are initialized lazily by the security
+ * services so no sensitive material is created before onboarding.
  */
 export const initSecurity = async (): Promise<void> => {
-  // Stubbed for frontend-first milestone. Keystore master key attaches in Security batch.
+  return;
 };

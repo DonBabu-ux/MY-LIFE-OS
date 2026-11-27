@@ -7,6 +7,7 @@ import LockScreen from "../screens/LockScreen";
 import OnboardingScreen from "../screens/OnboardingScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 import UpdatesScreen from "../screens/UpdatesScreen";
+import { GlobalSearchScreen } from "../screens/GlobalSearchScreen";
 import NotFoundScreen from "../screens/NotFoundScreen";
 import PlaygroundScreen from "../screens/PlaygroundScreen";
 
@@ -32,6 +33,11 @@ export const RootNavigator: React.FC = () => {
         name={Routes.Updates}
         component={UpdatesScreen}
         options={{ animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name={Routes.Search}
+        component={GlobalSearchScreen}
+        options={{ animation: "slide_from_bottom" }}
       />
       <Stack.Screen name={Routes.NotFound} component={NotFoundScreen} />
       <Stack.Screen

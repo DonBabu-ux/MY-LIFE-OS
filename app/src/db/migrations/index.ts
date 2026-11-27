@@ -7,6 +7,7 @@ import m006 from './006_planner';
 import m007 from './007_usage_activity';
 import m008 from './008_contacts';
 import m009 from './009_sync';
+import m010 from './010_local_intelligence';
 
 export const migrations = [
   { id: 1, sql: m001 },
@@ -18,4 +19,5 @@ export const migrations = [
   { id: 7, sql: m007 },
   { id: 8, sql: m008 },
   { id: 9, sql: m009 },
+  { id: 10, sql: m010 },
 ];

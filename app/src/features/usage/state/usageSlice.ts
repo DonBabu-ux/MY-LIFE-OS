@@ -1,17 +1,20 @@
 /**
- * Phone Usage Zustand Store (mock, in-memory)
+ * Phone Usage Zustand store backed by local SQLite data.
  */
 
 import { create } from "zustand";
+import { v4 as uuidv4 } from "uuid";
 import {
-  mockApps,
-  mockFocusRules,
-  mockUsageOverview,
   APP_CATEGORIES,
   type AppUsageItem,
   type FocusRule,
   type AppCategory,
 } from "../mock";
+import {
+  hydrateUsageData,
+  persistAppCategory,
+  persistFocusRules,
+} from "../services/usageService";
 
 interface CategoryStat {
   category: AppCategory;
@@ -29,6 +32,7 @@ interface UsageState {
   notificationsToday: number;
 
   // Actions
+  hydrateUsage: (now?: Date) => void;
   updateAppCategory: (appId: string, category: AppCategory) => void;
   addFocusRule: (rule: Omit<FocusRule, "id">) => string;
   updateFocusRule: (ruleId: string, updates: Partial<FocusRule>) => void;
@@ -46,54 +50,68 @@ interface UsageState {
 }
 
 export const useUsageStore = create<UsageState>((set, get) => ({
-  apps: mockApps,
-  focusRules: mockFocusRules,
-  pickupsToday: mockUsageOverview.pickupsToday,
-  notificationsToday: mockUsageOverview.notificationsToday,
+  apps: [],
+  focusRules: [],
+  pickupsToday: 0,
+  notificationsToday: 0,
+
+  hydrateUsage: (now) => {
+    let data: Pick<UsageState, "apps" | "focusRules" | "pickupsToday" | "notificationsToday">;
+    try {
+      data = hydrateUsageData(now);
+    } catch {
+      data = { apps: [], focusRules: [], pickupsToday: 0, notificationsToday: 0 };
+    }
+    set(data);
+  },
 
   updateAppCategory: (appId, category) => {
+    const app = get().apps.find((item) => item.id === appId);
+    if (!app) return;
+
+    persistAppCategory(appId, category);
     set((state) => ({
-      apps: state.apps.map((a) => (a.id === appId ? { ...a, category } : a)),
+      apps: state.apps.map((item) => (item.id === appId ? { ...item, category } : item)),
     }));
   },
 
   addFocusRule: (ruleData) => {
-    const id = `rule_${Date.now()}`;
+    const id = uuidv4();
     const newRule: FocusRule = { ...ruleData, id };
-    set((state) => ({
-      focusRules: [newRule, ...state.focusRules],
-    }));
+    const nextRules = [newRule, ...get().focusRules];
+    persistFocusRules(nextRules);
+    set({ focusRules: nextRules });
     return id;
   },
 
   updateFocusRule: (ruleId, updates) => {
-    set((state) => ({
-      focusRules: state.focusRules.map((r) =>
-        r.id === ruleId ? { ...r, ...updates } : r
-      ),
-    }));
+    const nextRules = get().focusRules.map((rule) =>
+      rule.id === ruleId ? { ...rule, ...updates } : rule,
+    );
+    persistFocusRules(nextRules);
+    set({ focusRules: nextRules });
   },
 
   deleteFocusRule: (ruleId) => {
-    set((state) => ({
-      focusRules: state.focusRules.filter((r) => r.id !== ruleId),
-    }));
+    const nextRules = get().focusRules.filter((rule) => rule.id !== ruleId);
+    persistFocusRules(nextRules);
+    set({ focusRules: nextRules });
   },
 
   toggleFocusRule: (ruleId) => {
-    set((state) => ({
-      focusRules: state.focusRules.map((r) =>
-        r.id === ruleId ? { ...r, isEnabled: !r.isEnabled } : r
-      ),
-    }));
+    const nextRules = get().focusRules.map((rule) =>
+      rule.id === ruleId ? { ...rule, isEnabled: !rule.isEnabled } : rule,
+    );
+    persistFocusRules(nextRules);
+    set({ focusRules: nextRules });
   },
 
   getAppById: (id) => {
-    return get().apps.find((a) => a.id === id);
+    return get().apps.find((item) => item.id === id);
   },
 
   getFocusRuleByAppId: (appId) => {
-    return get().focusRules.find((r) => r.appId === appId);
+    return get().focusRules.find((rule) => rule.appId === appId);
   },
 
   getTopApps: (limit = 5) => {
@@ -103,22 +121,20 @@ export const useUsageStore = create<UsageState>((set, get) => ({
   },
 
   getTodayTotalMinutes: () => {
-    return get().apps.reduce((sum, a) => sum + a.todayMinutes, 0);
+    return get().apps.reduce((sum, app) => sum + app.todayMinutes, 0);
   },
 
   getYesterdayTotalMinutes: () => {
-    return get().apps.reduce((sum, a) => sum + a.yesterdayMinutes, 0);
+    return get().apps.reduce((sum, app) => sum + app.yesterdayMinutes, 0);
   },
 
   getWeeklyTrend: () => {
     const daysCount = 7;
-    const totals = new Array(daysCount).fill(0);
-    const apps = get().apps;
-    for (const app of apps) {
-      if (app.weeklyMinutes && app.weeklyMinutes.length === daysCount) {
-        for (let i = 0; i < daysCount; i++) {
-          totals[i] += app.weeklyMinutes[i];
-        }
+    const totals = new Array<number>(daysCount).fill(0);
+    for (const app of get().apps) {
+      const minutes = app.weeklyMinutes ?? [];
+      for (let index = 0; index < Math.min(daysCount, minutes.length); index += 1) {
+        totals[index] += minutes[index] ?? 0;
       }
     }
     return totals;
@@ -139,25 +155,24 @@ export const useUsageStore = create<UsageState>((set, get) => ({
 
     let total = 0;
     for (const app of apps) {
-      totalsByCategory[app.category] =
-        (totalsByCategory[app.category] || 0) + app.todayMinutes;
+      totalsByCategory[app.category] = (totalsByCategory[app.category] || 0) + app.todayMinutes;
       total += app.todayMinutes;
     }
 
     if (total === 0) total = 1;
 
     const list: CategoryStat[] = [];
-    (Object.keys(totalsByCategory) as AppCategory[]).forEach((cat) => {
-      const minutes = totalsByCategory[cat];
+    (Object.keys(totalsByCategory) as AppCategory[]).forEach((category) => {
+      const minutes = totalsByCategory[category];
       if (minutes > 0) {
-        const cfg = APP_CATEGORIES[cat];
+        const config = APP_CATEGORIES[category];
         list.push({
-          category: cat,
+          category,
           minutes,
           percentage: Math.round((minutes / total) * 100),
-          color: cfg.color,
-          label: cfg.label,
-          icon: cfg.icon,
+          color: config.color,
+          label: config.label,
+          icon: config.icon,
         });
       }
     });
@@ -165,3 +180,15 @@ export const useUsageStore = create<UsageState>((set, get) => ({
     return list.sort((a, b) => b.minutes - a.minutes);
   },
 }));
+
+/** Named entry point for central post-bootstrap hydration. */
+export const hydrateUsage = (now?: Date): void => {
+  useUsageStore.getState().hydrateUsage(now);
+};
+
+// The database may not be open at import time; central wiring calls this again.
+try {
+  hydrateUsage();
+} catch {
+  // Keep neutral empty state when local data is unavailable.
+}

@@ -9,7 +9,7 @@
  * Batch 10.2
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -29,14 +29,23 @@ import {
   Button,
 } from "../../../components";
 import { useActivityStore } from "../state/activitySlice";
-import { type ActivityDay } from "../mock";
 
 export const ActivityHistoryScreen: React.FC = () => {
   const theme = useTheme();
   const history = useActivityStore((s) => s.history);
+  const hydrateActivity = useActivityStore((s) => s.hydrateActivity);
 
   const [viewMode, setViewMode] = useState<"heatmap" | "list">("heatmap");
-  const [selectedDay, setSelectedDay] = useState<ActivityDay>(history[0]);
+  const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
+
+  useEffect(() => {
+    hydrateActivity();
+  }, [hydrateActivity]);
+
+  const selectedDay =
+    history.find((day) => day.date === selectedDayId) ??
+    history[history.length - 1] ??
+    null;
 
   // Summary calculations
   const totalSteps = history.reduce((sum, d) => sum + d.steps, 0);
@@ -164,6 +173,14 @@ export const ActivityHistoryScreen: React.FC = () => {
           </View>
         </Card>
 
+        {history.length === 0 && (
+          <Card style={styles.emptyCard}>
+            <Text variant="body" color="textMuted" style={styles.emptyText}>
+              No local activity records yet. Days with recorded steps will appear here.
+            </Text>
+          </Card>
+        )}
+
         {viewMode === "heatmap" ? (
           <>
             {/* Calendar Heatmap Card */}
@@ -198,7 +215,7 @@ export const ActivityHistoryScreen: React.FC = () => {
                     <TouchableOpacity
                       key={day.date}
                       activeOpacity={0.7}
-                      onPress={() => setSelectedDay(day)}
+                      onPress={() => setSelectedDayId(day.date)}
                       style={[
                         styles.gridCell,
                         {
@@ -288,7 +305,7 @@ export const ActivityHistoryScreen: React.FC = () => {
                       {selectedDay.caloriesBurned}
                     </Text>
                     <Text variant="caption" color="textMuted">
-                      Calories
+                      Calories (no data)
                     </Text>
                   </View>
                 </View>
@@ -299,10 +316,10 @@ export const ActivityHistoryScreen: React.FC = () => {
           /* List View */
           <View style={styles.listContainer}>
             {history.map((day) => {
-              const progressPercent = Math.min(
-                100,
-                Math.round((day.steps / day.stepsTarget) * 100)
-              );
+              const progressPercent =
+                day.stepsTarget > 0
+                  ? Math.min(100, Math.round((day.steps / day.stepsTarget) * 100))
+                  : 0;
 
               return (
                 <Card key={day.date} style={styles.listCard}>
@@ -312,7 +329,7 @@ export const ActivityHistoryScreen: React.FC = () => {
                         {day.dayLabel}, {day.date.slice(5)}
                       </Text>
                       <Text variant="caption" color="textMuted">
-                        {day.distanceKm} km • {day.activeMinutes} min • {day.caloriesBurned} kcal
+                        {day.distanceKm} km • {day.activeMinutes} min • calories unavailable
                       </Text>
                     </View>
 
@@ -362,6 +379,13 @@ export const ActivityHistoryScreen: React.FC = () => {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  emptyCard: {
+    padding: 16,
+    borderRadius: 16,
+  },
+  emptyText: {
+    textAlign: "center",
   },
   content: {
     padding: 16,

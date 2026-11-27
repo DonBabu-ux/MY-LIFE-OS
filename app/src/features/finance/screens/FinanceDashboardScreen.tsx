@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { View, StyleSheet, ScrollView, RefreshControl, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "@design";
@@ -29,17 +29,23 @@ export const FinanceDashboardScreen: React.FC = () => {
 
   const transactions = useFinanceStore((state) => state.transactions);
   const categories = useFinanceStore((state) => state.categories);
+  const hydrateFinance = useFinanceStore((state) => state.hydrateFinance);
   const getSummary = useFinanceStore((state) => state.getSummary);
   const getCategoryById = useFinanceStore((state) => state.getCategoryById);
+
+  useEffect(() => {
+    hydrateFinance();
+  }, [hydrateFinance]);
 
   const summary = getSummary();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    hydrateFinance();
     setTimeout(() => {
       setRefreshing(false);
     }, 600);
-  }, []);
+  }, [hydrateFinance]);
 
   // Compute metrics for the active period
   let periodIncome = summary.monthIncome;

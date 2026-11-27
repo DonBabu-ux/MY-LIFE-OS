@@ -1,11 +1,16 @@
 import { getDb } from '../client';
-import { BaseRow } from '../types';
 
-export class BaseRepository<T extends BaseRow> {
+/**
+ * Minimal constraint: repositories may target tables that are not syncable and
+ * therefore do not carry sync_state/version/deleted_at columns.
+ */
+export class BaseRepository<T extends { id: string }> {
   protected tableName: string;
+  protected softDeleteEnabled: boolean;
 
-  constructor(tableName: string) {
+  constructor(tableName: string, options?: { softDelete?: boolean }) {
     this.tableName = tableName;
+    this.softDeleteEnabled = options?.softDelete ?? true;
   }
 
   public findById(id: string): T | null {
@@ -19,7 +24,11 @@ export class BaseRepository<T extends BaseRow> {
 
   public findAll(): T[] {
     const db = getDb();
-    const result = db.executeSync(`SELECT * FROM ${this.tableName} WHERE deleted_at IS NULL`);
+    const result = db.executeSync(
+      this.softDeleteEnabled
+        ? `SELECT * FROM ${this.tableName} WHERE deleted_at IS NULL`
+        : `SELECT * FROM ${this.tableName}`,
+    );
     const items: T[] = [];
     if (result.rows) {
       for (let i = 0; i < result.rows.length; i++) {
@@ -50,6 +59,10 @@ export class BaseRepository<T extends BaseRow> {
   }
 
   public softDelete(id: string): void {
+    if (!this.softDeleteEnabled) {
+      this.hardDelete(id);
+      return;
+    }
     const db = getDb();
     db.executeSync(
       `UPDATE ${this.tableName} SET deleted_at = ?, sync_state = 'pending_sync' WHERE id = ?`,

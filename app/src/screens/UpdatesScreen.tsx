@@ -1,198 +1,124 @@
-import React, { useState } from "react";
+import React from "react";
 import {
-  View,
-  StyleSheet,
+  Linking,
   ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
+  StyleSheet,
+  View,
 } from "react-native";
+import DeviceInfo from "react-native-device-info";
 import { useTheme } from "@design";
-import { Text, Card, Button, Badge, Divider, Icon } from "@components/primitives";
-import { Header } from "@components/layout";
+import { Text, Card, Button, Badge, Divider, Icon, GlassCard } from "@components/primitives";
+import { Header, Screen } from "@components/layout";
+
+const RELEASE_URL =
+  "https://github.com/DonBabu-ux/MY-LIFE-OS/releases/tag/v0.1.0-release";
 
 export const UpdatesScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const theme = useTheme();
-  const [checking, setChecking] = useState(false);
-  const [downloading, setDownloading] = useState(false);
-  const [updateAvailable, setUpdateAvailable] = useState<boolean | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string>(
-    "App is on version 0.1.0. All systems updated."
-  );
+  const version = DeviceInfo.getVersion();
+  const buildNumber = DeviceInfo.getBuildNumber();
 
-  const handleCheckUpdate = () => {
-    setChecking(true);
-    setStatusMessage("Checking OTA Kit channels for live updates...");
-    setTimeout(() => {
-      setChecking(false);
-      setUpdateAvailable(false);
-      setStatusMessage("You are on the latest version. Auto-sync via OTA Kit is active.");
-      Alert.alert(
-        "Latest Version",
-        "Your app is up to date! Live OTA Kit bundle updates are automatically fetched on launch and background checks."
-      );
-    }, 1500);
-  };
-
-  const handleForceSync = () => {
-    setDownloading(true);
-    setTimeout(() => {
-      setDownloading(false);
-      Alert.alert(
-        "OTA Kit Sync Complete",
-        "App runtime bundles have verified compatibility with OtaKit."
-      );
-    }, 2000);
+  const openRelease = async (): Promise<void> => {
+    try {
+      await Linking.openURL(RELEASE_URL);
+    } catch {
+      // Browser/link handlers may be unavailable on a locked-down device.
+    }
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.bg }]}>
+    <Screen edges={["top", "bottom"]} style={styles.screen}>
       <Header
         title="App Updates"
-        subtitle="OTA Kit Live Delivery & Release Info"
+        subtitle="Release information and OTA delivery"
         showBack
         onBack={() => navigation.goBack()}
+        right={<Badge label="Offline-first" variant="neutral" size="small" />}
       />
 
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Current status card */}
-        <Card style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View
-              style={[
-                styles.iconWrap,
-                { backgroundColor: `${theme.colors.accent}1A` },
-              ]}
-            >
-              <Icon name="cloud-download-outline" size={26} color={theme.colors.accent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="h3" color="text">
-                Live OTA Updates
-              </Text>
-              <Text variant="caption" color="textMuted">
-                Channel: Production (Continuous Delivery)
-              </Text>
-            </View>
-            <Badge label="Active" tone="success" />
-          </View>
-
-          <Divider style={{ marginVertical: theme.spacing.md }} />
-
-          <View style={styles.infoRow}>
-            <Text variant="body" color="textMuted">
-              Current Installed Version
-            </Text>
-            <Text variant="bodyStrong" color="text">
-              0.1.0
-            </Text>
-          </View>
-
-          <View style={styles.infoRow}>
-            <Text variant="body" color="textMuted">
-              Delivery Protocol
-            </Text>
-            <Text variant="bodyStrong" color="accent">
-              OtaKit (OTA_TOKEN)
-            </Text>
-          </View>
-
-          <View style={styles.infoRow}>
-            <Text variant="body" color="textMuted">
-              Automated Pipeline
-            </Text>
-            <Text variant="bodyStrong" color="success">
-              GitHub Actions Push
-            </Text>
-          </View>
-
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <GlassCard intensity="subtle" style={styles.hero}>
           <View
             style={[
-              styles.statusBanner,
-              { backgroundColor: theme.colors.surfaceAlt },
+              styles.iconWrap,
+              { backgroundColor: `${theme.colors.accent}1F` },
             ]}
           >
+            <Icon name="cloud-download-outline" size={26} color={theme.colors.accent} />
+          </View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="h3" color="text">
+              Installed build
+            </Text>
             <Text variant="caption" color="textMuted">
-              {statusMessage}
+              Version {version} · Build {buildNumber}
             </Text>
           </View>
+          <Badge label="Installed" variant="success" />
+        </GlassCard>
 
-          <View style={styles.buttonRow}>
-            <Button
-              title={checking ? "Checking..." : "Check for Updates"}
-              variant="primary"
-              loading={checking}
-              onPress={handleCheckUpdate}
-              style={{ flex: 1 }}
-            />
-            <Button
-              title="Sync Bundle"
-              variant="secondary"
-              loading={downloading}
-              onPress={handleForceSync}
-              style={{ flex: 1 }}
-            />
-          </View>
-        </Card>
-
-        {/* Release APK card */}
         <Card style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View
-              style={[
-                styles.iconWrap,
-                { backgroundColor: `${theme.colors.success}1A` },
-              ]}
-            >
-              <Icon name="phone-portrait-outline" size={26} color={theme.colors.success} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="h3" color="text">
-                Base Release APK
-              </Text>
-              <Text variant="caption" color="textMuted">
-                Required for initial device installation
-              </Text>
-            </View>
-          </View>
-
-          <Divider style={{ marginVertical: theme.spacing.md }} />
-
-          <Text variant="body" color="textMuted" style={{ marginBottom: theme.spacing.md }}>
-            Initial installation is performed with the Release APK attached to GitHub Releases.
-            After installing once, all subsequent app features, UI, and fixes are pushed instantly
-            over the air via OTA Kit on every GitHub push to main.
+          <Text variant="bodyStrong" color="text" style={styles.cardTitle}>
+            How updates are delivered
+          </Text>
+          <Text variant="caption" color="textMuted" style={styles.paragraph}>
+            GitHub Actions builds a signed APK and publishes a React Native
+            bundle when changes land on the main branch. JavaScript-only changes
+            can be delivered as an OTA update after the base APK is installed.
+          </Text>
+          <Text variant="caption" color="textMuted" style={styles.paragraph}>
+            Native changes — including the local notification engine and
+            encryption key storage — require installing a newer APK. This screen
+            never downloads code in the background.
           </Text>
 
-          <View style={styles.apkPathBox}>
-            <Text variant="captionStrong" color="accent">
-              GitHub Releases: app-release.apk
-            </Text>
-            <Text variant="caption" color="textMuted">
-              Built automatically on each push to main
-            </Text>
+          <Divider style={styles.divider} />
+
+          <View style={styles.infoRow}>
+            <Text variant="body" color="textMuted">Release tag</Text>
+            <Text variant="bodyStrong" color="accent">v0.1.0-release</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text variant="body" color="textMuted">Package</Text>
+            <Text variant="bodyStrong" color="text">com.mylifeos</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text variant="body" color="textMuted">Pipeline</Text>
+            <Text variant="bodyStrong" color="success">GitHub Actions</Text>
           </View>
         </Card>
+
+        <Card style={styles.card}>
+          <Text variant="bodyStrong" color="text" style={styles.cardTitle}>
+            Base APK
+          </Text>
+          <Text variant="caption" color="textMuted" style={styles.paragraph}>
+            Download the APK from the GitHub release if you need to reinstall or
+            move to a device that has never run MyLifeOS.
+          </Text>
+          <Button
+            title="Open release page"
+            variant="primary"
+            onPress={openRelease}
+            style={styles.button}
+          />
+        </Card>
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    padding: 16,
-    gap: 16,
-  },
-  card: {
-    padding: 16,
-  },
-  cardHeader: {
+  screen: { paddingHorizontal: 16 },
+  content: { gap: 16, paddingBottom: 28 },
+  hero: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    padding: 16,
   },
   iconWrap: {
     width: 44,
@@ -201,29 +127,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  card: { padding: 16, gap: 4 },
+  cardTitle: { marginBottom: 8 },
+  paragraph: { lineHeight: 19, marginBottom: 8 },
   infoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: 6,
   },
-  statusBanner: {
-    padding: 12,
-    borderRadius: 8,
-    marginVertical: 12,
-  },
-  buttonRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 4,
-  },
-  apkPathBox: {
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(91, 139, 255, 0.2)",
-    gap: 4,
-  },
+  divider: { marginVertical: 12 },
+  button: { marginTop: 12 },
 });
 
 export default UpdatesScreen;
