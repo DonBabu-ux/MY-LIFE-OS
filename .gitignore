@@ -51,3 +51,5 @@ desktop.ini
 # Temp
 *.tmp
 *.bak
+# Standard Android debug signing key (RN template default, password "android")
+!app/android/app/debug.keystore

@@ -18,8 +18,10 @@
     "app:typecheck": "npm run typecheck --workspace=@mylifeos/app",
     "server:dev": "npm run dev --workspace=@mylifeos/server",
     "server:build": "npm run build --workspace=@mylifeos/server",
-    "clean": "rimraf node_modules app/node_modules server/node_modules shared/node_modules",
-    "postinstall": "node scripts/patch-rn-screens-codegen.js"
+    "clean": "rimraf node_modules app/node_modules server/node_modules shared/node_modules"
+  },
+  "overrides": {
+    "react-native-screens": "4.4.0"
   },
   "engines": {
     "node": ">=20"
