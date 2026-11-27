@@ -12,6 +12,7 @@ yarn-error.log
 
 # React Native / Metro
 .metro-health-check*
+app/android/local.properties
 app/android/.gradle/
 app/android/app/build/
 app/android/build/

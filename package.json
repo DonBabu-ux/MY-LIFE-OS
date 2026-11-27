@@ -19,7 +19,7 @@
     "server:dev": "npm run dev --workspace=@mylifeos/server",
     "server:build": "npm run build --workspace=@mylifeos/server",
     "clean": "rimraf node_modules app/node_modules server/node_modules shared/node_modules",
-    "postinstall": "echo 'Workspaces linked.'"
+    "postinstall": "node scripts/patch-rn-screens-codegen.js"
   },
   "engines": {
     "node": ">=20"
