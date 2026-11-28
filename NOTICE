@@ -1,0 +1,60 @@
+MyLifeOS — NOTICE
+
+This product includes software components from the following third-party authors:
+
+1. React Native — BSD+Patents License
+   Copyright (c) Meta Platforms, Inc. and affiliates.
+
+2. SQLCipher — See SQLCipher license agreement (commercial/open-source edition)
+
+3. SQLite — Public domain (original SQLite code) / See SQLite copyright
+
+4. React — Copyright and license information available at
+   https://github.com/facebook/react/blob/main/LICENSE
+
+5. React DOM — Copyright and license information available at
+   https://github.com/facebook/react-dom/blob/main/LICENSE
+
+6. React Native Gesture Handler — BSD-3-Clause License
+   Copyright (c) 2018–present, swmansion
+
+7. React Navigation — MIT License
+   Copyright (c) 2015-present, React Navigation community
+
+8. Zustand — MIT License
+   Copyright (c) 2018–present, state crafts
+
+9. Redux Toolkit — MIT License
+   Copyright (c) 2021–present, Redux Toolkit
+
+10. React Query — MIT License
+    Copyright (c) 2021–present, Tanner Linsley
+
+11. Zod — MIT License
+    Copyright (c) 2020–present, Bradley Bell
+
+12. Date-fns — MIT License
+    Copyright (c) 2014–2024, Date-fns contributors
+
+13. i18next — MIT License
+    Copyright (c) 2011–2024, i18next
+
+14. React i18next — MIT License
+    Copyright (c) 2018–present, react-i18next
+
+15. @op-engineering/op-sqlite — Apache License 2.0
+    Copyright (c) 2019–2024, Open Engineering
+
+16. uuid — MIT License
+    Copyright (c) 2010–2024,-browser
+
+13. JSZip — MIT License
+    Copyright (c) 2014–2024, Chris Veness
+
+14. xlsx — MIT License
+    Copyright (c) 2014–2024, SheetJS
+
+15. SheetJS — Copyright and license information available at
+    https://github.com/SheetJS/sheetjs/blob/main/package.json
+
+END OF NOTICE

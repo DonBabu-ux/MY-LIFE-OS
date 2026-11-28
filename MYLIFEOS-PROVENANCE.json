@@ -1,0 +1,19 @@
+{
+  "name": "MyLifeOS",
+  "description": "A privacy-oriented, local-first personal operating system for finance, productivity, lifestyle and personal information management",
+  "original_repository": "https://github.com/DonBabu-ux/MY-LIFE-OS",
+  "original_copyright_holder": "Don Babu",
+  "original_creation_year": 2026,
+  "provenance_document_version": "1.0",
+  "spdx_license_identifier": "Apache-2.0",
+  "official_homepage": "https://github.com/DonBabu-ux/MY-LIFE-OS",
+  "developer_identity": "Don Babu",
+  "github_profile": "https://github.com/DonBabu-ux",
+  "project_status": "active",
+  "build_configuration": {
+    "js_engine": "Hermes (CI) / JSC (local ARM64 host)",
+    "min_sdk": 24,
+    "target_sdk": 34,
+    "abis": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
+  }
+}
