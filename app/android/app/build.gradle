@@ -66,6 +66,16 @@ android {
             keyPassword 'android'
         }
     }
+    // Kotlin 2.4 defaults to JVM target 17. React Native's automatic Java
+    // version alignment is disabled for KGP compatibility, so pin both sides
+    // here to keep Java and Kotlin compilation targets consistent.
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
