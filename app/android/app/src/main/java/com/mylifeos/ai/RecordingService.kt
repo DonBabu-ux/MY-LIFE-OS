@@ -274,7 +274,7 @@ class RecordingService : Service() {
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         .setOnAudioFocusChangeListener(focusListener)
         .build()
-      audioManager?.requestAudioFocus(focusRequest)
+      focusRequest?.let { audioManager?.requestAudioFocus(it) }
     } else {
       @Suppress("DEPRECATION")
       audioManager?.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)

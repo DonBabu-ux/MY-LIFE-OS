@@ -489,7 +489,7 @@ class AiModule(private val reactContext: ReactApplicationContext) :
       try {
         emit("AiProgress", mapOf("jobId" to jobId, "progress" to 0))
         model = Whisper.loadModel(reactContext, modelPath)
-        val result = Whisper.transcribe(model, path, WhisperConfig(language = language))
+        val result = Whisper.transcribe(model, path, WhisperConfig(language = language ?: "auto"))
         val segments = Arguments.createArray()
         result.segments.forEach { segment ->
           segments.pushMap(Arguments.createMap().apply {
