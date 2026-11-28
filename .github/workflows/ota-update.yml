@@ -49,8 +49,19 @@ jobs:
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon 2>&1 | tee build.log
         working-directory: app/android
+
+      - name: Upload Gradle build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: app/android/build.log
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Prepare APK Release Artifacts
         run: |
