@@ -21,7 +21,8 @@ class MyLifeNotificationsModule(
     @ReactMethod
     fun schedule(notification: ReadableMap, promise: Promise) {
         try {
-            val schedule = JSONObject(notification.toHashMap())
+            @Suppress("UNCHECKED_CAST")
+            val schedule = JSONObject(notification.toHashMap() as Map<Any?, Any?>)
             val exact = NotificationScheduler.schedule(reactContext, schedule)
             promise.resolve(exact)
         } catch (error: Exception) {
