@@ -21,7 +21,8 @@
     "clean": "rimraf node_modules app/node_modules server/node_modules shared/node_modules"
   },
   "overrides": {
-    "react-native-screens": "4.4.0"
+    "react-native-screens": "4.4.0",
+    "react-native-gesture-handler": "2.21.2"
   },
   "engines": {
     "node": ">=20"
