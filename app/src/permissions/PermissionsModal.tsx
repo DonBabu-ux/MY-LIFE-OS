@@ -24,30 +24,30 @@ const PERMISSION_ITEMS: PermissionItem[] = [
   {
     key: "camera",
     title: "Camera & Receipts",
-    desc: "Capture expense receipts for instant offline OCR and diary notes.",
+    desc: "Native capture is not enabled in this build. Use manual receipt entry.",
     icon: "camera",
-    badge: "Offline Only",
+    badge: "Unavailable",
   },
   {
     key: "location",
     title: "Fitness & Location Tracking",
-    desc: "Record walking/running routes with zero telemetry.",
+    desc: "Native route tracking is not enabled in this build.",
     icon: "location",
-    badge: "Private GPS",
+    badge: "Unavailable",
   },
   {
     key: "contacts",
     title: "Sovereign Contacts Directory",
-    desc: "Back up and clean duplicate phonebook contacts locally.",
+    desc: "Manage a local contact book; device contacts are not read.",
     icon: "people",
-    badge: "Zero-Cloud",
+    badge: "Local Only",
   },
   {
     key: "usage",
     title: "Screen Time & App Limits",
-    desc: "Monitor application usage and enforce focus mode rules.",
+    desc: "Usage access is not enabled in this build.",
     icon: "hourglass-outline",
-    badge: "Digital Wellbeing",
+    badge: "Unavailable",
   },
 ];
 
@@ -63,11 +63,8 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
   const setHasPrompted = useSettingsStore((s) => s.setHasPromptedPermissions);
 
   const handleGrantAll = async () => {
-    // Each request is explicit; denied permissions stay off. Usage access and
-    // biometrics are system settings and are handled by their own toggles.
-    for (const key of ["notifications", "camera", "location", "contacts"] as const) {
-      await requestAppPermission(key);
-    }
+    // Notifications are the only device permission requested by this build.
+    await requestAppPermission("notifications");
     setHasPrompted(true);
     onClose();
   };
@@ -161,7 +158,8 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
                   </View>
 
                   <Switch
-                    value={isGranted}
+                    value={item.key === "notifications" ? isGranted : false}
+                    disabled={item.key !== "notifications"}
                     onValueChange={() => handleToggle(item.key)}
                     trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
                     thumbColor="#FFF"

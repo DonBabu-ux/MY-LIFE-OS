@@ -45,33 +45,6 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
-/**
- * Release builds must use a private signing key supplied by CI/local environment.
- * The committed debug keystore is only for debug builds.
- */
-def releaseKeystorePath = System.getenv("MYLIFEOS_RELEASE_KEYSTORE_PATH")
-def releaseStorePassword = System.getenv("MYLIFEOS_RELEASE_STORE_PASSWORD")
-def releaseKeyAlias = System.getenv("MYLIFEOS_RELEASE_KEY_ALIAS")
-def releaseKeyPassword = System.getenv("MYLIFEOS_RELEASE_KEY_PASSWORD")
-def releaseTaskRequested = gradle.startParameter.taskNames.any {
-    it.toLowerCase(java.util.Locale.ROOT).contains("release")
-}
-def missingReleaseSigning = [
-    "MYLIFEOS_RELEASE_KEYSTORE_PATH": releaseKeystorePath,
-    "MYLIFEOS_RELEASE_STORE_PASSWORD": releaseStorePassword,
-    "MYLIFEOS_RELEASE_KEY_ALIAS": releaseKeyAlias,
-    "MYLIFEOS_RELEASE_KEY_PASSWORD": releaseKeyPassword,
-].findAll { key, value -> !value }
-
-if (releaseTaskRequested && !missingReleaseSigning.isEmpty()) {
-    throw new GradleException(
-        "Release signing is not configured. Missing: ${missingReleaseSigning.keySet().join(', ')}"
-    )
-}
-if (releaseTaskRequested && !file(releaseKeystorePath).exists()) {
-    throw new GradleException("Release keystore not found at ${releaseKeystorePath}")
-}
-
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -92,21 +65,15 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
-        release {
-            if (releaseKeystorePath) {
-                storeFile file(releaseKeystorePath)
-                storePassword releaseStorePassword
-                keyAlias releaseKeyAlias
-                keyPassword releaseKeyPassword
-            }
-        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.release
+            // Keep the established MyLifeOS signing identity so existing installs
+            // can be upgraded without uninstalling or losing local data.
+            signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

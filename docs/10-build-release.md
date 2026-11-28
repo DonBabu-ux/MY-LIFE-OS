@@ -5,33 +5,31 @@
 - Application ID: `com.mylifeos`
 - Release tag: `v0.1.0-release`
 - Release APK asset: `MyLifeOS-release.apk`
-- Release signing: private keystore supplied through GitHub Actions secrets
+- Signing identity: the existing project key in `app/android/app/debug.keystore`
+- Current version: `versionCode 2`, `versionName 1.1`
 
-The committed `app/android/app/debug.keystore` is only used for debug builds. Release
-builds intentionally fail when private signing environment variables are missing.
+### Why the established signing identity is retained
 
-## Required GitHub Actions secrets
+The APK already distributed from `v0.1.0-release` has certificate SHA-256:
 
-Configure these repository secrets before pushing a build:
+```text
+e4d011008b370b610c3783220a73da25109dd474bd0c653f6c3c067dd37a9aca
+```
 
-| Secret | Value |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | Base64-encoded JKS/PKCS12 keystore file |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_ALIAS` | Release key alias |
-| `ANDROID_KEY_PASSWORD` | Release key password |
+That matches `app/android/app/debug.keystore`. Android upgrades are only accepted
+when the new APK uses the same signing identity. Generating or switching to a new
+release key would produce `INSTALL_FAILED_UPDATE_INCOMPATIBLE` until the user
+uninstalls the existing app and risks losing local data. This project therefore
+keeps the established identity for compatibility.
 
-Optional OTA Kit secrets remain unchanged: `OTA_TOKEN`, `OTAKIT_API_KEY`, `OTAKIT_API`.
-
-The workflow validates the keystore with `keytool` before Gradle runs.
+Security caveat: the committed debug key is public and is not suitable for long-term
+private distribution. Migrating to a private key must be planned as a deliberate,
+one-time reinstall with a user-visible data backup/restore step. It must not be done
+silently as part of a compatibility fix.
 
 ## Local release build
 
 ```bash
-export MYLIFEOS_RELEASE_KEYSTORE_PATH=/absolute/path/to/release.jks
-export MYLIFEOS_RELEASE_STORE_PASSWORD='...'
-export MYLIFEOS_RELEASE_KEY_ALIAS='...'
-export MYLIFEOS_RELEASE_KEY_PASSWORD='...'
 cd app/android
 ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon
 ```
@@ -40,11 +38,40 @@ On an ARM64 development host (including this phone-hosted environment), React Na
 0.76 only ships an x86-64 Linux `hermesc` binary. Add `-PhermesEnabled=false` for local
 verification there. CI runs on x86-64 and keeps Hermes enabled.
 
+Verify the result with Android SDK build tools:
+
+```bash
+apksigner verify --print-certs app/android/app/build/outputs/apk/release/app-release.apk
+aapt dump badging app/android/app/build/outputs/apk/release/app-release.apk
+```
+
+Expected certificate fingerprint: `e4d0...7a9aca`. Expected package: `com.mylifeos`.
+
+## Permission policy
+
+The installed APK previously declared many high-risk permissions for features that are
+not implemented in this native build. The following were removed from the merged
+manifest because no corresponding native integration exists:
+
+- `READ_SMS`, `RECEIVE_SMS`
+- `READ_CONTACTS`
+- `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`
+- `CAMERA`, `RECORD_AUDIO`
+- `ACTIVITY_RECOGNITION`
+- `PACKAGE_USAGE_STATS`
+- `WRITE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE` from `react-native-fs`
+
+Retained: `INTERNET` for opt-in OTA checks, `POST_NOTIFICATIONS`,
+`SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`, and
+`USE_BIOMETRIC`/`USE_FINGERPRINT` for Keystore-backed biometric unlocking.
+
+The boot receiver is now protected with `android:permission="android.permission.RECEIVE_BOOT_COMPLETED"`.
+
 ## OTA update model
 
-The repository keeps the original OTA Kit publish step and release tag. React Native
-does not have an OTA Kit runtime client, so the Android app uses a verified release-bundle
-updater alongside that pipeline:
+The repository keeps the original OTA Kit publish step, token fallbacks and release tag.
+React Native does not have an OTA Kit runtime client, so the Android app also uses a
+verified release-bundle updater alongside that pipeline:
 
 1. CI creates `MyLifeOS-ota.bundle`, computes its SHA-256 checksum, and writes
    `ota-manifest.json`.
@@ -64,11 +91,18 @@ functionality works with no internet connection.
 
 `runtimeVersion` is `android-native-2`, matching native `versionCode 2`. JavaScript OTA
 cannot change native code, native dependencies, Android permissions, or the notification
-engine. Those changes require a new APK and a runtime-version bump.
+engine. Those changes require a new APK with the same signing identity.
 
-### Signature transition
+## Device upgrade verification
 
-The previous release was signed with the public Android debug key. Switching to a private
-release key changes the signing identity. Android will require a one-time uninstall and
-reinstall when upgrading an existing debug-signed installation. Back up local data using
-the app's backup/export flow before reinstalling if that data matters.
+Run these on the phone before reporting success:
+
+```bash
+adb devices
+adb shell dumpsys package com.mylifeos | grep -E 'versionName|versionCode|signatures|Signer'
+adb install -r MyLifeOS-release.apk
+adb logcat -d | grep -iE 'PackageManager|PackageInstaller|Play Protect|INSTALL_FAILED'
+```
+
+Install must complete without `INSTALL_FAILED_UPDATE_INCOMPATIBLE` and the app must
+launch with existing local records intact.

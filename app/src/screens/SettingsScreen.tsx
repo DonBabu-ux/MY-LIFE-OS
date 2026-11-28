@@ -332,11 +332,12 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <SettingRow
               icon="camera-outline"
               title="Camera & Receipt OCR"
-              subtitle={permissions.camera ? "Allowed for offline scanning" : "Disabled"}
+              subtitle="Available when native capture ships"
               right={
                 <Switch
-                  value={permissions.camera}
-                  onValueChange={() => togglePermission("camera")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -348,11 +349,12 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <SettingRow
               icon="location-outline"
               title="Fitness & Location"
-              subtitle={permissions.location ? "Allowed for offline routes" : "Disabled"}
+              subtitle="Available when native tracking ships"
               right={
                 <Switch
-                  value={permissions.location}
-                  onValueChange={() => togglePermission("location")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -364,11 +366,12 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <SettingRow
               icon="people-outline"
               title="Sovereign Contacts"
-              subtitle={permissions.contacts ? "Allowed for local backup" : "Disabled"}
+              subtitle="Local contact book only"
               right={
                 <Switch
-                  value={permissions.contacts}
-                  onValueChange={() => togglePermission("contacts")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -380,11 +383,12 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             <SettingRow
               icon="hourglass-outline"
               title="Screen Time & Usage Stats"
-              subtitle={permissions.usage ? "Allowed for app limits" : "Disabled"}
+              subtitle="Available when usage access ships"
               right={
                 <Switch
-                  value={permissions.usage}
-                  onValueChange={() => togglePermission("usage")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />

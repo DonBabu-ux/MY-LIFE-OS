@@ -162,7 +162,7 @@ export const UpdatesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           </View>
           <Text variant="caption" color="textMuted" style={styles.paragraph}>
             Checks are manual. MyLifeOS downloads the JavaScript bundle only from the
-            signed-in GitHub release, verifies its SHA-256 checksum, and never uploads
+            project GitHub release, verifies its SHA-256 checksum, and never uploads
             your local data.
           </Text>
           <Text variant="caption" color="textMuted" style={styles.paragraph}>
@@ -285,8 +285,8 @@ export const UpdatesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
           </Text>
           <Text variant="caption" color="textMuted" style={styles.paragraph}>
             Download the APK from the GitHub release if you need to reinstall or
-            move to a device that has never run MyLifeOS. The current release is signed
-            with a private key.
+            move to a device that has never run MyLifeOS. This APK keeps the existing
+            MyLifeOS signing identity so installed copies upgrade in place.
           </Text>
           <Button
             title="Open release page"

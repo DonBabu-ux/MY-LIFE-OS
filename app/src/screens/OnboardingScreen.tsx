@@ -299,12 +299,13 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                     SMS Expense Parser
                   </Text>
                   <Text variant="caption" color="textMuted">
-                    Extracts bank transactions locally
+                    Native SMS reading is not enabled in this build
                   </Text>
                 </View>
                 <Switch
-                  value={permissions.sms}
-                  onValueChange={() => handlePermissionToggle("sms")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -322,12 +323,13 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                     Location & Routes
                   </Text>
                   <Text variant="caption" color="textMuted">
-                    Distance calculations for fitness
+                    Native route tracking is not enabled in this build
                   </Text>
                 </View>
                 <Switch
-                  value={permissions.location}
-                  onValueChange={() => handlePermissionToggle("location")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
@@ -345,12 +347,13 @@ const OnboardingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                     Camera & Media
                   </Text>
                   <Text variant="caption" color="textMuted">
-                    Scan receipts & attach diary photos
+                    Native camera capture is not enabled in this build
                   </Text>
                 </View>
                 <Switch
-                  value={permissions.camera}
-                  onValueChange={() => handlePermissionToggle("camera")}
+                  value={false}
+                  disabled
+                  onValueChange={() => undefined}
                   trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                   thumbColor="#FFF"
                 />
