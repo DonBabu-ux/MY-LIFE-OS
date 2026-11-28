@@ -22,25 +22,23 @@ buildscript {
 
 apply plugin: "com.facebook.react.rootproject"
 
-// Kotlin 2.4 emits JVM 17 bytecode by default. React Native's automatic Java
-// alignment is disabled for KGP compatibility, so every module in this build
-// must pin both its JavaCompile and KotlinCompile tasks to JVM 17. Otherwise
-// library modules such as op-sqlite fail KGP's target validation.
-def configureJvm17 = { p ->
-    p.tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-        sourceCompatibility = JavaVersion.VERSION_17.toString()
-        targetCompatibility = JavaVersion.VERSION_17.toString()
-    }
+// React Native's automatic Java alignment is disabled so KGP 2.4 can be used
+// with this project. All JVM targets must be aligned explicitly below.
+// KGP 2.4 lifts the Kotlin target to JVM 17 by default, while the Android
+// modules (including react-native libraries) still compile Java with 1.8.
+// Forcing Java to 17 breaks AGP's Android bootclasspath wiring in library
+// modules, so align Kotlin down to 1.8 instead. The Kotlin 2.4 metadata
+// version is independent of the emitted JVM bytecode target.
+def configureJvm18 = { p ->
     p.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
     }
 }
 
-allprojects { p -> configureJvm17(p) }
+allprojects { p -> configureJvm18(p) }
 
-// Library modules such as op-sqlite set Java 1.8 from their own `android`
-// block during evaluation. Re-apply the target after all projects are
-// evaluated, otherwise KGP 2.4 rejects the build before compilation.
+// Library modules can configure Kotlin again while their build scripts are
+// evaluated, so re-apply the target once all projects are configured.
 gradle.projectsEvaluated {
-    allprojects { p -> configureJvm17(p) }
+    allprojects { p -> configureJvm18(p) }
 }

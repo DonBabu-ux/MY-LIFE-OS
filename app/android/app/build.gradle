@@ -66,15 +66,12 @@ android {
             keyPassword 'android'
         }
     }
-    // Kotlin 2.4 defaults to JVM target 17. React Native's automatic Java
-    // version alignment is disabled for KGP compatibility, so pin both sides
-    // here to keep Java and Kotlin compilation targets consistent.
+    // Keep the Android Java target at 1.8 so AGP supplies the correct Android
+    // bootclasspath for every React Native library module. Kotlin is aligned to
+    // the same target globally in the root build script.
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
     buildTypes {
         debug {
@@ -88,14 +85,6 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
-}
-
-// Kotlin's JVM-target validation reads the JavaCompile task directly. The
-// Android `compileOptions` above are not sufficient in this hybrid RN/KGP
-// setup, so pin the actual release Java compile tasks as well.
-tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-    sourceCompatibility = JavaVersion.VERSION_17.toString()
-    targetCompatibility = JavaVersion.VERSION_17.toString()
 }
 
 dependencies {
