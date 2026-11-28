@@ -33,6 +33,36 @@ const decodeHex = (hex: string, expectedLength: number): Uint8Array => {
   return bytes;
 };
 
+const assertLength = (length: number): void => {
+  if (!Number.isInteger(length) || length < 1 || length > 4096) {
+    throw new Error("Secure random length must be an integer from 1 to 4096.");
+  }
+};
+
+/**
+ * Core secure-byte provider. `fallback` is passed explicitly by the Web Crypto
+ * compatibility layer so it can never call its own shim recursively.
+ */
+export const getSecureRandomBytesFrom = (
+  length: number,
+  fallback?: Crypto["getRandomValues"] | null,
+): Uint8Array => {
+  assertLength(length);
+
+  if (typeof native?.randomBytesHex === "function") {
+    return decodeHex(native.randomBytesHex(length), length);
+  }
+
+  if (typeof fallback === "function") {
+    return fallback(new Uint8Array(length));
+  }
+
+  throw new Error(
+    "No cryptographically secure random source is available. " +
+      "SecureRandom native module and Web Crypto are both unavailable.",
+  );
+};
+
 /**
  * The single source of cryptographically secure random bytes for MyLifeOS.
  *
@@ -41,21 +71,10 @@ const decodeHex = (hex: string, expectedLength: number): Uint8Array => {
  * Math.random(), timestamp or device-identifier fallback.
  */
 export const getSecureRandomBytes = (length: number): Uint8Array => {
-  if (!Number.isInteger(length) || length < 1 || length > 4096) {
-    throw new Error("Secure random length must be an integer from 1 to 4096.");
-  }
-
-  if (typeof native?.randomBytesHex === "function") {
-    return decodeHex(native.randomBytesHex(length), length);
-  }
-
-  const browserCrypto = globalThis.crypto as Crypto | undefined;
-  if (typeof browserCrypto?.getRandomValues === "function") {
-    return browserCrypto.getRandomValues(new Uint8Array(length));
-  }
-
-  throw new Error(
-    "No cryptographically secure random source is available. " +
-      "SecureRandom native module and Web Crypto are both unavailable.",
-  );
+  const platformCrypto = globalThis.crypto as Crypto | undefined;
+  const fallback =
+    typeof platformCrypto?.getRandomValues === "function"
+      ? platformCrypto.getRandomValues.bind(platformCrypto)
+      : null;
+  return getSecureRandomBytesFrom(length, fallback);
 };

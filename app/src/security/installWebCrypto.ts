@@ -7,7 +7,7 @@
  * DO NOT remove or modify this copyright notice.
  */
 
-import { getSecureRandomBytes } from "./secureRandom";
+import { getSecureRandomBytesFrom } from "./secureRandom";
 import { uuidv4 } from "./uuid";
 
 const define = (
@@ -41,6 +41,13 @@ export const installWebCrypto = (): void => {
     define(globalObject, "crypto", cryptoObject);
   }
 
+  // Capture the platform implementation before installing a shim. Passing it
+  // explicitly prevents the shim from recursively calling itself.
+  const platformGetRandomValues =
+    typeof cryptoObject.getRandomValues === "function"
+      ? cryptoObject.getRandomValues.bind(cryptoObject)
+      : null;
+
   if (typeof cryptoObject.getRandomValues !== "function") {
     define(cryptoObject, "getRandomValues", (<T extends ArrayBufferView | null>(
       array: T,
@@ -51,7 +58,10 @@ export const installWebCrypto = (): void => {
       if (array.byteLength > 65536) {
         throw new Error("getRandomValues quota exceeded (max 65536 bytes).");
       }
-      const random = getSecureRandomBytes(array.byteLength);
+      const random = getSecureRandomBytesFrom(
+        array.byteLength,
+        platformGetRandomValues,
+      );
       new Uint8Array(array.buffer, array.byteOffset, array.byteLength).set(random);
       return array;
     }) as Crypto["getRandomValues"]);

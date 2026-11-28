@@ -1,3 +1,4 @@
+import { NativeModules } from "react-native";
 import "../installWebCrypto";
 
 const UUID_V4_PATTERN =
@@ -23,23 +24,34 @@ describe("Web Crypto compatibility", () => {
     expect(v4()).toMatch(UUID_V4_PATTERN);
   });
 
-  it("restores getRandomValues when the platform does not provide it", () => {
+  it("uses the native source when the platform does not provide Web Crypto", () => {
     const cryptoObject = globalThis.crypto as Crypto & {
       getRandomValues?: Crypto["getRandomValues"];
     };
-    const original = cryptoObject.getRandomValues;
+    const originalCrypto = cryptoObject.getRandomValues;
+    const nativeModules = NativeModules as Record<string, unknown>;
+    const originalNative = nativeModules.MyLifeSecureRandom;
 
+    nativeModules.MyLifeSecureRandom = {
+      randomBytesHex: (length: number) => "ab".repeat(length),
+    };
     Object.defineProperty(cryptoObject, "getRandomValues", {
       value: undefined,
       configurable: true,
       writable: true,
     });
-    jest.isolateModules(() => {
-      require("../installWebCrypto");
-    });
 
-    expect(typeof cryptoObject.getRandomValues).toBe("function");
-    expect(cryptoObject.getRandomValues(new Uint8Array(16))).toHaveLength(16);
-    cryptoObject.getRandomValues = original;
+    try {
+      jest.isolateModules(() => {
+        require("../installWebCrypto");
+      });
+
+      expect(typeof cryptoObject.getRandomValues).toBe("function");
+      const bytes = cryptoObject.getRandomValues(new Uint8Array(16));
+      expect(Array.from(bytes)).toEqual(new Array(16).fill(0xab));
+    } finally {
+      nativeModules.MyLifeSecureRandom = originalNative;
+      cryptoObject.getRandomValues = originalCrypto;
+    }
   });
 });
