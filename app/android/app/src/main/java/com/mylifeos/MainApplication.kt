@@ -28,6 +28,7 @@ import com.facebook.soloader.SoLoader
 import com.mylifeos.notifications.MyLifeNotificationsPackage
 import com.mylifeos.ota.OtaBundleLoader
 import com.mylifeos.ota.OtaPackage
+import com.mylifeos.security.SecureRandomPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -37,6 +38,8 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               // Local-only notification engine (no remote push service).
               add(MyLifeNotificationsPackage())
+              // Android SecureRandom bridge for Web Crypto/uuid compatibility.
+              add(SecureRandomPackage())
               // Verified GitHub-release JS OTA updates (manual, opt-in checks only).
               add(OtaPackage())
             }

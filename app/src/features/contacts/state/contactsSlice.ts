@@ -3,7 +3,7 @@
  */
 
 import { create } from "zustand";
-import { v4 as uuidv4 } from "uuid";
+import { uuidv4 } from "@security/uuid";
 import type { Contact, DuplicatePair } from "../mock";
 import {
   deleteContactData,

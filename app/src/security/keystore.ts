@@ -11,7 +11,7 @@
  */
 
 import * as Keychain from "react-native-keychain";
-import { v4 as uuidv4 } from "uuid";
+import { uuidv4 } from "./uuid";
 
 const DATABASE_KEY_SERVICE = "mylifeos.database-key";
 
@@ -48,7 +48,7 @@ export const getDatabaseKey = async (): Promise<string> => {
     return existing.password;
   }
 
-  const key = `${uuidv4()}${uuidv4()}`.replace(/-/g, "");
+  const key = `${uuidv4().replace(/-/g, "")}${uuidv4().replace(/-/g, "")}`;
   await Keychain.setGenericPassword("database", key, {
     service: DATABASE_KEY_SERVICE,
     accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,

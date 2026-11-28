@@ -6,7 +6,7 @@
  */
 
 import { create } from "zustand";
-import { v4 as uuidv4 } from "uuid";
+import { uuidv4 } from "@security/uuid";
 import { noteRepository } from "../../../db/repositories/noteRepository";
 import { settingsRepository } from "../../../db/repositories/settingsRepository";
 import type { NoteRow } from "../../../db/types";

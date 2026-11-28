@@ -10,9 +10,10 @@ export const getGenericPassword = async (): Promise<{ username: string; password
 export const resetGenericPassword = async (): Promise<boolean> => {
   sessionStorage.removeItem('keychain_user'); sessionStorage.removeItem('keychain_pass'); return true;
 };
-export const ACCESS_CONTROL = {};
-export const ACCESSIBLE = {};
+export const ACCESS_CONTROL = { BIOMETRY_CURRENT_SET_OR_DEVICE_PASSCODE: 'biometry' };
+export const ACCESSIBLE = { WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'when_unlocked' };
+export const getSupportedBiometryType = async (): Promise<null> => null;
 export const AUTHENTICATION_TYPE = {};
 export const STORAGE_TYPE = {};
 export const SECURITY_LEVEL = {};
-export default { setGenericPassword, getGenericPassword, resetGenericPassword };
+export default { setGenericPassword, getGenericPassword, resetGenericPassword, getSupportedBiometryType };

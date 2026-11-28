@@ -1,4 +1,6 @@
-﻿import "react-native-gesture-handler";
+﻿// Must run before uuid or any module that calls crypto.getRandomValues().
+import "./src/security/installWebCrypto";
+import "react-native-gesture-handler";
 import { AppRegistry } from "react-native";
 import App from "./App";
 import { name as appName } from "./app.json";

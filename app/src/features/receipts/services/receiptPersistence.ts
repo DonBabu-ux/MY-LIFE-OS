@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from "uuid";
+import { uuidv4 } from "@security/uuid";
 import { getDb } from "@db/client";
 import { categoryRepository } from "@db/repositories/categoryRepository";
 import { receiptRepository } from "@db/repositories/receiptRepository";

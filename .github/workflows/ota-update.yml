@@ -92,7 +92,7 @@ jobs:
           cat > release-output/ota-manifest.json <<EOF
           {
             "schemaVersion": 1,
-            "runtimeVersion": "android-native-2",
+            "runtimeVersion": "android-native-3",
             "version": "${{ github.run_id }}-${{ github.sha }}",
             "bundleName": "MyLifeOS-ota.bundle",
             "sha256": "$HASH",

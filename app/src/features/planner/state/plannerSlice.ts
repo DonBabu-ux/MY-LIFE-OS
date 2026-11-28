@@ -6,7 +6,7 @@
  */
 
 import { create } from "zustand";
-import { v4 as uuidv4 } from "uuid";
+import { uuidv4 } from "@security/uuid";
 import { taskRepository } from "../../../db/repositories/taskRepository";
 import { settingsRepository } from "../../../db/repositories/settingsRepository";
 import type { TaskRow } from "../../../db/types";

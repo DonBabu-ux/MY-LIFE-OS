@@ -1,4 +1,9 @@
-import { NativeModules, PermissionsAndroid, Platform } from "react-native";
+import { NativeModules, Platform } from "react-native";
+import * as ReactNativeModule from "react-native";
+
+// PermissionsAndroid does not exist in react-native-web. Access it dynamically
+// so the ordinary web bundle builds while Android keeps the native API.
+const PermissionsAndroid = (ReactNativeModule as any).PermissionsAndroid;
 
 export const NOTIFICATION_CHANNELS = {
   tasks: "task_reminders",

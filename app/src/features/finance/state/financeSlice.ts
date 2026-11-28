@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { v4 as uuidv4 } from "uuid";
+import { uuidv4 } from "@security/uuid";
 import { TransactionType, SourceType, CategoryKind } from "@shared/enums";
 import type { Transaction, Category } from "@shared/entities";
 import { categoryRepository } from "@db/repositories/categoryRepository";
