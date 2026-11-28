@@ -50,27 +50,8 @@ jobs:
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
       - name: Build Android Release APK
-        run: |
-          set -o pipefail
-          ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace 2>&1 | tee build-failure.log
+        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace
         working-directory: app/android
-
-      - name: Publish failure log for diagnostics
-        if: failure()
-        run: |
-          git config user.name "MyLifeOS CI"
-          git config user.email "ci@users.noreply.github.com"
-          mkdir -p ci-diagnostics
-          {
-            echo "Build failure log for $GITHUB_SHA"
-            echo "Run: $GITHUB_RUN_ID"
-            echo "================================"
-            tail -300 app/android/build-failure.log 2>/dev/null || echo "No build log captured"
-          } > ci-diagnostics/latest-failure.log
-          git checkout -B ci-diagnostics
-          git add -f ci-diagnostics/latest-failure.log
-          git commit -m "ci: capture build failure log [skip ci]" || true
-          git push --force origin ci-diagnostics
 
       - name: Prepare APK Release Artifacts
         run: |
@@ -161,22 +142,3 @@ jobs:
           fi
           npx -y @otakit/cli@latest upload app/build/bundle --release --strategy zip
 
-      - name: 📬 Notify Build Result
-        if: always()
-        env:
-          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
-        run: |
-          BUILD_STATUS="${{ job.status }}"
-          BUILD_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          RESULT_emoji="✅"
-          if [ "$BUILD_STATUS" = "success" ]; then
-            MESSAGE=":white_check_mark: **MyLifeOS Build SUCCESSFUL**\n🌐 *Branch*: \`${{ github.ref }}\`\n⏱️ *Duration*: \`${{ job.duration }}\`\n🔗 *View*: <${BUILD_URL}|GitHub Actions>\n📦 *APK*: Ready for installation"
-          else
-            RESULT_emoji="❌"
-            MESSAGE=":x: **MyLifeOS Build FAILED**\n🌐 *Branch*: \`${{ github.ref }}\`\n⏱️ *Duration*: \`${{ job.duration }}\`\n🔗 *View*: <${BUILD_URL}|GitHub Actions>\n🔍 *Check the logs* for detailed error output"
-          fi
-          if [ -n "$WEBHOOK_URL" ]; then
-            curl -s -X POST -H "Content-Type: application/json" -d "{\"text\": \"$MESSAGE\"}" "$WEBHOOK_URL" || echo "::warning ::Webhook notification failed"
-          fi
-          echo "$RESULT_emoji *Build Status*: $BUILD_STATUS"
-          echo "$MESSAGE"
