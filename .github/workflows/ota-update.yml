@@ -73,8 +73,27 @@ jobs:
           find / -name "aapt2" -type f 2>/dev/null | head -5
 
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace 2>&1 | tee build-failure.log
         working-directory: app/android
+
+      - name: Publish failure log for diagnostics
+        if: failure()
+        run: |
+          git config user.name "MyLifeOS CI"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-diagnostics
+          {
+            echo "Build failure log for $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            echo "================================"
+            tail -300 app/android/build-failure.log 2>/dev/null || echo "No build log captured"
+          } > ci-diagnostics/latest-failure.log
+          git checkout -B ci-diagnostics
+          git add -f ci-diagnostics/latest-failure.log
+          git commit -m "ci: capture build failure log [skip ci]" || true
+          git push --force origin ci-diagnostics
 
       - name: Prepare APK Release Artifacts
         run: |
