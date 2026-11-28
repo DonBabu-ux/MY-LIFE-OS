@@ -203,23 +203,25 @@ altered. No data is lost and no schema is wiped.
 | `npx vite build --config vite.config.ts` | PASS — non-fatal `PermissionsAndroid` web warnings and large-chunk warning |
 | Kotlin/Gradle static API audit | PASS for known LiteRT/Whisper/scanner signatures |
 | Local Gradle `:app:compileReleaseKotlin` | Initially blocked by DNS for `dl.google.com`; retried after host became reachable |
-| GitHub Actions signed release build | See section 10 |
+| GitHub Actions signed release build | FAILED in run `46181142917` at the Gradle step after typechecks passed; exact native error being captured locally |
 | APK install/launch/logcat | **PENDING USER CONFIRMATION** |
 
 ## 10. Build/release status
 
-At the time this report was drafted, CI run `46181142917` for commit `29f7609`
-had passed checkout, JDK/Node setup, dependency install and all workspace
-typechecks, and was in the **Build Android Release APK** step. The authoritative
-signed APK is published by `.github/workflows/ota-update.yml` to the existing
-`v0.1.0-release` GitHub release with assets:
+CI run `46181142917` for commit `29f7609` passed checkout, JDK/Node setup,
+dependency install and all workspace typechecks, then **failed** in the
+**Build Android Release APK** step. Because that step failed, artifact upload,
+OTA bundle preparation and release publication were skipped. No new APK or OTA
+asset from this build has been published yet. The authoritative signed APK is
+published by `.github/workflows/ota-update.yml` to the existing `v0.1.0-release`
+GitHub release with assets:
 
 - `MyLifeOS-release.apk`
 - `ota-manifest.json` with `runtimeVersion: android-native-4`
 - `MyLifeOS-ota.bundle`
 
-The final CI conclusion, APK asset freshness and OTA manifest values must be
-confirmed from the run before claiming release success.
+The native build failure must be fixed and CI rerun successfully before claiming
+release success or advising installation.
 
 ## 11. Physical-device acceptance matrix — PENDING USER CONFIRMATION
 
@@ -245,7 +247,9 @@ has been confirmed on hardware:
 
 1. No physical-device install, launch, logcat, benchmark or acceptance result is
    available from this environment.
-2. CI release build conclusion was still in progress when this report was drafted.
+2. The first CI release build failed at the native Gradle step; the exact error
+   and fix are pending local reproduction. No new signed APK or OTA manifest from
+   this AI build is live yet.
 3. Searchable PDF text layer is not verified/implemented in the current
    `PdfDocument` generation path.
 4. DOCX export is not implemented; no maintained native exporter was confirmed.
