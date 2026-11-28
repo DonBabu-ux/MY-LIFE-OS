@@ -19,6 +19,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.os.StatFs
+import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -323,7 +324,8 @@ class AiModule(private val reactContext: ReactApplicationContext) :
           throw IllegalStateException("Model checksum mismatch")
         }
         if (!partial.renameTo(destination)) {
-          java.nio.file.Files.move(partial.toPath(), destination.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+          partial.copyTo(destination, overwrite = true)
+          partial.delete()
         }
         emit("AiProgress", mapOf("jobId" to jobId, "progress" to 100))
         cancelledJobs.remove(jobId)
@@ -708,7 +710,8 @@ class AiModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun startRecording(recordingId: String, title: String, subject: String, quality: String, promise: Promise) {
     try {
-      reactContext.startForegroundService(
+      ContextCompat.startForegroundService(
+        reactContext,
         recordingIntent(RecordingService.ACTION_START)
           .putExtra("recordingId", recordingId)
           .putExtra("title", title)

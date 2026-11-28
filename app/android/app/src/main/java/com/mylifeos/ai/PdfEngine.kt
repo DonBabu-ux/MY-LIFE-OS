@@ -13,7 +13,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
-import org.apache.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDDocument
 import java.io.File
 
 data class PdfBlock(val text: String, val heading: Boolean, val pageBreak: Boolean)
