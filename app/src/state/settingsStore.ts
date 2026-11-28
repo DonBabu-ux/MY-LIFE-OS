@@ -9,6 +9,7 @@ import { settingsRepository } from "../db/repositories/settingsRepository";
 import { getDb } from "../db/client";
 import { buildLocalBackup } from "../services/backup/localBackup";
 import { createPinRecord } from "../security/pin";
+import { useDatabaseState } from "./databaseState";
 
 export interface SyncCategorySettings {
   money: boolean;
@@ -76,8 +77,26 @@ const DEFAULT_PERMISSIONS: PermissionSettings = {
   biometrics: false,
 };
 
+const pendingWrites = new Map<string, unknown>();
+
 const persist = (key: string, value: unknown): void => {
-  settingsRepository.setJson(`settings.${key}`, value);
+  // Keep the interface responsive while SQLite is still connecting. Changes
+  // are queued in memory and written once the real database is available.
+  pendingWrites.set(`settings.${key}`, value);
+  flushPendingSettingsWrites();
+};
+
+/** Writes preferences queued during startup; never invents or changes data. */
+export const flushPendingSettingsWrites = (): void => {
+  if (useDatabaseState.getState().status !== "CONNECTED") return;
+  for (const [key, value] of pendingWrites) {
+    try {
+      settingsRepository.setJson(key, value);
+    } catch {
+      // A degraded database must not break a user interaction.
+    }
+  }
+  pendingWrites.clear();
 };
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
@@ -189,6 +208,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   },
 
   clearAllLocalData: () => {
+    if (useDatabaseState.getState().status !== "CONNECTED") return;
     const db = getDb();
 
     const tables = [

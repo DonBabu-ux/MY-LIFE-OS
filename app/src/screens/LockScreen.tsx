@@ -12,6 +12,7 @@ import { View, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { useTheme } from "@design";
 import { Screen, Text, Icon, PinKeypad } from "../components";
 import { useSettingsStore } from "../state/settingsStore";
+import { useDatabaseState } from "../state/databaseState";
 import { verifyPin } from "../security/pin";
 import { verifyBiometric } from "../security/keystore";
 import { Routes } from "../navigation/routes";
@@ -21,15 +22,33 @@ const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const pinHash = useSettingsStore((s) => s.pin);
   const pinSalt = useSettingsStore((s) => s.pinSalt);
   const isBiometricEnabled = useSettingsStore((s) => s.isBiometricEnabled);
+  const databaseStatus = useDatabaseState((s) => s.status);
 
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | undefined>();
+  const [bypassed, setBypassed] = useState(false);
 
   useEffect(() => {
+    if (bypassed) return;
+    if (
+      databaseStatus === "INITIALIZING" ||
+      databaseStatus === "MIGRATING" ||
+      databaseStatus === "RECOVERING" ||
+      databaseStatus === "FAILED" ||
+      databaseStatus === "DEGRADED"
+    ) {
+      return;
+    }
     if (!pinHash) {
       navigation.replace(Routes.Onboarding);
     }
-  }, [pinHash, navigation]);
+  }, [pinHash, databaseStatus, navigation, bypassed]);
+
+  const databaseUnavailable =
+    databaseStatus === "FAILED" || databaseStatus === "DEGRADED";
+  // Only offer a data-free view when no PIN record is available at all. If
+  // settings were hydrated, the normal PIN gate remains enforced.
+  const canOpenWithoutData = databaseStatus === "FAILED" && !pinHash;
 
   const handleDigit = (digit: string) => {
     if (error) setError(undefined);
@@ -102,6 +121,38 @@ const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             error={error}
           />
         </View>
+
+        {databaseUnavailable && canOpenWithoutData ? (
+          <View
+            style={{
+              alignItems: "center",
+              gap: 10,
+              paddingHorizontal: 12,
+            }}
+          >
+            <Text variant="caption" color="textMuted" style={{ textAlign: "center" }}>
+              Local data services are unavailable. Your records have not been
+              changed.
+            </Text>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                setBypassed(true);
+                navigation.replace(Routes.Main);
+              }}
+              style={{
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 12,
+                backgroundColor: `${theme.colors.accent}22`,
+              }}
+            >
+              <Text variant="captionStrong" color="accent">
+                Open interface without local data
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         {/* Footer: Forgot PIN & Offline Guarantee */}
         <View style={styles.footer}>

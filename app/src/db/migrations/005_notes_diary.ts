@@ -1,5 +1,5 @@
 export default `
-CREATE TABLE notes (
+CREATE TABLE IF NOT EXISTS notes (
   id           TEXT PRIMARY KEY,
   title        TEXT,
   body         TEXT NOT NULL DEFAULT '',
@@ -11,15 +11,18 @@ CREATE TABLE notes (
   updated_at   TEXT NOT NULL,
   deleted_at   TEXT
 );
-CREATE VIRTUAL TABLE notes_fts USING fts5(title, body, content='notes', content_rowid='id');
+-- Search uses the indexed LIKE fallback. FTS5 is optional and probed at runtime;
+-- it must never prevent this core migration from completing.
+CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notes_folder ON notes(folder);
 
-CREATE TABLE note_tags (
+CREATE TABLE IF NOT EXISTS note_tags (
   note_id  TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   tag      TEXT NOT NULL,
   PRIMARY KEY (note_id, tag)
 );
 
-CREATE TABLE diary_entries (
+CREATE TABLE IF NOT EXISTS diary_entries (
   id           TEXT PRIMARY KEY,
   entry_date   TEXT NOT NULL,
   title        TEXT,
@@ -31,9 +34,9 @@ CREATE TABLE diary_entries (
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL
 );
-CREATE INDEX idx_diary_date ON diary_entries(entry_date DESC);
+CREATE INDEX IF NOT EXISTS idx_diary_date ON diary_entries(entry_date DESC);
 
-CREATE TABLE media_attachments (
+CREATE TABLE IF NOT EXISTS media_attachments (
   id           TEXT PRIMARY KEY,
   parent_type  TEXT NOT NULL CHECK (parent_type IN ('note','diary','receipt','shopping')),
   parent_id    TEXT NOT NULL,
@@ -44,5 +47,5 @@ CREATE TABLE media_attachments (
   mime         TEXT NOT NULL,
   created_at   TEXT NOT NULL
 );
-CREATE INDEX idx_media_parent ON media_attachments(parent_type, parent_id);
+CREATE INDEX IF NOT EXISTS idx_media_parent ON media_attachments(parent_type, parent_id);
 `;

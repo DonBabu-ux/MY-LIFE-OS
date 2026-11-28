@@ -25,7 +25,26 @@ describe("database migrations", () => {
       "goals",
     ];
     for (const table of requiredTables) {
-      expect(sql).toMatch(new RegExp(`CREATE TABLE ${table}\\b`));
+      expect(sql).toMatch(
+        new RegExp(`CREATE TABLE (?:IF NOT EXISTS )?${table}\\b`),
+      );
     }
+  });
+
+  it("never requires FTS5 for a core migration", () => {
+    const executableSql = migrations
+      .map((migration) => migration.sql)
+      .join("\n")
+      .replace(/^\s*--.*$/gm, "");
+    expect(executableSql).not.toMatch(/fts5/i);
+    expect(executableSql).toMatch(/CREATE INDEX IF NOT EXISTS idx_notes_updated/);
+  });
+
+  it("uses retry-safe table and index statements in the notes migration", () => {
+    const notesMigration = migrations.find((migration) => migration.id === 5);
+    expect(notesMigration?.sql).toMatch(/CREATE TABLE IF NOT EXISTS notes/);
+    expect(notesMigration?.sql).toMatch(
+      /CREATE TABLE IF NOT EXISTS diary_entries/,
+    );
   });
 });

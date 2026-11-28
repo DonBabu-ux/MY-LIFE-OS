@@ -3,6 +3,7 @@ import { ANDROID_DATABASE_PATH, type DB } from "@op-engineering/op-sqlite";
 import { closeDatabase, openDatabase, DB_NAME } from "../db/client";
 import { migrations } from "../db/migrations";
 import { categoryRepository } from "../db/repositories/categoryRepository";
+import { configureSearchEngine } from "../services/search/searchEngine";
 import { getDatabaseKey, peekDatabaseKey } from "../security/keystore";
 
 /** Key used by early builds before the Keystore-backed key was introduced. */
@@ -10,8 +11,12 @@ const LEGACY_DATABASE_KEY = "temp-dev-key";
 
 export type DatabaseStartupErrorCode =
   | "KEY_UNAVAILABLE"
+  | "BACKUP_FAILED"
   | "OPEN_FAILED"
+  | "INTEGRITY_FAILED"
   | "MIGRATION_FAILED";
+
+export type DatabasePhase = "opening" | "migrating" | "verifying";
 
 export class DatabaseStartupError extends Error {
   readonly code: DatabaseStartupErrorCode;
@@ -40,7 +45,7 @@ const openVerified = (key: string): DB => {
  * native path first, plus legacy locations, so an existing database is never
  * mistaken for a fresh installation (which would risk a new, wrong key).
  */
-const databaseFilePaths = (): string[] => {
+export const databaseFilePaths = (): string[] => {
   const paths = [
     `${RNFS.DocumentDirectoryPath}/../databases/${DB_NAME}`,
     `${RNFS.DocumentDirectoryPath}/${DB_NAME}`,
@@ -51,34 +56,65 @@ const databaseFilePaths = (): string[] => {
   return Array.from(new Set(paths));
 };
 
-const hasExistingDatabase = async (): Promise<boolean> => {
-  const results = await Promise.all(
-    databaseFilePaths().map((path) => RNFS.exists(path).catch(() => false)),
-  );
-  return results.some(Boolean);
+const hasExistingDatabase = async (): Promise<boolean> =>
+  (
+    await Promise.all(
+      databaseFilePaths().map((path) => RNFS.exists(path).catch(() => false)),
+    )
+  ).some(Boolean);
+
+/**
+ * Copies the database before any schema change. One backup per schema version
+ * is kept in app-private storage; existing backups are never overwritten.
+ */
+const backupBeforeMigration = async (
+  currentVersion: number,
+): Promise<void> => {
+  for (const path of databaseFilePaths()) {
+    if (!(await RNFS.exists(path).catch(() => false))) continue;
+    const backupPath = `${path}.pre-migration-v${currentVersion}`;
+    if (await RNFS.exists(backupPath).catch(() => false)) return;
+    try {
+      await RNFS.copyFile(path, backupPath);
+      return;
+    } catch {
+      throw new DatabaseStartupError(
+        "BACKUP_FAILED",
+        "Could not back up the existing database. No migration was applied.",
+      );
+    }
+  }
+};
+
+const verifyIntegrity = (db: DB): void => {
+  const result = db.executeSync("PRAGMA integrity_check;");
+  const value = (result.rows?.[0] as any)?.integrity_check;
+  if (value !== "ok") {
+    throw new DatabaseStartupError(
+      "INTEGRITY_FAILED",
+      "Local database integrity check did not pass. Data was preserved.",
+    );
+  }
 };
 
 /**
- * Opens SQLite/SQLCipher, migrates it, and verifies database integrity.
- *
- * Safety rules (personal records are authoritative):
- * - An existing encrypted database is NEVER opened with a freshly generated key.
- * - If the Keystore key is missing, startup stops and the file is left untouched.
- * - Migrations run transactionally; failures do not delete or replace records.
+ * Opens SQLite/SQLCipher, validates it, backs up before migrations, then runs
+ * retry-safe migrations. FTS5 is optional and never blocks core data access.
  */
-export const initDatabase = async (): Promise<void> => {
+export const initDatabase = async (
+  onPhase?: (phase: DatabasePhase) => void,
+): Promise<void> => {
+  onPhase?.("opening");
   const existingDatabase = await hasExistingDatabase();
   const storedKey = await peekDatabaseKey();
 
   if (existingDatabase && !storedKey) {
-    // Do not generate a key: that would make the existing file unreadable.
     throw new DatabaseStartupError(
       "KEY_UNAVAILABLE",
       "Existing encrypted data found but its Keystore key is unavailable. Local data was preserved.",
     );
   }
 
-  // A key is only generated for a genuinely fresh installation.
   const encryptionKey = storedKey ?? (await getDatabaseKey());
 
   let db: DB;
@@ -95,8 +131,6 @@ export const initDatabase = async (): Promise<void> => {
       );
     }
 
-    // Legacy databases used a hardcoded key. Rekey them to the already-stored
-    // Keystore key without creating a new key or touching any records.
     try {
       const legacy = openVerified(LEGACY_DATABASE_KEY);
       legacy.executeSync(`PRAGMA rekey = '${encryptionKey}';`);
@@ -111,11 +145,16 @@ export const initDatabase = async (): Promise<void> => {
   }
 
   try {
+    onPhase?.("verifying");
+    verifyIntegrity(db);
+
     const currentVersion = readSchemaVersion(db);
     const maxVersion =
       migrations.length > 0 ? migrations[migrations.length - 1].id : currentVersion;
 
     if (maxVersion > currentVersion) {
+      onPhase?.("migrating");
+      await backupBeforeMigration(currentVersion);
       await db.transaction(async (tx) => {
         for (const migration of migrations) {
           if (migration.id > currentVersion) {
@@ -126,9 +165,20 @@ export const initDatabase = async (): Promise<void> => {
       });
     }
 
+    // Optional search extension. A missing FTS5 module is a degraded search
+    // capability, not a database failure.
+    try {
+      configureSearchEngine(db);
+    } catch (error) {
+      console.warn(
+        "[MyLifeOS] optional search engine unavailable:",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
     categoryRepository.seedDefaults();
   } catch (error) {
     closeDatabase();
+    if (error instanceof DatabaseStartupError) throw error;
     const detail = error instanceof Error ? error.message : String(error);
     throw new DatabaseStartupError(
       "MIGRATION_FAILED",

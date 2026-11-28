@@ -1,71 +1,46 @@
 import { initAnalytics } from "./initAnalytics";
-import { initDatabase } from "./initDatabase";
-import { hydrateStores } from "./hydrateStores";
-import { hydrateSettings } from "../state/settingsStore";
+import { initBackup } from "./initBackup";
+import { initFileStorage } from "./initFileStorage";
 import { initNotifications } from "./initNotifications";
+import { initOta } from "./initOta";
 import { initPermissions } from "./initPermissions";
+import { initSearch } from "./initSearch";
 import { initSecurity } from "./initSecurity";
 import { initSync } from "./initSync";
+import { connectDatabase } from "../services/database/connectionManager";
 
-export type BootstrapResult = {
-  ok: boolean;
-  errors: string[];
-  warnings: string[];
+export type BootstrapHandle = {
+  startedAt: number;
 };
 
-type Step = {
-  name: string;
-  fn: () => Promise<unknown>;
-  critical: boolean;
+const startService = (name: string, fn: () => Promise<unknown>): void => {
+  void fn().catch((error) => {
+    console.warn(
+      `[MyLifeOS] optional service "${name}" failed:`,
+      error instanceof Error ? error.message : String(error),
+    );
+  });
 };
 
-export const bootstrap = async (): Promise<BootstrapResult> => {
-  const errors: string[] = [];
-  const warnings: string[] = [];
+/**
+ * Starts background services without delaying React rendering. Every service
+ * is independent: a failure is reported only for that service. The database is
+ * connected separately through its own six-state connection manager.
+ */
+export const bootstrap = (): BootstrapHandle => {
+  void connectDatabase();
 
-  const steps: Step[] = [
-    { name: "Security", fn: initSecurity, critical: true },
-    {
-      name: "Database",
-      critical: true,
-      fn: async () => {
-        await initDatabase();
-        hydrateSettings();
-        await hydrateStores();
-      },
-    },
-    {
-      name: "Notifications",
-      critical: false,
-      fn: async () => {
-        const notificationWarnings = await initNotifications();
-        warnings.push(
-          ...notificationWarnings.map((message) => `Notifications: ${message}`),
-        );
-      },
-    },
-    { name: "Permissions", fn: initPermissions, critical: false },
-    { name: "Sync", fn: initSync, critical: false },
-    { name: "Analytics", fn: initAnalytics, critical: false },
-  ];
+  startService("Keystore", initSecurity);
+  startService("Search", initSearch);
+  startService("File storage", initFileStorage);
+  startService("Backup", initBackup);
+  startService("Notifications", initNotifications);
+  startService("Permissions", initPermissions);
+  startService("Sync", initSync);
+  startService("Analytics", initAnalytics);
+  startService("OTA", initOta);
 
-  for (const step of steps) {
-    try {
-      await step.fn();
-    } catch (err) {
-      const detail = (err as Error)?.message || String(err);
-      console.error(`[MyLifeOS] bootstrap stage "${step.name}" failed:`, detail);
-      if (step.critical) {
-        errors.push(`${step.name}: ${detail}`);
-      } else {
-        warnings.push(`${step.name}: ${detail}`);
-      }
-    }
-  }
-
-  return {
-    ok: errors.length === 0,
-    errors,
-    warnings,
-  };
+  return { startedAt: Date.now() };
 };
+
+export { retryDatabase } from "../services/database/connectionManager";

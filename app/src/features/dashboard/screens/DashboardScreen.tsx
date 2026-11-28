@@ -20,6 +20,7 @@ import {
 import { Routes } from "../../../navigation/routes";
 import { PermissionsModal } from "../../../permissions";
 import { useSettingsStore } from "../../../state/settingsStore";
+import { useDatabaseState } from "../../../state/databaseState";
 import { useDashboard } from "../hooks/useDashboard";
 import {
   MoneySummaryCard,
@@ -28,6 +29,7 @@ import {
   ActivityCard,
   ShoppingCard,
   VaultCard,
+  DashboardSkeleton,
 } from "../components";
 
 const QUICK_ACTIONS = [
@@ -85,14 +87,15 @@ export const DashboardScreen: React.FC = () => {
   const theme = useTheme();
   const navigation = useNavigation<any>();
   const { data, refreshing, refresh } = useDashboard();
+  const databaseStatus = useDatabaseState((s) => s.status);
   const hasPromptedPermissions = useSettingsStore((s) => s.hasPromptedPermissions);
   const [permissionsModalVisible, setPermissionsModalVisible] = React.useState(false);
 
   return (
     <Screen style={styles.container} padded={false}>
       <Header
-        title={data.greeting}
-        subtitle={data.formattedDate}
+        title={data?.greeting ?? "MyLifeOS"}
+        subtitle={data?.formattedDate ?? "Preparing your day"}
         right={
           <View style={styles.headerRight}>
             <Badge label="Offline" variant="neutral" size="small" />
@@ -201,55 +204,74 @@ export const DashboardScreen: React.FC = () => {
           </View>
         </GlassCard>
 
-        <MoneySummaryCard
-          data={data.money}
-          onPress={() => navigation.navigate(Routes.TabMoney)}
-        />
-        <PlannerCard
-          data={data.planner}
-          onPress={() => navigation.navigate(Routes.TabPlan)}
-        />
-        <UsageCard
-          data={data.phoneUsage}
-          onPress={() => navigation.navigate(Routes.TabMore)}
-        />
-        <ActivityCard
-          data={data.activity}
-          onPress={() =>
-            navigation.navigate(Routes.TabMore, { screen: Routes.ActivityDashboard })
-          }
-        />
-        <ShoppingCard
-          data={data.shopping}
-          onPress={() => navigation.navigate(Routes.TabMoney)}
-        />
-        <VaultCard
-          data={data.vault}
-          onPress={() => navigation.navigate(Routes.TabVault)}
-        />
+        {data ? (
+          <>
+            <MoneySummaryCard
+              data={data.money}
+              onPress={() => navigation.navigate(Routes.TabMoney)}
+            />
+            <PlannerCard
+              data={data.planner}
+              onPress={() => navigation.navigate(Routes.TabPlan)}
+            />
+            <UsageCard
+              data={data.phoneUsage}
+              onPress={() => navigation.navigate(Routes.TabMore)}
+            />
+            <ActivityCard
+              data={data.activity}
+              onPress={() =>
+                navigation.navigate(Routes.TabMore, {
+                  screen: Routes.ActivityDashboard,
+                })
+              }
+            />
+            <ShoppingCard
+              data={data.shopping}
+              onPress={() => navigation.navigate(Routes.TabMoney)}
+            />
+            <VaultCard
+              data={data.vault}
+              onPress={() => navigation.navigate(Routes.TabVault)}
+            />
 
-        {data.vault.latestDiary && (
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() =>
-              navigation.navigate(Routes.TabVault, { screen: Routes.DiaryTimeline })
-            }
-          >
-            <Card style={styles.diaryShortcut} padding="md">
-              <View style={styles.diaryRow}>
-                <Icon name="calendar-text-outline" size={18} color={theme.colors.accent} />
-                <View style={{ flex: 1 }}>
-                  <Text variant="bodyStrong" color="text">
-                    Latest diary entry
-                  </Text>
-                  <Text variant="caption" color="textMuted">
-                    {data.vault.latestDiary.title} · {data.vault.latestDiary.entryDate}
-                  </Text>
-                </View>
-                <Icon name="chevron-forward" size={16} color={theme.colors.textMuted} />
-              </View>
-            </Card>
-          </TouchableOpacity>
+            {data.vault.latestDiary && (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() =>
+                  navigation.navigate(Routes.TabVault, {
+                    screen: Routes.DiaryTimeline,
+                  })
+                }
+              >
+                <Card style={styles.diaryShortcut} padding="md">
+                  <View style={styles.diaryRow}>
+                    <Icon
+                      name="calendar-text-outline"
+                      size={18}
+                      color={theme.colors.accent}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="bodyStrong" color="text">
+                        Latest diary entry
+                      </Text>
+                      <Text variant="caption" color="textMuted">
+                        {data.vault.latestDiary.title} ·{" "}
+                        {data.vault.latestDiary.entryDate}
+                      </Text>
+                    </View>
+                    <Icon
+                      name="chevron-forward"
+                      size={16}
+                      color={theme.colors.textMuted}
+                    />
+                  </View>
+                </Card>
+              </TouchableOpacity>
+            )}
+          </>
+        ) : (
+          <DashboardSkeleton status={databaseStatus} />
         )}
       </ScrollView>
 

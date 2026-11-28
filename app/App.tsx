@@ -1,6 +1,6 @@
 ﻿import "react-native-gesture-handler";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StatusBar, Text, View } from "react-native";
+import React, { useEffect } from "react";
+import { ActivityIndicator, Alert, StatusBar, TouchableOpacity, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
@@ -8,9 +8,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { ThemeProvider, useTheme } from "@design";
 import { ToastProvider } from "@components/feedback";
+import { Text } from "@components/primitives";
 import { RootNavigator } from "@navigation/RootNavigator";
 import { linking } from "@navigation/linking";
-import { bootstrap } from "./src/bootstrap/index";
+import { bootstrap, retryDatabase } from "./src/bootstrap/index";
+import { useDatabaseState } from "./src/state/databaseState";
 import { useSettingsStore } from "./src/state/settingsStore";
 
 const queryClient = new QueryClient({
@@ -38,141 +40,89 @@ const ThemedShell: React.FC = () => {
   );
 };
 
-const BootScreen: React.FC = () => {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 14,
-        backgroundColor: theme.colors.bg,
-      }}
-    >
-      <ActivityIndicator size="large" color={theme.colors.accent} />
-    </View>
-  );
+const STATUS_LABELS: Record<string, string> = {
+  INITIALIZING: "Preparing local data",
+  MIGRATING: "Upgrading local data",
+  RECOVERING: "Recovering local data",
+  DEGRADED: "Local data limited",
+  FAILED: "Local data unavailable",
 };
 
-const BootstrapErrorScreen: React.FC<{
-  failedSteps: string[];
-  details: string[];
-  onRetry: () => void;
-}> = ({ failedSteps, details, onRetry }) => {
+const DatabaseStatusBanner: React.FC = () => {
   const theme = useTheme();
-  return (
-    <View
-      style={{
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
-        padding: 24,
-        backgroundColor: theme.colors.bg,
-      }}
-    >
-      <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: "700" }}>
-        MyLifeOS could not start
-      </Text>
-      <Text
-        style={{
-          color: theme.colors.textMuted,
-          fontSize: 14,
-          textAlign: "center",
-          lineHeight: 20,
-        }}
-      >
-        Your local data has not been changed. Check that this build has Android
-        storage and Keystore access, then try again.
-      </Text>
-      {failedSteps.length > 0 ? (
-        <Text style={{ color: theme.colors.textSubtle, fontSize: 12 }}>
-          Failed step: {failedSteps.join(", ")}
-        </Text>
-      ) : null}
-      {details.length > 0 ? (
-        <Text
-          selectable
-          style={{
-            color: theme.colors.textSubtle,
-            fontSize: 11,
-            lineHeight: 16,
-            textAlign: "center",
-          }}
-        >
-          {details.join("\n")}
-        </Text>
-      ) : null}
-      <View
-        style={{
-          marginTop: 8,
-          paddingHorizontal: 20,
-          paddingVertical: 12,
-          borderRadius: theme.radii.md,
-          backgroundColor: theme.colors.accent,
-        }}
-      >
-        <Text
-          onPress={onRetry}
-          style={{ color: "#fff", fontSize: 15, fontWeight: "700" }}
-        >
-          Retry startup
-        </Text>
-      </View>
-    </View>
-  );
-};
+  const status = useDatabaseState((s) => s.status);
+  const detail = useDatabaseState((s) => s.detail);
+  const diagnostics = useDatabaseState((s) => s.diagnostics);
 
-const StartupWarnings: React.FC<{ warnings: string[] }> = ({ warnings }) => {
-  const theme = useTheme();
-  if (warnings.length === 0) return null;
+  if (status === "CONNECTED") return null;
+
+  const busy =
+    status === "INITIALIZING" ||
+    status === "MIGRATING" ||
+    status === "RECOVERING";
+  const actionable = status === "FAILED" || status === "DEGRADED";
+
   return (
     <View
       style={{
-        paddingHorizontal: 16,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingHorizontal: 14,
         paddingVertical: 8,
         backgroundColor: theme.colors.surface,
         borderBottomWidth: 1,
         borderBottomColor: theme.colors.border,
       }}
     >
-      <Text style={{ color: theme.colors.textMuted, fontSize: 11 }}>
-        Startup warning: {warnings[0]}
-        {warnings.length > 1 ? ` (+${warnings.length - 1} more)` : ""}
-      </Text>
+      {busy ? <ActivityIndicator size="small" color={theme.colors.accent} /> : null}
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text variant="captionStrong" color="text">
+          {STATUS_LABELS[status] ?? status}
+        </Text>
+        <Text variant="caption" color="textMuted" numberOfLines={2}>
+          {detail}
+        </Text>
+      </View>
+      {actionable ? (
+        <>
+          <TouchableOpacity
+            accessibilityLabel="Retry database connection"
+            onPress={() => void retryDatabase()}
+            style={{ paddingHorizontal: 8, paddingVertical: 4 }}
+          >
+            <Text variant="captionStrong" color="accent">
+              Retry
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityLabel="View database diagnostics"
+            onPress={() =>
+              Alert.alert(
+                "Local data diagnostics",
+                `${diagnostics.length > 0 ? diagnostics.join("\n\n") : "No diagnostic detail is available."}\n\nRecovery: keep the app installed, free device storage if it is low, then tap Retry. Do not uninstall or clear app data — your local records are preserved.`,
+              )
+            }
+            style={{ paddingHorizontal: 8, paddingVertical: 4 }}
+          >
+            <Text variant="captionStrong" color="accent">
+              Details
+            </Text>
+          </TouchableOpacity>
+        </>
+      ) : null}
     </View>
   );
 };
 
 const App: React.FC = () => {
-  const [phase, setPhase] = useState<"booting" | "ready" | "error">("booting");
-  const [failedSteps, setFailedSteps] = useState<string[]>([]);
-  const [errorDetails, setErrorDetails] = useState<string[]>([]);
-  const [warnings, setWarnings] = useState<string[]>([]);
-  const [attempt, setAttempt] = useState(0);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
 
   useEffect(() => {
-    let mounted = true;
-    void bootstrap().then((result) => {
-      if (!mounted) return;
-      setWarnings(result.warnings ?? []);
-      if (result.ok) {
-        setFailedSteps([]);
-        setErrorDetails([]);
-        setPhase("ready");
-        return;
-      }
-      setFailedSteps(result.errors.map((error) => error.split(":")[0]));
-      setErrorDetails(result.errors);
-      setPhase("error");
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [attempt]);
+    // Deliberately fire-and-forget: React renders before any service finishes.
+    bootstrap();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -180,23 +130,12 @@ const App: React.FC = () => {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider override={themeMode} reducedMotion={reducedMotion}>
             <ToastProvider>
-              {phase === "ready" ? (
+              <View style={{ flex: 1 }}>
+                <DatabaseStatusBanner />
                 <View style={{ flex: 1 }}>
-                  <StartupWarnings warnings={warnings} />
                   <ThemedShell />
                 </View>
-              ) : phase === "error" ? (
-                <BootstrapErrorScreen
-                  failedSteps={failedSteps}
-                  details={errorDetails}
-                  onRetry={() => {
-                    setPhase("booting");
-                    setAttempt((value) => value + 1);
-                  }}
-                />
-              ) : (
-                <BootScreen />
-              )}
+              </View>
             </ToastProvider>
           </ThemeProvider>
         </QueryClientProvider>

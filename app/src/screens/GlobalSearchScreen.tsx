@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "@design";
+import { useDatabaseState } from "../state/databaseState";
 import {
   Badge,
   Card,
@@ -64,16 +65,21 @@ export const GlobalSearchScreen: React.FC = () => {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const databaseStatus = useDatabaseState((s) => s.status);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query), 160);
     return () => clearTimeout(timer);
   }, [query]);
 
-  const results = useMemo(
-    () => globalSearch(debouncedQuery, scope),
-    [debouncedQuery, scope],
-  );
+  const results = useMemo(() => {
+    if (databaseStatus !== "CONNECTED") return [];
+    try {
+      return globalSearch(debouncedQuery, scope);
+    } catch {
+      return [];
+    }
+  }, [debouncedQuery, scope, databaseStatus]);
 
   const openResult = (hit: SearchHit): void => {
     const common = { screen: Routes.Main } as const;
@@ -126,7 +132,8 @@ export const GlobalSearchScreen: React.FC = () => {
     }
   };
 
-  const ready = debouncedQuery.trim().length >= 2;
+  const ready =
+    debouncedQuery.trim().length >= 2 && databaseStatus === "CONNECTED";
 
   return (
     <Screen edges={["top", "bottom"]} keyboardAvoid style={styles.screen}>
@@ -172,8 +179,9 @@ export const GlobalSearchScreen: React.FC = () => {
             Search your private data
           </Text>
           <Text variant="caption" color="textMuted" style={styles.emptyText}>
-            Type at least two characters. Everything is matched locally in
-            encrypted SQLite — nothing is sent anywhere.
+            {databaseStatus !== "CONNECTED"
+              ? "Local data is still preparing. Search will become available automatically — nothing is sent anywhere."
+              : "Type at least two characters. Everything is matched locally in encrypted SQLite — nothing is sent anywhere."}
           </Text>
         </Card>
       ) : results.length === 0 ? (
