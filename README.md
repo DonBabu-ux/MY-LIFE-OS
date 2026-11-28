@@ -77,6 +77,7 @@ mylifeos/
 - [Security & Privacy](docs/04-security-privacy.md)
 - [Design System](docs/06-design-system.md)
 - [Roadmap](docs/08-roadmap.md)
+- [Build, signing and release](docs/10-build-release.md)
 
 ## License
 

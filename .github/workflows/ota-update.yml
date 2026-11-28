@@ -48,9 +48,39 @@ jobs:
       - name: Configure Android SDK path
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
+      - name: Configure private release signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]] || missing+=("ANDROID_KEYSTORE_BASE64")
+          [[ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ]] || missing+=("ANDROID_KEYSTORE_PASSWORD")
+          [[ -n "${ANDROID_KEY_ALIAS:-}" ]] || missing+=("ANDROID_KEY_ALIAS")
+          [[ -n "${ANDROID_KEY_PASSWORD:-}" ]] || missing+=("ANDROID_KEY_PASSWORD")
+          if ((${#missing[@]} > 0)); then
+            echo "::error::Private release signing secrets are missing: ${missing[*]}"
+            exit 1
+          fi
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/app/android/app/mylifeos-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          keytool -list -v -keystore "$KEYSTORE_PATH" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" >/dev/null
+
       - name: Build Android Release APK
         run: ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon
         working-directory: app/android
+        env:
+          MYLIFEOS_RELEASE_KEYSTORE_PATH: ${{ github.workspace }}/app/android/app/mylifeos-release.jks
+          MYLIFEOS_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MYLIFEOS_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MYLIFEOS_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
       - name: Prepare APK Release Artifacts
         run: |
@@ -75,6 +105,32 @@ jobs:
             --assets-dest build/bundle
         working-directory: app
 
+      - name: Prepare verified React Native OTA assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE_PATH="app/build/bundle/index.android.bundle"
+          if [[ ! -f "$BUNDLE_PATH" ]]; then
+            echo "::error::React Native OTA bundle was not created at $BUNDLE_PATH"
+            exit 1
+          fi
+          HASH=$(sha256sum "$BUNDLE_PATH" | cut -d ' ' -f1)
+          SIZE=$(wc -c < "$BUNDLE_PATH" | tr -d ' ')
+          mkdir -p release-output
+          cp "$BUNDLE_PATH" release-output/MyLifeOS-ota.bundle
+          cat > release-output/ota-manifest.json <<EOF
+          {
+            "schemaVersion": 1,
+            "runtimeVersion": "android-native-2",
+            "version": "${{ github.run_id }}-${{ github.sha }}",
+            "bundleName": "MyLifeOS-ota.bundle",
+            "sha256": "$HASH",
+            "size": $SIZE,
+            "createdAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          cat release-output/ota-manifest.json
+
       - name: Create Initial or Updated GitHub Release with APK
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
@@ -89,13 +145,16 @@ jobs:
             ### Instructions:
             1. Download `MyLifeOS-release.apk` below and install it on your Android phone.
             2. Open the app to complete setup.
-            3. All future updates will be delivered **automatically over the air via OTA Kit** without reinstalling the APK.
+            3. In **More → App Updates**, tap **Check for update** to receive compatible JavaScript-only updates. Native changes still require a newer APK.
+            4. This release also keeps publishing to the existing OTA Kit pipeline for compatibility; the Android app uses the verified GitHub-release bundle because OTA Kit has no React Native runtime client.
             
             **Commit**: `${{ github.sha }}`
           draft: false
           prerelease: false
           files: |
             release-output/MyLifeOS-release.apk
+            release-output/ota-manifest.json
+            release-output/MyLifeOS-ota.bundle
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -107,7 +166,7 @@ jobs:
         run: |
           TOKEN="${OTA_TOKEN:-$OTAKIT_API_KEY}"
           if [ -z "$TOKEN" ]; then
-            echo "::warning ::Neither OTA_TOKEN, OTAKIT_API_KEY nor OTAKIT_API is configured in repository secrets. Skipping live OTA dispatch until token is added."
+            echo "::warning ::Neither OTA_TOKEN, OTAKIT_API_KEY nor OTAKIT_API is configured. The verified GitHub-release OTA assets were published; OTA Kit dispatch was skipped."
             exit 0
           fi
           npx -y @otakit/cli@latest upload app/build/bundle --release --strategy zip

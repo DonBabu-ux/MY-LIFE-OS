@@ -12,6 +12,8 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.mylifeos.notifications.MyLifeNotificationsPackage
+import com.mylifeos.ota.OtaBundleLoader
+import com.mylifeos.ota.OtaPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -21,7 +23,16 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               // Local-only notification engine (no remote push service).
               add(MyLifeNotificationsPackage())
+              // Verified GitHub-release JS OTA updates (manual, opt-in checks only).
+              add(OtaPackage())
             }
+
+        /**
+         * Release builds use a verified downloaded bundle when one has been applied.
+         * Debug builds always use Metro's bundle so local development is unaffected.
+         */
+        override fun getJSBundleFile(): String? =
+            if (BuildConfig.DEBUG) null else OtaBundleLoader.resolve(applicationContext)
 
         override fun getJSMainModuleName(): String = "index"
 
