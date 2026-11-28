@@ -102,7 +102,7 @@ All headers include: project name, original author (Don Babu), original reposito
 
 ### 13. Signing Identity Preserved
 - Debug keystore SHA-256: `e4d011008b370b610c3783220a73da25109dd474bd0c653f6c3c067dd37a9aca`
-- `versionCode 2` / `versionName 1.1` for in-place upgrade compatibility
+- `versionCode 4` / `versionName 1.3` for in-place upgrade compatibility, native runtime `android-native-4`
 - No `INSTALL_FAILED_UPDATE_INCOMPATIBLE` risk from signing changes
 
 ### 14. GitHub Presentation Improved

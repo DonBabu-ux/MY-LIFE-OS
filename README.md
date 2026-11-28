@@ -201,7 +201,7 @@ npx react-native run-android
 ```
 
 **Build Configuration:**
-- `versionCode 2` / `versionName 1.1` — in-place upgrade compatible
+- `versionCode 4` / `versionName 1.3` — in-place upgrade compatible, native AI runtime `android-native-4`
 - Debug keystore SHA-256: `e4d011008b370b610c3783220a73da25109dd474bd0c653f6c3c067dd37a9aca`
 - OTA native updater with explicit restart on apply
 - Invalid bundles discarded; APK bundle used as fallback
@@ -392,6 +392,8 @@ NOTICE file for complete attributions (15 components documented).
 - [Sync Protocol](docs/03-sync-protocol.md) — Opt-in consent-based sync specification
 - [Security & Privacy](docs/04-security-privacy.md) — Encryption, permissions, data handling
 - [Design System](docs/06-design-system.md) — Tokens, principles, Liquid Glass UI
+- [MyAI Studio](docs/07-modules/myai.md) — On-device intelligence, storage layout and privacy policy
+- [MyAI Implementation Report](docs/13-myai-implementation-report.md) — Compatibility, tests, pending device checks and limitations
 - [Roadmap](docs/08-roadmap.md) — Planned features and versions
 - [Build, signing and release](docs/10-build-release.md) — CI workflow, APK generation, OTA deployment
 - [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) — Full implementation audit trail

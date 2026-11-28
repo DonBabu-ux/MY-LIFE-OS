@@ -6,7 +6,7 @@
 - Release tag: `v0.1.0-release`
 - Release APK asset: `MyLifeOS-release.apk`
 - Signing identity: the existing project key in `app/android/app/debug.keystore`
-- Current version: `versionCode 2`, `versionName 1.1`
+- Current version: `versionCode 4`, `versionName 1.3`, native runtime `android-native-4`
 
 ### Why the established signing identity is retained
 
