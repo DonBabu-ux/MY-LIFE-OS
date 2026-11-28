@@ -49,7 +49,7 @@ jobs:
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon
+        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon
         working-directory: app/android
 
       - name: Prepare APK Release Artifacts
