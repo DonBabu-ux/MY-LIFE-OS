@@ -202,19 +202,30 @@ altered. No data is lost and no schema is wiped.
 | ESLint `npm run lint --workspace=@mylifeos/app` | PASS — 0 errors, 43 pre-existing warnings |
 | `npx vite build --config vite.config.ts` | PASS — non-fatal `PermissionsAndroid` web warnings and large-chunk warning |
 | Kotlin/Gradle static API audit | PASS for known LiteRT/Whisper/scanner signatures |
-| Local Gradle `:app:compileReleaseKotlin` | Initially blocked by DNS for `dl.google.com`; retried after host became reachable |
-| GitHub Actions signed release build | FAILED in run `46181142917` at the Gradle step after typechecks passed; exact native error being captured locally |
+| Local Gradle `:app:compileReleaseKotlin` | Did not reach Kotlin compilation; offline mode lacked cached `kotlin-build-tools-compat`/`kotlin-build-tools-impl` `2.4.21` |
+| GitHub Actions signed release build, run `46181142917` (`29f7609`) | FAILED: KGP 1.9 compiler against Kotlin 2.4 metadata (`kotlin.Unit`) |
+| GitHub Actions signed release build, run `46190434265` (`304c00a`) | FAILED: Java target 1.8 vs Kotlin JVM target 17 |
+| GitHub Actions signed release build, run `46190979790` (`d140492`) | Rerun in progress after Java/Kotlin targets were aligned to 17 |
 | APK install/launch/logcat | **PENDING USER CONFIRMATION** |
 
 ## 10. Build/release status
 
 CI run `46181142917` for commit `29f7609` passed checkout, JDK/Node setup,
 dependency install and all workspace typechecks, then **failed** in the
-**Build Android Release APK** step. Because that step failed, artifact upload,
-OTA bundle preparation and release publication were skipped. No new APK or OTA
-asset from this build has been published yet. The authoritative signed APK is
-published by `.github/workflows/ota-update.yml` to the existing `v0.1.0-release`
-GitHub release with assets:
+**Build Android Release APK** step. Published diagnostics showed the app was
+compiled with Kotlin 1.9 while LiteRT-LM/op-sqlite carried Kotlin 2.4 metadata.
+The Kotlin Gradle plugin was pinned to `2.4.21`, but React Native 0.76's Gradle
+plugin then hit a Kotlin 1.9-only DSL type. That hook was disabled with
+`react.internal.disableJavaVersionAlignment=true`, which left Java targeting 1.8
+while Kotlin 2.4 targeted 17. Run `46190434265` therefore failed with the JVM
+target mismatch. Commit `d140492` explicitly aligned both Java and Kotlin to 17
+and rerun `46190979790` is in progress.
+
+Because the earlier Gradle steps failed, artifact upload, OTA bundle preparation
+and release publication were skipped. No new APK or OTA asset from this build
+has been published yet. The authoritative signed APK is published by
+`.github/workflows/ota-update.yml` to the existing `v0.1.0-release` GitHub release
+with assets:
 
 - `MyLifeOS-release.apk`
 - `ota-manifest.json` with `runtimeVersion: android-native-4`
@@ -247,9 +258,10 @@ has been confirmed on hardware:
 
 1. No physical-device install, launch, logcat, benchmark or acceptance result is
    available from this environment.
-2. The first CI release build failed at the native Gradle step; the exact error
-   and fix are pending local reproduction. No new signed APK or OTA manifest from
-   this AI build is live yet.
+2. The first two CI release builds failed at the native Gradle step. The exact
+   errors were Kotlin metadata incompatibility, then a Java/Kotlin JVM target
+   mismatch; both were fixed in configuration. No new signed APK or OTA manifest
+   from this AI build is live until run `46190979790` completes successfully.
 3. Searchable PDF text layer is not verified/implemented in the current
    `PdfDocument` generation path.
 4. DOCX export is not implemented; no maintained native exporter was confirmed.
