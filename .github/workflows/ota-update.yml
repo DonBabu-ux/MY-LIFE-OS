@@ -48,8 +48,17 @@ jobs:
       - name: Configure Android SDK path
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
+      - name: Increase AAPT2 daemon timeout and memory
+        run: |
+          echo "android.defaults.aapt2.verbose=false" >> gradle.properties
+          echo "android.aapt2.verbose=false" >> gradle.properties
+          echo "org.gradle.jvmargs=-Xmx4g --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED" >> gradle.properties
+
+      - name: Clean Gradle caches and build artifacts
+        run: ./gradlew --stop || true && rm -rf ~/.gradle/caches/build-cache-1 && rm -rf app/android/.gradle
+
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon
+        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g
         working-directory: app/android
 
       - name: Prepare APK Release Artifacts
