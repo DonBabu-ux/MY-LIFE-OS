@@ -16,8 +16,29 @@ import { v4 as uuidv4 } from "uuid";
 const DATABASE_KEY_SERVICE = "mylifeos.database-key";
 
 /**
+ * Read-only lookup of the existing SQLCipher key. It never generates, replaces
+ * or deletes a key, so startup can distinguish "fresh install" from "existing
+ * encrypted database whose key is no longer reachable".
+ */
+export const peekDatabaseKey = async (): Promise<string | null> => {
+  try {
+    const existing = await Keychain.getGenericPassword({
+      service: DATABASE_KEY_SERVICE,
+    });
+    return existing && typeof existing === "object" ? existing.password : null;
+  } catch (error) {
+    console.warn(
+      "[MyLifeOS] Keystore key lookup failed:",
+      error instanceof Error ? error.message : String(error),
+    );
+    return null;
+  }
+};
+
+/**
  * SQLCipher key is generated once and kept in the Android Keystore-backed
  * Keychain. It is never written to SQLite or app preferences.
+ * Only call this when no encrypted database already exists.
  */
 export const getDatabaseKey = async (): Promise<string> => {
   const existing = await Keychain.getGenericPassword({

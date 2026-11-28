@@ -57,8 +57,9 @@ const BootScreen: React.FC = () => {
 
 const BootstrapErrorScreen: React.FC<{
   failedSteps: string[];
+  details: string[];
   onRetry: () => void;
-}> = ({ failedSteps, onRetry }) => {
+}> = ({ failedSteps, details, onRetry }) => {
   const theme = useTheme();
   return (
     <View
@@ -90,6 +91,19 @@ const BootstrapErrorScreen: React.FC<{
           Failed step: {failedSteps.join(", ")}
         </Text>
       ) : null}
+      {details.length > 0 ? (
+        <Text
+          selectable
+          style={{
+            color: theme.colors.textSubtle,
+            fontSize: 11,
+            lineHeight: 16,
+            textAlign: "center",
+          }}
+        >
+          {details.join("\n")}
+        </Text>
+      ) : null}
       <View
         style={{
           marginTop: 8,
@@ -110,9 +124,32 @@ const BootstrapErrorScreen: React.FC<{
   );
 };
 
+const StartupWarnings: React.FC<{ warnings: string[] }> = ({ warnings }) => {
+  const theme = useTheme();
+  if (warnings.length === 0) return null;
+  return (
+    <View
+      style={{
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        backgroundColor: theme.colors.surface,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.colors.border,
+      }}
+    >
+      <Text style={{ color: theme.colors.textMuted, fontSize: 11 }}>
+        Startup warning: {warnings[0]}
+        {warnings.length > 1 ? ` (+${warnings.length - 1} more)` : ""}
+      </Text>
+    </View>
+  );
+};
+
 const App: React.FC = () => {
   const [phase, setPhase] = useState<"booting" | "ready" | "error">("booting");
   const [failedSteps, setFailedSteps] = useState<string[]>([]);
+  const [errorDetails, setErrorDetails] = useState<string[]>([]);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [attempt, setAttempt] = useState(0);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
@@ -121,12 +158,15 @@ const App: React.FC = () => {
     let mounted = true;
     void bootstrap().then((result) => {
       if (!mounted) return;
+      setWarnings(result.warnings ?? []);
       if (result.ok) {
         setFailedSteps([]);
+        setErrorDetails([]);
         setPhase("ready");
         return;
       }
       setFailedSteps(result.errors.map((error) => error.split(":")[0]));
+      setErrorDetails(result.errors);
       setPhase("error");
     });
     return () => {
@@ -141,10 +181,14 @@ const App: React.FC = () => {
           <ThemeProvider override={themeMode} reducedMotion={reducedMotion}>
             <ToastProvider>
               {phase === "ready" ? (
-                <ThemedShell />
+                <View style={{ flex: 1 }}>
+                  <StartupWarnings warnings={warnings} />
+                  <ThemedShell />
+                </View>
               ) : phase === "error" ? (
                 <BootstrapErrorScreen
                   failedSteps={failedSteps}
+                  details={errorDetails}
                   onRetry={() => {
                     setPhase("booting");
                     setAttempt((value) => value + 1);
