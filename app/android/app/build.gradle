@@ -90,6 +90,14 @@ android {
     }
 }
 
+// Kotlin's JVM-target validation reads the JavaCompile task directly. The
+// Android `compileOptions` above are not sufficient in this hybrid RN/KGP
+// setup, so pin the actual release Java compile tasks as well.
+tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+    sourceCompatibility = JavaVersion.VERSION_17.toString()
+    targetCompatibility = JavaVersion.VERSION_17.toString()
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
