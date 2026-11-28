@@ -8,7 +8,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.mylifeos.MainActivity
-import com.mylifeos.R
 import org.json.JSONObject
 import java.util.Calendar
 
@@ -101,12 +100,12 @@ object NotificationScheduler {
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))
             .addAction(
-                R.drawable.rn_edit_text_material,
+                android.R.drawable.ic_menu_edit,
                 "Snooze",
                 actionIntent(context, ACTION_SNOOZE, id),
             )
             .addAction(
-                R.drawable.rn_edit_text_material,
+                android.R.drawable.ic_menu_edit,
                 "Open",
                 actionIntent(context, ACTION_OPEN, id),
             )

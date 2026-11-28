@@ -71,7 +71,7 @@ jobs:
           if [ -f app/android/build.log ]; then
             {
               echo "### Compiler errors"
-              grep -n -E "error:|error;|cannot find symbol|does not exist|FAILURE|What went wrong" -B2 -A8 app/android/build.log | tail -n 300 || true
+              grep -n -E "^e: |error:|error;|cannot find symbol|does not exist|FAILURE|What went wrong" -B2 -A8 app/android/build.log | tail -n 300 || true
               echo
               echo "### Tail"
               tail -c 20000 app/android/build.log
