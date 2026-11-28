@@ -53,12 +53,14 @@ jobs:
           echo "android.defaults.aapt2.verbose=false" >> gradle.properties
           echo "android.aapt2.verbose=false" >> gradle.properties
           echo "org.gradle.jvmargs=-Xmx4g --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED" >> gradle.properties
+          echo "android.enableAapt2=false" >> gradle.properties
+          echo "android.aapt2.compile.only.main=true" >> gradle.properties
 
       - name: Clean Gradle caches and build artifacts
-        run: ./gradlew --stop || true && rm -rf ~/.gradle/caches/build-cache-1 && rm -rf app/android/.gradle
+        run: ./gradlew --stop || true && rm -rf ~/.gradle/caches/build-cache-1 && rm -rf app/android/.gradle && rm -rf /tmp/.gradle
 
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g
+        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.native.workers=false
         working-directory: app/android
 
       - name: Prepare APK Release Artifacts
