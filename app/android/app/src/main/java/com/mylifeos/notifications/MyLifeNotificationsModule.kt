@@ -13,6 +13,8 @@
  * DO NOT remove or modify this copyright notice.
  */
 
+package com.mylifeos.notifications
+
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule

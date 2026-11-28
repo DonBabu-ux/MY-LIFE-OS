@@ -13,6 +13,8 @@
  * DO NOT remove or modify this copyright notice.
  */
 
+package com.mylifeos.ota
+
 import android.content.Context
 
 object OtaBundleLoader {

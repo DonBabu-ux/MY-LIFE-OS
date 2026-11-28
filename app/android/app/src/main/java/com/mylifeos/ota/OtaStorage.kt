@@ -13,6 +13,8 @@
  * DO NOT remove or modify this copyright notice.
  */
 
+package com.mylifeos.ota
+
 import android.content.Context
 import java.io.File
 import java.io.FileInputStream
@@ -53,8 +55,8 @@ object OtaStorage {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun read(context: Context, key: String): OtaMetadata? =
-        try {
+    fun read(context: Context, key: String): OtaMetadata? {
+        return try {
             val raw = prefs(context).getString(key, null) ?: return null
             val json = JSONObject(raw)
             val version = json.optString("version")
@@ -68,6 +70,7 @@ object OtaStorage {
         } catch (_: Exception) {
             null
         }
+    }
 
     fun write(context: Context, key: String, metadata: OtaMetadata) {
         val written = prefs(context).edit().putString(key, metadata.toJson()).commit()

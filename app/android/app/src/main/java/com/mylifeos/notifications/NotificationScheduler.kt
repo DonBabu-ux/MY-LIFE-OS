@@ -13,6 +13,8 @@
  * DO NOT remove or modify this copyright notice.
  */
 
+package com.mylifeos.notifications
+
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context

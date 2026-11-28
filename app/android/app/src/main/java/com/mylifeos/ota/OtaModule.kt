@@ -123,7 +123,7 @@ class OtaModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(c
                 OtaPaths.APPLIED_KEY,
                 OtaMetadata(stagedMetadata.version, stagedMetadata.sha256, stagedMetadata.size),
             )
-                OtaStorage.clear(OtaPaths.STAGED_KEY)
+                OtaStorage.clear(appContext, OtaPaths.STAGED_KEY)
                 backupFile.delete()
                 Arguments.createMap().apply {
                     putString("kind", "applied")
@@ -148,7 +148,7 @@ class OtaModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(c
     @ReactMethod
     fun discardStagedUpdate(promise: Promise) {
         runAsync(promise) {
-            OtaStorage.clear(OtaPaths.STAGED_KEY)
+            OtaStorage.clear(appContext, OtaPaths.STAGED_KEY)
             OtaPaths.stagedBundle(appContext).delete()
             makeState("discarded")
         }
