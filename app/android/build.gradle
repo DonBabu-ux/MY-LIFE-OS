@@ -26,12 +26,21 @@ apply plugin: "com.facebook.react.rootproject"
 // alignment is disabled for KGP compatibility, so every module in this build
 // must pin both its JavaCompile and KotlinCompile tasks to JVM 17. Otherwise
 // library modules such as op-sqlite fail KGP's target validation.
-allprojects {
-    tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+def configureJvm17 = { p ->
+    p.tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
         sourceCompatibility = JavaVersion.VERSION_17.toString()
         targetCompatibility = JavaVersion.VERSION_17.toString()
     }
-    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    p.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
         compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+allprojects { p -> configureJvm17(p) }
+
+// Library modules such as op-sqlite set Java 1.8 from their own `android`
+// block during evaluation. Re-apply the target after all projects are
+// evaluated, otherwise KGP 2.4 rejects the build before compilation.
+gradle.projectsEvaluated {
+    allprojects { p -> configureJvm17(p) }
 }
