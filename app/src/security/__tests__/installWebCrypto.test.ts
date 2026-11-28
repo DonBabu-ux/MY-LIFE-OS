@@ -29,7 +29,11 @@ describe("Web Crypto compatibility", () => {
     };
     const original = cryptoObject.getRandomValues;
 
-    delete cryptoObject.getRandomValues;
+    Object.defineProperty(cryptoObject, "getRandomValues", {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
     jest.isolateModules(() => {
       require("../installWebCrypto");
     });
