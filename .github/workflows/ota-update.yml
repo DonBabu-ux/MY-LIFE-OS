@@ -49,36 +49,8 @@ jobs:
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
       - name: Build Android Release APK
-        run: |
-          set -o pipefail
-          ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon 2>&1 | tee build.log
+        run: ./gradlew assembleRelease -PnewArchEnabled=false --no-daemon
         working-directory: app/android
-
-      - name: Upload Gradle build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-build-log
-          path: app/android/build.log
-          if-no-files-found: ignore
-          retention-days: 3
-
-      - name: Publish Gradle build log on failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ -f app/android/build.log ]; then
-            {
-              echo "### Compiler errors"
-              grep -n -E "^e: |error:|error;|cannot find symbol|does not exist|FAILURE|What went wrong" -B2 -A8 app/android/build.log | tail -n 300 || true
-              echo
-              echo "### Tail"
-              tail -c 20000 app/android/build.log
-            } > /tmp/build-log-comment.txt
-            node -e "const fs=require('fs');const body=fs.readFileSync('/tmp/build-log-comment.txt','utf8').slice(0,60000);fs.writeFileSync('/tmp/build-log-comment.json',JSON.stringify({body}))"
-            gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" --input /tmp/build-log-comment.json || true
-          fi
 
       - name: Prepare APK Release Artifacts
         run: |
