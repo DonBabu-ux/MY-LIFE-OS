@@ -28,13 +28,17 @@ const startService = (name: string, fn: () => Promise<unknown>): void => {
  * connected separately through its own six-state connection manager.
  */
 export const bootstrap = (): BootstrapHandle => {
-  void connectDatabase();
+  const databaseReady = connectDatabase();
 
   startService("Keystore", initSecurity);
   startService("Search", initSearch);
   startService("File storage", initFileStorage);
   startService("Backup", initBackup);
-  startService("Notifications", initNotifications);
+  // Reminder restore reads SQLite-backed schedules, so it starts after the
+  // connection settles. It remains non-critical either way.
+  void databaseReady.then(() =>
+    startService("Notifications", initNotifications),
+  );
   startService("Permissions", initPermissions);
   startService("Sync", initSync);
   startService("Analytics", initAnalytics);

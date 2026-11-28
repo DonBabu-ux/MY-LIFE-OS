@@ -15,12 +15,17 @@ jest.mock("@op-engineering/op-sqlite", () => ({
   open: jest.fn(),
 }));
 
+let mockLegacyFtsTable = false;
+
 jest.mock("../../db/client", () => ({
   DB_NAME: "mylifeos.sqlite",
   openDatabase: jest.fn(() => ({
     executeSync: jest.fn((sql: string) => {
       if (sql.includes("integrity_check")) {
         return { rows: [{ integrity_check: "ok" }] };
+      }
+      if (sql.includes("sqlite_master")) {
+        return { rows: mockLegacyFtsTable ? [{ present: 1 }] : [] };
       }
       return { rows: [{ user_version: 10 }] };
     }),
@@ -49,6 +54,7 @@ describe("initDatabase key safety", () => {
     (RNFS.exists as jest.Mock).mockResolvedValue(true);
     (RNFS.copyFile as jest.Mock).mockResolvedValue(true);
     (peekDatabaseKey as jest.Mock).mockResolvedValue(null);
+    mockLegacyFtsTable = false;
     (configureSearchEngine as jest.Mock).mockImplementation(() => ({}));
   });
 
@@ -86,6 +92,18 @@ describe("initDatabase key safety", () => {
     await initDatabase((phase) => phases.push(phase));
 
     expect(phases).toEqual(["opening", "verifying"]);
+  });
+
+  it("inspects a legacy FTS5 table and passes it to search capability", async () => {
+    (peekDatabaseKey as jest.Mock).mockResolvedValue("stored-key");
+    mockLegacyFtsTable = true;
+
+    await initDatabase();
+
+    expect(configureSearchEngine).toHaveBeenCalledWith(
+      expect.objectContaining({ executeSync: expect.any(Function) }),
+      true,
+    );
   });
 
   it("does not fail database startup when the optional FTS5 probe is unavailable", async () => {

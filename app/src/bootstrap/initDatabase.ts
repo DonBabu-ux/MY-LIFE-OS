@@ -97,6 +97,18 @@ const verifyIntegrity = (db: DB): void => {
   }
 };
 
+/** Inspects the existing schema without modifying it. */
+const hasLegacyFtsTable = (db: DB): boolean => {
+  try {
+    const result = db.executeSync(
+      "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = 'notes_fts' LIMIT 1;",
+    );
+    return (result.rows?.length ?? 0) > 0;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Opens SQLite/SQLCipher, validates it, backs up before migrations, then runs
  * retry-safe migrations. FTS5 is optional and never blocks core data access.
@@ -147,6 +159,7 @@ export const initDatabase = async (
   try {
     onPhase?.("verifying");
     verifyIntegrity(db);
+    const legacyFtsTable = hasLegacyFtsTable(db);
 
     const currentVersion = readSchemaVersion(db);
     const maxVersion =
@@ -154,7 +167,11 @@ export const initDatabase = async (
 
     if (maxVersion > currentVersion) {
       onPhase?.("migrating");
+      // Close first so the file copy is a consistent snapshot, then reopen the
+      // same database with the same key before applying any migration.
+      closeDatabase();
       await backupBeforeMigration(currentVersion);
+      db = openVerified(encryptionKey);
       await db.transaction(async (tx) => {
         for (const migration of migrations) {
           if (migration.id > currentVersion) {
@@ -168,7 +185,7 @@ export const initDatabase = async (
     // Optional search extension. A missing FTS5 module is a degraded search
     // capability, not a database failure.
     try {
-      configureSearchEngine(db);
+      configureSearchEngine(db, legacyFtsTable);
     } catch (error) {
       console.warn(
         "[MyLifeOS] optional search engine unavailable:",

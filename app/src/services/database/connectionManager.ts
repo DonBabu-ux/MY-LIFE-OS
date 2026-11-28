@@ -57,6 +57,7 @@ export const connectDatabase = async (): Promise<void> => {
       useDatabaseState.getState().setSearchCapability(
         search.fts5Available,
         search.active,
+        search.legacyFtsTable,
       );
       useDatabaseState
         .getState()

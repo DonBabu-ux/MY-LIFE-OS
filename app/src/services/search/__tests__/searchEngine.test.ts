@@ -29,15 +29,29 @@ describe("search engine capability", () => {
   it("reports FTS5 available when the real SQLite binary accepts the probe", () => {
     const result = configureSearchEngine(fakeDb(false));
 
-    expect(result).toEqual({ fts5Available: true, active: "like" });
+    expect(result).toEqual({
+      fts5Available: true,
+      active: "like",
+      legacyFtsTable: false,
+    });
     expect(getSearchEngineStatus()).toEqual(result);
   });
 
   it("falls back cleanly when the SQLite binary has no FTS5 module", () => {
     const result = configureSearchEngine(fakeDb(true));
 
-    expect(result).toEqual({ fts5Available: false, active: "like" });
+    expect(result).toEqual({
+      fts5Available: false,
+      active: "like",
+      legacyFtsTable: false,
+    });
     expect(getSearchEngineStatus().active).toBe("like");
+  });
+
+  it("records a legacy FTS5 table without changing it", () => {
+    const result = configureSearchEngine(fakeDb(false), true);
+
+    expect(result.legacyFtsTable).toBe(true);
   });
 
   it("always cleans up the temporary probe table", () => {

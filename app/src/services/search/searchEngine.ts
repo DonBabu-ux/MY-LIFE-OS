@@ -15,6 +15,8 @@ export type SearchBackend = "fts5" | "like";
 export interface SearchEngineStatus {
   fts5Available: boolean;
   active: SearchBackend;
+  /** Older builds may have created notes_fts; it is inspected but never altered. */
+  legacyFtsTable: boolean;
 }
 
 const PROBE_TABLE = "mylifeos_fts_probe";
@@ -22,6 +24,7 @@ const PROBE_TABLE = "mylifeos_fts_probe";
 let status: SearchEngineStatus = {
   fts5Available: false,
   active: "like",
+  legacyFtsTable: false,
 };
 
 /**
@@ -46,13 +49,17 @@ export const probeFts5 = (db: DB): boolean => {
 };
 
 /** Configures the shared search interface after the database is open. */
-export const configureSearchEngine = (db: DB): SearchEngineStatus => {
+export const configureSearchEngine = (
+  db: DB,
+  legacyFtsTable = false,
+): SearchEngineStatus => {
   const fts5Available = probeFts5(db);
   status = {
     fts5Available,
     // The indexed LIKE implementation is tested and active on every build.
     // FTS5 can be activated later without changing callers of `searchLocal`.
     active: "like",
+    legacyFtsTable,
   };
   return status;
 };

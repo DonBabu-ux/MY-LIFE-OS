@@ -19,6 +19,7 @@ jest.mock("../../search/searchEngine", () => ({
   getSearchEngineStatus: jest.fn(() => ({
     fts5Available: false,
     active: "like",
+    legacyFtsTable: false,
   })),
 }));
 
@@ -32,12 +33,14 @@ describe("database connection manager", () => {
       diagnostics: [],
       fts5Available: false,
       activeSearchBackend: "like",
+      legacyFtsTable: false,
       attempt: 0,
     });
     (initDatabase as jest.Mock).mockResolvedValue(undefined);
     (getSearchEngineStatus as jest.Mock).mockReturnValue({
       fts5Available: false,
       active: "like",
+      legacyFtsTable: false,
     });
   });
 
