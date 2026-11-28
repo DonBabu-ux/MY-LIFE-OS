@@ -50,8 +50,40 @@ jobs:
         run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > app/android/local.properties
 
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace
+        id: build_apk
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace 2>&1 | tee gradle-build.log
         working-directory: app/android
+
+      - name: Publish native build diagnostics
+        if: failure() && steps.build_apk.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tail -n 220 app/android/gradle-build.log > gradle-diagnostics.txt
+          jq -n \
+            --arg sha "$GITHUB_SHA" \
+            --rawfile text gradle-diagnostics.txt \
+            '{
+              name: "Native build diagnostics",
+              head_sha: $sha,
+              status: "completed",
+              conclusion: "failure",
+              output: {
+                title: "Gradle build failure tail",
+                summary: "Tail of the failed native release build log.",
+                text: $text
+              }
+            }' > gradle-diagnostics.json
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/check-runs" \
+            --data-binary @gradle-diagnostics.json > /dev/null
 
       - name: Prepare APK Release Artifacts
         run: |
