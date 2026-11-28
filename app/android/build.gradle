@@ -22,23 +22,32 @@ buildscript {
 
 apply plugin: "com.facebook.react.rootproject"
 
-// React Native's automatic Java alignment is disabled so KGP 2.4 can be used
-// with this project. All JVM targets must be aligned explicitly below.
-// KGP 2.4 lifts the Kotlin target to JVM 17 by default, while the Android
-// modules (including react-native libraries) still compile Java with 1.8.
-// Forcing Java to 17 breaks AGP's Android bootclasspath wiring in library
-// modules, so align Kotlin down to 1.8 instead. The Kotlin 2.4 metadata
-// version is independent of the emitted JVM bytecode target.
-def configureJvm18 = { p ->
-    p.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+// KGP 2.4 validates that Kotlin's JVM target matches each Java task. React
+// Native modules do not agree on one target (some use 1.8, others 17), and
+// forcing Java to 17 breaks AGP's Android bootclasspath wiring in library
+// modules. Align Kotlin to each module's actual Java target just before the
+// task graph executes. Kotlin 2.4 metadata remains independent of this target.
+gradle.taskGraph.whenReady {
+    gradle.rootProject.allprojects { p ->
+        p.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kt ->
+            def javaTaskName = kt.name.replace('Kotlin', 'JavaWithJavac')
+            def javaTask = p.tasks.findByName(javaTaskName)
+            if (javaTask == null && kt.name == 'compileKotlin') {
+                javaTask = p.tasks.findByName('compileJava')
+            }
+            if (javaTask == null || !javaTask.hasProperty('targetCompatibility')) return
+
+            // Match KGP's own normalization rules before comparing targets.
+            def rawTarget = javaTask.targetCompatibility.toString()
+            def normalizedTarget = rawTarget
+            if (rawTarget == '6') normalizedTarget = '1.6'
+            else if (rawTarget == '7') normalizedTarget = '1.7'
+            else if (rawTarget == '8') normalizedTarget = '1.8'
+            else if (rawTarget == '1.9') normalizedTarget = '9'
+
+            kt.compilerOptions.jvmTarget.set(
+                org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(normalizedTarget)
+            )
+        }
     }
-}
-
-allprojects { p -> configureJvm18(p) }
-
-// Library modules can configure Kotlin again while their build scripts are
-// evaluated, so re-apply the target once all projects are configured.
-gradle.projectsEvaluated {
-    allprojects { p -> configureJvm18(p) }
 }
