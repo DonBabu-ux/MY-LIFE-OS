@@ -59,8 +59,15 @@ jobs:
       - name: Clean Gradle caches and build artifacts
         run: ./gradlew --stop || true && rm -rf ~/.gradle/caches/build-cache-1 && rm -rf app/android/.gradle && rm -rf app/android/app/build && rm -rf /tmp/.gradle
 
+      - name: Verify gradle.properties
+        run: |
+          echo "=== app/android/gradle.properties ==="
+          cat app/android/gradle.properties
+          echo "=== /root/.gradle/gradle.properties ==="
+          cat /root/.gradle/gradle.properties 2>/dev/null || echo "not found"
+
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel
+        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel --stacktrace
         working-directory: app/android
 
       - name: Prepare APK Release Artifacts
