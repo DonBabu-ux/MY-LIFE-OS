@@ -21,3 +21,17 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Kotlin 2.4 emits JVM 17 bytecode by default. React Native's automatic Java
+// alignment is disabled for KGP compatibility, so every module in this build
+// must pin both its JavaCompile and KotlinCompile tasks to JVM 17. Otherwise
+// library modules such as op-sqlite fail KGP's target validation.
+allprojects {
+    tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+        sourceCompatibility = JavaVersion.VERSION_17.toString()
+        targetCompatibility = JavaVersion.VERSION_17.toString()
+    }
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
