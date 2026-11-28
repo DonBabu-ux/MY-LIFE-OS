@@ -60,7 +60,7 @@ jobs:
         run: ./gradlew --stop || true && rm -rf ~/.gradle/caches/build-cache-1 && rm -rf app/android/.gradle && rm -rf /tmp/.gradle
 
       - name: Build Android Release APK
-        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.native.workers=false
+        run: ./gradlew assembleRelease -PhermesEnabled=false -PnewArchEnabled=false --no-daemon -Dorg.gradle.jvmargs=-Xmx4g --no-parallel
         working-directory: app/android
 
       - name: Prepare APK Release Artifacts
