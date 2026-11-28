@@ -14,6 +14,15 @@ react {
     cliFile = file("../../../node_modules/react-native/cli.js")
     entryFile = file("../../index.js")
 
+    /*
+     * Hermes compiler location. The React Native Gradle plugin resolves the
+     * prebuilt hermesc relative to `root` (app/) by default, but this is a
+     * monorepo where node_modules is hoisted to the repository root, so that
+     * lookup fails with "Couldn't determine Hermesc location". Point it at the
+     * hoisted package explicitly; %OS-BIN% is substituted by the plugin.
+     */
+    hermesCommand = file("../../../node_modules/react-native/sdks/hermesc/%OS-BIN%/hermesc").absolutePath
+
     /* Autolinking */
     autolinkLibrariesWithApp()
 }
