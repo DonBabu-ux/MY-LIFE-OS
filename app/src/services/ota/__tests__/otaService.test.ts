@@ -14,7 +14,7 @@ describe("OTA service normalization", () => {
     const state = normalizeOtaState({
       kind: "update_available",
       available: true,
-      runtimeVersion: "android-native-2",
+      runtimeVersion: "android-native-4",
       appliedVersion: "old-commit",
       stagedVersion: null,
       updateVersion: "new-commit",

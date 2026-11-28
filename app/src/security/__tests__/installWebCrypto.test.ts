@@ -1,4 +1,5 @@
 import { NativeModules } from "react-native";
+import { v4 } from "uuid";
 import "../installWebCrypto";
 
 const UUID_V4_PATTERN =
@@ -19,8 +20,6 @@ describe("Web Crypto compatibility", () => {
   });
 
   it("supports the uuid package that caused the startup exception", () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { v4 } = require("uuid");
     expect(v4()).toMatch(UUID_V4_PATTERN);
   });
 
@@ -43,7 +42,7 @@ describe("Web Crypto compatibility", () => {
 
     try {
       jest.isolateModules(() => {
-        require("../installWebCrypto");
+        jest.requireActual("../installWebCrypto");
       });
 
       expect(typeof cryptoObject.getRandomValues).toBe("function");

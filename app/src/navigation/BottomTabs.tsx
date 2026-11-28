@@ -62,6 +62,16 @@ import {
   ContactDetailScreen,
   DuplicateReviewScreen,
 } from "../features/contacts";
+import {
+  MyAIStudioScreen,
+  RecorderScreen,
+  ScannerScreen,
+  AssistantScreen,
+  PdfStudioScreen,
+  StudyCentreScreen,
+  LibraryScreen,
+  ModelManagerScreen,
+} from "../features/myai";
 import { MoreHubScreen } from "../screens/MoreHubScreen";
 
 // Tab definitions with crisp vector icon names & theme accent colors
@@ -130,6 +140,14 @@ const MoreStack = () => (
     <MoreNav.Screen name={Routes.ContactsList} component={ContactsListScreen} />
     <MoreNav.Screen name={Routes.ContactDetail} component={ContactDetailScreen} />
     <MoreNav.Screen name={Routes.DuplicateReview} component={DuplicateReviewScreen} />
+    <MoreNav.Screen name={Routes.AiStudio} component={MyAIStudioScreen} />
+    <MoreNav.Screen name={Routes.AiRecorder} component={RecorderScreen} />
+    <MoreNav.Screen name={Routes.AiScanner} component={ScannerScreen} />
+    <MoreNav.Screen name={Routes.AiAssistant} component={AssistantScreen} />
+    <MoreNav.Screen name={Routes.AiPdfStudio} component={PdfStudioScreen} />
+    <MoreNav.Screen name={Routes.AiStudyCentre} component={StudyCentreScreen} />
+    <MoreNav.Screen name={Routes.AiLibrary} component={LibraryScreen} />
+    <MoreNav.Screen name={Routes.AiModelManager} component={ModelManagerScreen} options={{ animation: "slide_from_bottom" }} />
   </MoreNav.Navigator>
 );
 

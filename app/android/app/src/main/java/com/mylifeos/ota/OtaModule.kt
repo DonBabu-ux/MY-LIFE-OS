@@ -19,7 +19,7 @@ import java.net.URL
 class OtaModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(context) {
     companion object {
         const val NAME = "OtaModule"
-        const val RUNTIME_VERSION = "android-native-3"
+        const val RUNTIME_VERSION = "android-native-4"
 
         private const val RELEASE_BASE_URL =
             "https://github.com/DonBabu-ux/MY-LIFE-OS/releases/download/v0.1.0-release/"

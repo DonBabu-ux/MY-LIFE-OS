@@ -14,6 +14,7 @@
  */
 package com.mylifeos
 
+import android.content.Intent
 import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -41,4 +42,13 @@ class MainActivity : ReactActivity() {
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+
+  /**
+   * ML Kit document scanner returns an intent sender result. Forward it to the
+   * AI module so the JS promise can be resolved with durable private files.
+   */
+  override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    super.onActivityResult(requestCode, resultCode, data)
+    com.mylifeos.ai.AiModule.instance?.handleScanResult(requestCode, resultCode, data)
+  }
 }

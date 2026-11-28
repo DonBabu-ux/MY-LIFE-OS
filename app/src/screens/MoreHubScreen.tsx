@@ -190,6 +190,28 @@ export const MoreHubScreen: React.FC = () => {
           </Text>
 
           <Card style={styles.groupCard}>
+            {/* MyAI Studio */}
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={() => navigation.navigate(Routes.AiStudio)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.actionIconBox, { backgroundColor: `${theme.colors.accent}20` }]}>
+                <Icon name="sparkles" size={20} color={theme.colors.accent} />
+              </View>
+              <View style={styles.actionTextCol}>
+                <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
+                  MyAI Studio
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  Offline lecture recorder, scanner, writing, PDFs and study tools
+                </Text>
+              </View>
+              <Badge label="On-device" variant="accent" size="small" />
+            </TouchableOpacity>
+
+            <Divider />
+
             {/* Screen Time & Usage */}
             <TouchableOpacity
               style={styles.actionRow}

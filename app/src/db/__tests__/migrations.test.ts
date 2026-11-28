@@ -5,7 +5,7 @@ describe("database migrations", () => {
     expect(migrations.map((migration) => migration.id)).toEqual(
       Array.from({ length: migrations.length }, (_, index) => index + 1),
     );
-    expect(migrations[migrations.length - 1].id).toBe(10);
+    expect(migrations[migrations.length - 1].id).toBe(11);
   });
 
   it("creates the tables required by the offline-first modules", () => {
@@ -46,5 +46,31 @@ describe("database migrations", () => {
     expect(notesMigration?.sql).toMatch(
       /CREATE TABLE IF NOT EXISTS diary_entries/,
     );
+  });
+
+  it("creates all AI metadata tables without destructive statements", () => {
+    const aiMigration = migrations.find((migration) => migration.id === 11);
+    const sql = aiMigration?.sql ?? "";
+    const requiredTables = [
+      "ai_models",
+      "ai_jobs",
+      "recordings",
+      "recording_segments",
+      "transcripts",
+      "transcript_segments",
+      "documents",
+      "document_pages",
+      "generated_pdfs",
+      "ai_summaries",
+      "study_materials",
+      "flashcards",
+      "model_preferences",
+    ];
+    for (const table of requiredTables) {
+      expect(sql).toMatch(
+        new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`),
+      );
+    }
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
   });
 });

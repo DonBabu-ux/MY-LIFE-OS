@@ -6,3 +6,4 @@ export * from './note.schema';
 export * from './diary.schema';
 export * from './task.schema';
 export * from './sync.schema';
+export * from './ai.schema';

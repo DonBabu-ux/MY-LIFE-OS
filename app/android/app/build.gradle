@@ -55,8 +55,8 @@ android {
         applicationId "com.mylifeos"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
     }
     signingConfigs {
         debug {
@@ -89,4 +89,14 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // On-device intelligence. Models are downloaded on demand and never bundled.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
+    implementation("dev.ffmpegkit-maintained:whisper-android:1.0.0")
+    // Scanner resources download on first use; OCR Latin model is bundled offline.
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Native PDF generation, merge, split and re-save compression.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }

@@ -1,3 +1,4 @@
+import { initAi } from "./initAi";
 import { initAnalytics } from "./initAnalytics";
 import { initBackup } from "./initBackup";
 import { initFileStorage } from "./initFileStorage";
@@ -36,9 +37,10 @@ export const bootstrap = (): BootstrapHandle => {
   startService("Backup", initBackup);
   // Reminder restore reads SQLite-backed schedules, so it starts after the
   // connection settles. It remains non-critical either way.
-  void databaseReady.then(() =>
-    startService("Notifications", initNotifications),
-  );
+  void databaseReady.then(() => {
+    startService("Notifications", initNotifications);
+    startService("AI metadata", initAi);
+  });
   startService("Permissions", initPermissions);
   startService("Sync", initSync);
   startService("Analytics", initAnalytics);

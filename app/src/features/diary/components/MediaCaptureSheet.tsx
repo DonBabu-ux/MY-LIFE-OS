@@ -124,8 +124,8 @@ export const MediaCaptureSheet: React.FC<MediaCaptureSheetProps> = ({
 
         <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
         <Text variant="caption" color="textSubtle" style={styles.disclaimer}>
-          Native camera & microphone integration arrives in a later batch.
-          This UI is a visual preview.
+          Diary media capture remains manual. Lecture microphone recording is
+          available in MyAI Studio.
         </Text>
       </View>
     </Sheet>

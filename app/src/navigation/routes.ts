@@ -60,6 +60,16 @@ export const Routes = {
   ContactDetail: "ContactDetail",
   DuplicateReview: "DuplicateReview",
   ReferralHome: "ReferralHome",
+
+  // MyAI Studio stack
+  AiStudio: "AiStudio",
+  AiRecorder: "AiRecorder",
+  AiScanner: "AiScanner",
+  AiAssistant: "AiAssistant",
+  AiPdfStudio: "AiPdfStudio",
+  AiStudyCentre: "AiStudyCentre",
+  AiLibrary: "AiLibrary",
+  AiModelManager: "AiModelManager",
 } as const;
 
 export type RouteName = typeof Routes[keyof typeof Routes];

@@ -25,6 +25,7 @@ import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
+import com.mylifeos.ai.AiPackage
 import com.mylifeos.notifications.MyLifeNotificationsPackage
 import com.mylifeos.ota.OtaBundleLoader
 import com.mylifeos.ota.OtaPackage
@@ -42,6 +43,8 @@ class MainApplication : Application(), ReactApplication {
               add(SecureRandomPackage())
               // Verified GitHub-release JS OTA updates (manual, opt-in checks only).
               add(OtaPackage())
+              // Offline-first AI: LiteRT-LM, whisper.cpp, ML Kit and PDF engine.
+              add(AiPackage())
             }
 
         /**

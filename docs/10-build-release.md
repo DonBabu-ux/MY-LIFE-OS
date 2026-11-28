@@ -89,7 +89,7 @@ functionality works with no internet connection.
 
 ### Compatibility boundary
 
-`runtimeVersion` is `android-native-2`, matching native `versionCode 2`. JavaScript OTA
+`runtimeVersion` is `android-native-4`, matching native `versionCode 4`. JavaScript OTA
 cannot change native code, native dependencies, Android permissions, or the notification
 engine. Those changes require a new APK with the same signing identity.
 

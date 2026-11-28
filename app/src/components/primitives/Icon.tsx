@@ -200,10 +200,39 @@ const VECTOR_ICONS: Record<string, IconDef> = {
       { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z", stroke: "currentColor", strokeWidth: 1.8, fill: "none" },
     ],
   },
+  "sparkles": {
+    paths: [
+      { d: "M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z", fill: "currentColor" },
+      { d: "M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15zM5 14l.6 1.4L7 16l-1.4.6L5 18l-.6-1.4L3 16l1.4-.6L5 14z", fill: "currentColor" },
+    ],
+  },
+  "school": {
+    paths: [
+      { d: "M12 3L2 8l10 5 10-5-10-5z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
+      { d: "M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5M22 8v6", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round" },
+    ],
+  },
+  "library": {
+    paths: [
+      { d: "M4 4h5v16H4zM10 4h5v16h-5zM17 5l3 1-4 14-3-1z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
+    ],
+  },
   "notifications": {
     paths: [
       { d: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9", fill: "currentColor" },
       { d: "M13.73 21a2 2 0 0 1-3.46 0", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" },
+    ],
+  },
+  "mic": {
+    paths: [
+      { d: "M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z", fill: "currentColor" },
+      { d: "M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round" },
+    ],
+  },
+  "mic-outline": {
+    paths: [
+      { d: "M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z", stroke: "currentColor", strokeWidth: 1.8, fill: "none" },
+      { d: "M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8", stroke: "currentColor", strokeWidth: 1.8, fill: "none", strokeLinecap: "round" },
     ],
   },
   "notifications-outline": {
@@ -389,6 +418,33 @@ const VECTOR_ICONS: Record<string, IconDef> = {
   "log-out-outline": {
     paths: [
       { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+
+  // MyAI Studio controls
+  "play": {
+    paths: [{ d: "M8 5v14l11-7z", fill: "currentColor" }],
+  },
+  "pause": {
+    rects: [
+      { x: 6, y: 5, width: 4, height: 14, rx: 1, fill: "currentColor" },
+      { x: 14, y: 5, width: 4, height: 14, rx: 1, fill: "currentColor" },
+    ],
+    paths: [],
+  },
+  "stop": {
+    rects: [{ x: 6, y: 6, width: 12, height: 12, rx: 2, fill: "currentColor" }],
+    paths: [],
+  },
+  "book-outline": {
+    paths: [
+      { d: "M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
+      { d: "M4 18.5A3.5 3.5 0 0 1 7.5 15H20", stroke: "currentColor", strokeWidth: 2, fill: "none" },
+    ],
+  },
+  "folder-outline": {
+    paths: [
+      { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
     ],
   },
 };

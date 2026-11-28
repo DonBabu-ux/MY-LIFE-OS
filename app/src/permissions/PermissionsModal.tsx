@@ -22,6 +22,13 @@ const PERMISSION_ITEMS: PermissionItem[] = [
     badge: "Recommended",
   },
   {
+    key: "microphone",
+    title: "Lecture Microphone",
+    desc: "Records lectures with the native foreground service. Audio stays on this device.",
+    icon: "mic-outline",
+    badge: "On-device",
+  },
+  {
     key: "camera",
     title: "Camera & Receipts",
     desc: "Native capture is not enabled in this build. Use manual receipt entry.",
@@ -63,8 +70,8 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
   const setHasPrompted = useSettingsStore((s) => s.setHasPromptedPermissions);
 
   const handleGrantAll = async () => {
-    // Notifications are the only device permission requested by this build.
     await requestAppPermission("notifications");
+    await requestAppPermission("microphone");
     setHasPrompted(true);
     onClose();
   };
@@ -158,8 +165,8 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
                   </View>
 
                   <Switch
-                    value={item.key === "notifications" ? isGranted : false}
-                    disabled={item.key !== "notifications"}
+                    value={isGranted}
+                    disabled={item.key !== "notifications" && item.key !== "microphone"}
                     onValueChange={() => handleToggle(item.key)}
                     trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
                     thumbColor="#FFF"

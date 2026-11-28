@@ -24,6 +24,7 @@ export interface PermissionSettings {
   sms: boolean;
   location: boolean;
   camera: boolean;
+  microphone: boolean;
   notifications: boolean;
   contacts: boolean;
   usage: boolean;
@@ -71,6 +72,7 @@ const DEFAULT_PERMISSIONS: PermissionSettings = {
   sms: false,
   location: false,
   camera: false,
+  microphone: false,
   notifications: false,
   contacts: false,
   usage: false,

@@ -1,4 +1,5 @@
 import { bootstrap } from "../index";
+import { initAi } from "../initAi";
 import { initDatabase } from "../initDatabase";
 import { initNotifications } from "../initNotifications";
 import { initPermissions } from "../initPermissions";
@@ -10,6 +11,7 @@ import { initBackup } from "../initBackup";
 import { initOta } from "../initOta";
 import { useDatabaseState } from "../../state/databaseState";
 
+jest.mock("../initAi", () => ({ initAi: jest.fn(async () => {}) }));
 jest.mock("../initDatabase", () => ({ initDatabase: jest.fn(async () => {}) }));
 jest.mock("../hydrateStores", () => ({ hydrateStores: jest.fn(async () => {}) }));
 jest.mock("../../state/settingsStore", () => ({
@@ -71,6 +73,7 @@ describe("UI-first bootstrap", () => {
     expect(initFileStorage).toHaveBeenCalledTimes(1);
     expect(initBackup).toHaveBeenCalledTimes(1);
     expect(initOta).toHaveBeenCalledTimes(1);
+    expect(initAi).toHaveBeenCalledTimes(1);
     expect(useDatabaseState.getState().status).toBe("CONNECTED");
   });
 

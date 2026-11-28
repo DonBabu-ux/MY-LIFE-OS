@@ -66,6 +66,14 @@ export type MoreStackParamList = {
   ContactDetail: { id: string };
   DuplicateReview: undefined;
   ReferralHome: undefined;
+  AiStudio: undefined;
+  AiRecorder: undefined;
+  AiScanner: undefined;
+  AiAssistant: undefined;
+  AiPdfStudio: undefined;
+  AiStudyCentre: undefined;
+  AiLibrary: undefined;
+  AiModelManager: undefined;
 };
 
 // ---------- Global augmentation ----------
