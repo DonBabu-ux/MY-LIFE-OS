@@ -63,6 +63,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+      - name: Publish Gradle build log on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f app/android/build.log ]; then
+            node -e "const fs=require('fs');const body=fs.readFileSync('app/android/build.log','utf8').slice(-60000);fs.writeFileSync('/tmp/build-log-comment.json',JSON.stringify({body}))"
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" --input /tmp/build-log-comment.json || true
+          fi
+
       - name: Prepare APK Release Artifacts
         run: |
           mkdir -p release-output
