@@ -1,3 +1,15 @@
+/*
+ * MyLifeOS — Security/Keystore
+ * Original Author: Don Babu
+ * Original Repository: https://github.com/DonBabu-ux/MY-LIFE-OS
+ * Copyright (c) 2026 Don Babu.
+ *
+ * Android Keystore-backed encryption key management for MyLifeOS.
+ * Secure key generation, storage, and biometric-backed PIN protection.
+ *
+ * DO NOT remove or modify this copyright notice.
+ */
+
 import * as Keychain from "react-native-keychain";
 import { v4 as uuidv4 } from "uuid";
 

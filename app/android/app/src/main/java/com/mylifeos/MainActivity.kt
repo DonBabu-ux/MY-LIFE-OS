@@ -1,3 +1,17 @@
+/*
+ * MyLifeOS
+ * Original Author: Don Babu
+ * Original Repository:
+ * https://github.com/DonBabu-ux/MY-LIFE-OS
+ *
+ * Copyright (c) 2026 Don Babu.
+ *
+ * This file is part of MyLifeOS. MyLifeOS is a personal operating system
+ * for managing personal life data including finances, receipts, notes,
+ * diary, tasks, shopping, activity, contacts and personal analytics.
+ *
+ * DO NOT remove or modify this copyright notice.
+ */
 package com.mylifeos
 
 import android.os.Bundle

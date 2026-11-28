@@ -90,7 +90,7 @@ class OtaModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(c
                         pending.delete()
                         throw IOException("Could not stage the OTA bundle")
                     }
-                    OtaStorage.write(OtaPaths.STAGED_KEY, metadata)
+                    OtaStorage.write(appContext, OtaPaths.STAGED_KEY, metadata)
                     makeState("staged", manifest)
                 }
             }
@@ -119,9 +119,10 @@ class OtaModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(c
                 }
                 swapped = true
                 OtaStorage.write(
-                    OtaPaths.APPLIED_KEY,
-                    OtaMetadata(stagedMetadata.version, stagedMetadata.sha256, stagedMetadata.size),
-                )
+                appContext,
+                OtaPaths.APPLIED_KEY,
+                OtaMetadata(stagedMetadata.version, stagedMetadata.sha256, stagedMetadata.size),
+            )
                 OtaStorage.clear(OtaPaths.STAGED_KEY)
                 backupFile.delete()
                 Arguments.createMap().apply {
@@ -133,11 +134,11 @@ class OtaModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(c
                     appliedFile.renameTo(stagedFile)
                     if (backupFile.exists()) backupFile.renameTo(appliedFile)
                     if (previousMetadata != null) {
-                        OtaStorage.write(OtaPaths.APPLIED_KEY, previousMetadata)
+                        OtaStorage.write(appContext, OtaPaths.APPLIED_KEY, previousMetadata)
                     } else {
-                        OtaStorage.clear(OtaPaths.APPLIED_KEY)
+                        OtaStorage.clear(appContext, OtaPaths.APPLIED_KEY)
                     }
-                    OtaStorage.write(OtaPaths.STAGED_KEY, stagedMetadata)
+                    OtaStorage.write(appContext, OtaPaths.STAGED_KEY, stagedMetadata)
                 }
                 throw error
             }

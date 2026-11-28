@@ -1,3 +1,15 @@
+/*
+ * MyLifeOS — Security
+ * Original Author: Don Babu
+ * Original Repository: https://github.com/DonBabu-ux/MY-LIFE-OS
+ * Copyright (c) 2026 Don Babu.
+ *
+ * Cryptographic primitives for local PIN hashing and data integrity.
+ * Dependency-free SHA-256 implementation for Hermes compatibility.
+ *
+ * DO NOT remove or modify this copyright notice.
+ */
+
 /**
  * Small dependency-free SHA-256 implementation used for local PIN hashing.
  * It works in Hermes without relying on Web Crypto availability.
