@@ -5,8 +5,10 @@ buildscript {
         compileSdkVersion = 35
         targetSdkVersion = 34
         ndkVersion = "26.1.10909125"
-        // LiteRT-LM 0.20.0 is published with Kotlin metadata 2.4. The Kotlin
+        // LiteRT-LM 0.19.1 is published with Kotlin metadata 2.4. The Kotlin
         // plugin must match that binary version or native compilation fails.
+        // 0.19.1 uses Java 21 bytecode (major 65), which AGP/R8 8.6 can dex;
+        // 0.20.0 moved to Java 25 bytecode (major 69) and broke CI R8.
         kotlinVersion = "2.4.21"
     }
     repositories {

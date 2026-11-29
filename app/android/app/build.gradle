@@ -98,7 +98,9 @@ dependencies {
     }
 
     // On-device intelligence. Models are downloaded on demand and never bundled.
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
+    // 0.19.1 has the same public API but Java 21 bytecode instead of the
+    // Java 25 bytecode in 0.20.0, which the AGP 8.8 R8 dexer can process.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     implementation("dev.ffmpegkit-maintained:whisper-android:1.0.0")
     // Scanner resources download on first use; OCR Latin model is bundled offline.
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
