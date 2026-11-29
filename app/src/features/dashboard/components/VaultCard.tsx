@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
+import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader } from "./SectionParts";
@@ -12,7 +13,7 @@ export type VaultCardProps = {
 };
 
 export const VaultCard: React.FC<VaultCardProps> = ({ data, onPress }) => (
-  <PremiumCard onPress={onPress} style={styles.card}>
+  <PremiumCard onPress={onPress}>
     <SectionHeader
       icon="lock-closed-outline"
       title="Private Vault"
@@ -55,7 +56,14 @@ export const VaultCard: React.FC<VaultCardProps> = ({ data, onPress }) => (
       </View>
 
       <View style={styles.artColumn}>
-        <Illustration name="safe" size={92} />
+        <AmbientGlow
+          id="safeGlow"
+          color={myos.pink}
+          opacity={0.2}
+          size={128}
+          style={styles.glow}
+        />
+        <Illustration name="safe" size={92} style={styles.art} />
       </View>
     </View>
 
@@ -70,7 +78,6 @@ export const VaultCard: React.FC<VaultCardProps> = ({ data, onPress }) => (
 );
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -97,5 +104,17 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,217,154,0.20)",
   },
   itemText: { flex: 1, gap: 2 },
-  artColumn: { width: 92, alignItems: "flex-end" },
+  artColumn: {
+    width: 96,
+    height: 104,
+    position: "relative",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  glow: {
+    position: "absolute",
+    right: -12,
+    alignSelf: "center",
+  },
+  art: { zIndex: 1 },
 });

@@ -36,15 +36,23 @@
  * palette so existing screens keep their current appearance while the
  * dashboard uses the exact reference colours and gradients.
  */
+export type MyosGradientStop = {
+  offset: string;
+  color: string;
+  /** Explicit SVG stop opacity. Keeps gradients dark instead of relying on
+   * hex-with-alpha strings, which react-native-svg does not parse reliably. */
+  opacity?: number;
+};
+
 export const myos = {
   bg: "#08070D",
   bgSecondary: "#100D17",
-  bgMid: "#100A19",
+  bgMid: "#100D17",
   surface: "#15121D",
   surfaceAlt: "#1C1725",
   border: "rgba(255,255,255,0.09)",
   divider: "rgba(255,255,255,0.08)",
-  pinkWash: "rgba(255,46,170,0.14)",
+  pinkWash: "rgba(255,46,170,0.12)",
   pinkBorder: "rgba(255,114,198,0.18)",
   whiteWash: "rgba(255,255,255,0.055)",
   glass: "rgba(21,18,29,0.82)",
@@ -57,22 +65,18 @@ export const myos = {
   success: "#00D99A",
   warning: "#FFB547",
   text: "#F7F3FA",
-  textSecondary: "#AAA4B4",
-  textMuted: "#777181",
+  textSecondary: "#C7C1D1",
+  textMuted: "#A9A2B4",
   backgroundGradient: [
     { offset: "0%", color: "#08070D" },
-    { offset: "45%", color: "#100A19" },
+    { offset: "45%", color: "#100D17" },
     { offset: "100%", color: "#08070D" },
   ],
-  cardGradient: [
-    { offset: "0%", color: "rgba(255,255,255,0.055)" },
-    { offset: "48%", color: "rgba(255,46,170,0.035)" },
-    { offset: "100%", color: "rgba(20,12,30,0.96)" },
-  ],
+  /** Dark-only header fade into the dashboard background. */
   headerFade: [
-    { offset: "0%", color: "rgba(8,7,13,0)" },
-    { offset: "55%", color: "rgba(8,7,13,0.86)" },
-    { offset: "100%", color: "#08070D" },
+    { offset: "0%", color: "#08070D", opacity: 0 },
+    { offset: "55%", color: "#08070D", opacity: 0.88 },
+    { offset: "100%", color: "#08070D", opacity: 1 },
   ],
   font: {
     greeting: 14,
@@ -89,8 +93,6 @@ export const myos = {
     pill: 999,
   },
 } as const;
-
-export type MyosGradientStop = { offset: string; color: string };
 
 export const spacing = {
   xxs: 2,

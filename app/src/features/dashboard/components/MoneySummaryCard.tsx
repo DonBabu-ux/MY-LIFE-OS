@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
+import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -16,7 +17,7 @@ export const MoneySummaryCard: React.FC<MoneySummaryCardProps> = ({ data, onPres
   const received = `+${data.currency} ${(data.receivedTodayMinor / 100).toLocaleString()}`;
 
   return (
-    <PremiumCard onPress={onPress} glow style={styles.card}>
+    <PremiumCard onPress={onPress}>
       <SectionHeader
         icon="wallet-outline"
         title="Money"
@@ -37,6 +38,13 @@ export const MoneySummaryCard: React.FC<MoneySummaryCardProps> = ({ data, onPres
       </View>
 
       <View style={styles.artRow}>
+        <AmbientGlow
+          id="walletGlow"
+          color={myos.pink}
+          opacity={0.22}
+          size={156}
+          style={styles.glow}
+        />
         <Illustration name="wallet" size={92} style={styles.art} />
       </View>
 
@@ -50,7 +58,6 @@ export const MoneySummaryCard: React.FC<MoneySummaryCardProps> = ({ data, onPres
 };
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 14 },
   metricsRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -60,9 +67,11 @@ const styles = StyleSheet.create({
   rightMetric: { alignItems: "flex-end" },
   amount: { marginTop: 5 },
   artRow: {
+    position: "relative",
+    height: 96,
     alignItems: "flex-end",
-    height: 82,
     justifyContent: "center",
   },
-  art: { marginRight: 2 },
+  glow: { position: "absolute", right: -8, bottom: -18 },
+  art: { zIndex: 1, marginRight: 2 },
 });

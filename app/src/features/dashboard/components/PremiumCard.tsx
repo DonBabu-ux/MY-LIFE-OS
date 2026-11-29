@@ -7,43 +7,27 @@ import {
   type ViewStyle,
 } from "react-native";
 import { myos } from "@design";
-import { GradientSurface } from "./GradientSurface";
 
 export type PremiumCardProps = {
   children: React.ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
-  /** Adds a soft neon glow in the lower-right corner. */
-  glow?: boolean;
 };
 
+/**
+ * Approved dark M.Y.O.S. card. No full-card gradients: the visible surface is
+ * #15121D with a subtle border. Accent colour appears only in icons, small
+ * borders and the optional AmbientGlow behind artwork.
+ */
 export const PremiumCard: React.FC<PremiumCardProps> = ({
   children,
   onPress,
   style,
   contentStyle,
-  glow = false,
 }) => {
   const card = (
     <View style={[styles.card, style]}>
-      <GradientSurface
-        stops={myos.cardGradient}
-        angle={145}
-        glows={
-          glow
-            ? [
-                {
-                  color: myos.neonPink,
-                  opacity: 0.18,
-                  x: "88%",
-                  y: "88%",
-                  radius: "58%",
-                },
-              ]
-            : []
-        }
-      />
       <View style={[styles.content, contentStyle]}>{children}</View>
     </View>
   );
@@ -71,6 +55,6 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   content: {
-    padding: 18,
+    padding: 20,
   },
 });

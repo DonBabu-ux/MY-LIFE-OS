@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import { ProgressRing } from "../../../components";
 import type { DashboardData } from "../types";
+import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -16,7 +17,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ data, onPress }) => 
   const ratio = data.stepsTarget > 0 ? Math.min(1, data.steps / data.stepsTarget) : 0;
 
   return (
-    <PremiumCard onPress={onPress} style={styles.card}>
+    <PremiumCard onPress={onPress}>
       <SectionHeader
         icon="fitness-outline"
         title="Activity"
@@ -50,7 +51,14 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ data, onPress }) => 
       </View>
 
       <View style={styles.artRow}>
-        <Illustration name="shoe" size={128} />
+        <AmbientGlow
+          id="shoeGlow"
+          color={myos.pinkLight}
+          opacity={0.16}
+          size={172}
+          style={styles.glow}
+        />
+        <Illustration name="shoe" size={112} style={styles.art} />
       </View>
 
       <CardFooter
@@ -63,7 +71,6 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ data, onPress }) => 
 };
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -78,9 +85,12 @@ const styles = StyleSheet.create({
   },
   ring: { alignSelf: "center" },
   artRow: {
-    height: 116,
+    position: "relative",
+    height: 100,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 2,
   },
+  glow: { position: "absolute", alignSelf: "center" },
+  art: { zIndex: 1 },
 });

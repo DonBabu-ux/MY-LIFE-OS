@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
+import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -17,7 +18,7 @@ export const UsageCard: React.FC<UsageCardProps> = ({ data, onPress }) => {
   const targetHours = Math.floor(data.screenTimeTargetMinutes / 60);
 
   return (
-    <PremiumCard onPress={onPress} style={styles.card}>
+    <PremiumCard onPress={onPress}>
       <SectionHeader
         icon="phone-outline"
         title="Phone Usage"
@@ -37,7 +38,14 @@ export const UsageCard: React.FC<UsageCardProps> = ({ data, onPress }) => {
           </BodyText>
         </View>
         <View style={styles.artColumn}>
-          <Illustration name="phone" size={104} />
+          <AmbientGlow
+            id="phoneGlow"
+            color={myos.pink}
+            opacity={0.22}
+            size={132}
+            style={styles.glow}
+          />
+          <Illustration name="phone" size={104} style={styles.art} />
         </View>
       </View>
 
@@ -53,7 +61,6 @@ export const UsageCard: React.FC<UsageCardProps> = ({ data, onPress }) => {
 };
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -63,5 +70,17 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   timeValue: { marginTop: 6 },
   status: { marginTop: 8 },
-  artColumn: { width: 104, alignItems: "flex-end" },
+  artColumn: {
+    width: 108,
+    height: 112,
+    position: "relative",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  glow: {
+    position: "absolute",
+    right: -12,
+    alignSelf: "center",
+  },
+  art: { zIndex: 1 },
 });

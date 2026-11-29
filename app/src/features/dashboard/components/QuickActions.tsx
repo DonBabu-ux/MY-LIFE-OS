@@ -60,7 +60,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ items, onSeeAll }) =
 );
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 2 },
+  card: {},
   headingRow: {
     flexDirection: "row",
     alignItems: "center",

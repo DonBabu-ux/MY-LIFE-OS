@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
+import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -12,7 +13,7 @@ export type ShoppingCardProps = {
 };
 
 export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => (
-  <PremiumCard onPress={onPress} style={styles.card}>
+  <PremiumCard onPress={onPress}>
     <SectionHeader
       icon="cart-outline"
       title="Shopping Lists"
@@ -39,7 +40,14 @@ export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => 
       </View>
 
       <View style={styles.artColumn}>
-        <Illustration name="shoppingBag" size={104} />
+        <AmbientGlow
+          id="shoppingGlow"
+          color={myos.pink}
+          opacity={0.2}
+          size={136}
+          style={styles.glow}
+        />
+        <Illustration name="shoppingBag" size={100} style={styles.art} />
       </View>
     </View>
 
@@ -54,7 +62,6 @@ export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => 
 );
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -64,5 +71,17 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   listName: { marginTop: 5 },
   totalBlock: { marginTop: 12 },
-  artColumn: { width: 104, alignItems: "flex-end" },
+  artColumn: {
+    width: 108,
+    height: 112,
+    position: "relative",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  glow: {
+    position: "absolute",
+    right: -10,
+    alignSelf: "center",
+  },
+  art: { zIndex: 1 },
 });

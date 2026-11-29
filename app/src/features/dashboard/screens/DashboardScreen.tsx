@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { myos } from "@design";
 import { Screen, Card, Icon, Text } from "../../../components";
@@ -43,6 +44,7 @@ const QUICK_ACTIONS = [
 
 export const DashboardScreen: React.FC = () => {
   const navigation = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const { data, refreshing, refresh } = useDashboard();
   const databaseStatus = useDatabaseState((s) => s.status);
   const hasPromptedPermissions = useSettingsStore((s) => s.hasPromptedPermissions);
@@ -79,7 +81,10 @@ export const DashboardScreen: React.FC = () => {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + 118 },
+        ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -98,7 +103,7 @@ export const DashboardScreen: React.FC = () => {
               style={[
                 styles.permissionBanner,
                 {
-                  backgroundColor: myos.pinkWash,
+                  backgroundColor: myos.surface,
                   borderColor: myos.pinkBorder,
                 },
               ]}
@@ -214,9 +219,8 @@ const styles = StyleSheet.create({
   scroll: { zIndex: 1 },
   scrollContent: {
     paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 112,
-    gap: 14,
+    paddingTop: 6,
+    gap: 18,
   },
   permissionBanner: {
     padding: 14,

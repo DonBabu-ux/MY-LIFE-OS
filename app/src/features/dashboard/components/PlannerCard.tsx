@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import { ProgressRing } from "../../../components";
 import type { DashboardData } from "../types";
+import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader } from "./SectionParts";
@@ -16,7 +17,7 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
   const ratio = data.totalToday > 0 ? data.completedToday / data.totalToday : 0;
 
   return (
-    <PremiumCard onPress={onPress} style={styles.card}>
+    <PremiumCard onPress={onPress}>
       <SectionHeader
         icon="calendar-outline"
         title="Planner"
@@ -30,7 +31,14 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
 
       <View style={styles.contentRow}>
         <View style={styles.artColumn}>
-          <Illustration name="planner" size={76} />
+          <AmbientGlow
+            id="plannerGlow"
+            color={myos.purple}
+            opacity={0.24}
+            size={104}
+            style={styles.glow}
+          />
+          <Illustration name="planner" size={76} style={styles.art} />
         </View>
 
         <View style={styles.taskInfo}>
@@ -40,13 +48,13 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
               <BodyText strong numberOfLines={2}>
                 {data.nextTask.title}
               </BodyText>
-              <BodyText color={myos.textMuted} style={styles.taskTime}>
+              <BodyText color={myos.textSecondary} style={styles.taskTime}>
                 {data.nextTask.time}
               </BodyText>
             </View>
           ) : (
             <BodyText color={myos.textSecondary} style={styles.allClear}>
-              All clear for today ✨
+              All clear for today
             </BodyText>
           )}
         </View>
@@ -73,13 +81,24 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
 };
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 10,
   },
-  artColumn: { width: 72, alignItems: "flex-start" },
+  artColumn: {
+    width: 78,
+    height: 82,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  glow: {
+    position: "absolute",
+    alignSelf: "center",
+    top: -10,
+  },
+  art: { zIndex: 1 },
   taskInfo: { flex: 1 },
   taskBlock: { marginTop: 6, gap: 3 },
   taskTime: { marginTop: 1 },

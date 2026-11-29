@@ -63,7 +63,7 @@ export const GradientSurface: React.FC<GradientSurfaceProps> = ({
                 key={`${stop.offset}-${index}`}
                 offset={stop.offset}
                 stopColor={stop.color}
-                stopOpacity={1}
+                stopOpacity={stop.opacity ?? 1}
               />
             ))}
           </LinearGradient>
