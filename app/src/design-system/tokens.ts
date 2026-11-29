@@ -31,6 +31,67 @@
   expense: "#D9453B"
 } as const;
 
+/**
+ * M.Y.O.S. premium dark palette. Kept separate from the legacy semantic
+ * palette so existing screens keep their current appearance while the
+ * dashboard uses the exact reference colours and gradients.
+ */
+export const myos = {
+  bg: "#08070D",
+  bgSecondary: "#100D17",
+  bgMid: "#100A19",
+  surface: "#15121D",
+  surfaceAlt: "#1C1725",
+  border: "rgba(255,255,255,0.09)",
+  divider: "rgba(255,255,255,0.08)",
+  pinkWash: "rgba(255,46,170,0.14)",
+  pinkBorder: "rgba(255,114,198,0.18)",
+  whiteWash: "rgba(255,255,255,0.055)",
+  glass: "rgba(21,18,29,0.82)",
+  pink: "#FF2EAA",
+  neonPink: "#FF1493",
+  pinkLight: "#FF72C6",
+  purple: "#9B5CFF",
+  deepPurple: "#5726A6",
+  blue: "#638DFF",
+  success: "#00D99A",
+  warning: "#FFB547",
+  text: "#F7F3FA",
+  textSecondary: "#AAA4B4",
+  textMuted: "#777181",
+  backgroundGradient: [
+    { offset: "0%", color: "#08070D" },
+    { offset: "45%", color: "#100A19" },
+    { offset: "100%", color: "#08070D" },
+  ],
+  cardGradient: [
+    { offset: "0%", color: "rgba(255,255,255,0.055)" },
+    { offset: "48%", color: "rgba(255,46,170,0.035)" },
+    { offset: "100%", color: "rgba(20,12,30,0.96)" },
+  ],
+  headerFade: [
+    { offset: "0%", color: "rgba(8,7,13,0)" },
+    { offset: "55%", color: "rgba(8,7,13,0.86)" },
+    { offset: "100%", color: "#08070D" },
+  ],
+  font: {
+    greeting: 14,
+    name: 27,
+    section: 19,
+    value: 28,
+    cardValue: 18,
+    support: 13,
+    nav: 11,
+  },
+  radius: {
+    card: 22,
+    element: 14,
+    pill: 999,
+  },
+} as const;
+
+export type MyosGradientStop = { offset: string; color: string };
+
 export const spacing = {
   xxs: 2,
   xs: 4,

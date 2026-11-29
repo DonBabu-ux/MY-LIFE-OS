@@ -1,142 +1,88 @@
 import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
-import { useTheme } from "@design";
-import { Card, Text, Divider, Icon, Badge, ProgressRing } from "../../../components";
+import { StyleSheet, View } from "react-native";
+import { myos } from "@design";
+import { ProgressRing } from "../../../components";
 import type { DashboardData } from "../types";
+import { Illustration } from "./Illustration";
+import { PremiumCard } from "./PremiumCard";
+import { BodyText, CardFooter, Pill, SectionHeader } from "./SectionParts";
 
 export type PlannerCardProps = {
   data: DashboardData["planner"];
   onPress: () => void;
 };
 
-export const PlannerCard: React.FC<PlannerCardProps> = ({
-  data,
-  onPress,
-}) => {
-  const theme = useTheme();
-  const completionRatio = data.totalToday > 0 ? data.completedToday / data.totalToday : 0;
+export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
+  const ratio = data.totalToday > 0 ? data.completedToday / data.totalToday : 0;
 
   return (
-    <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
-      <Card style={styles.card} padding="md">
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <Icon name="calendar-outline" size={20} color={theme.colors.accent} />
-            <Text variant="h3" style={styles.title}>
-              Planner
-            </Text>
-          </View>
-          {data.overdueCount > 0 ? (
-            <Badge label={`${data.overdueCount} Overdue`} tone="danger" />
+    <PremiumCard onPress={onPress} style={styles.card}>
+      <SectionHeader
+        icon="calendar-outline"
+        title="Planner"
+        right={
+          <Pill
+            label={data.overdueCount > 0 ? `${data.overdueCount} Overdue` : "On Track"}
+            tone={data.overdueCount > 0 ? "pink" : "green"}
+          />
+        }
+      />
+
+      <View style={styles.contentRow}>
+        <View style={styles.artColumn}>
+          <Illustration name="planner" size={76} />
+        </View>
+
+        <View style={styles.taskInfo}>
+          <BodyText color={myos.textMuted}>Next Scheduled Task</BodyText>
+          {data.nextTask ? (
+            <View style={styles.taskBlock}>
+              <BodyText strong numberOfLines={2}>
+                {data.nextTask.title}
+              </BodyText>
+              <BodyText color={myos.textMuted} style={styles.taskTime}>
+                {data.nextTask.time}
+              </BodyText>
+            </View>
           ) : (
-            <Badge label="On Track" tone="success" />
+            <BodyText color={myos.textSecondary} style={styles.allClear}>
+              All clear for today ✨
+            </BodyText>
           )}
         </View>
 
-        <View style={styles.contentRow}>
-          <View style={styles.taskInfo}>
-            <Text variant="caption" color="textMuted">
-              Next Scheduled Task
-            </Text>
-            {data.nextTask ? (
-              <View style={styles.taskBlock}>
-                <Text variant="bodyStrong" color="text" numberOfLines={1}>
-                  {data.nextTask.title}
-                </Text>
-                <View style={styles.timeRow}>
-                  <Icon name="time-outline" size={14} color={theme.colors.textSubtle} />
-                  <Text variant="caption" color="textSubtle">
-                    {data.nextTask.time}
-                  </Text>
-                </View>
-              </View>
-            ) : (
-              <Text variant="body" color="textMuted" style={{ marginTop: 4 }}>
-                All clear for today
-              </Text>
-            )}
-          </View>
-
-          <View style={styles.ringWrapper}>
-            <ProgressRing
-              progress={completionRatio}
-              size={54}
-              strokeWidth={5}
-              color={theme.colors.success}
-              showPercentText
-            />
-          </View>
+        <View style={styles.ringWrapper}>
+          <ProgressRing
+            progress={ratio}
+            size={62}
+            strokeWidth={6}
+            gradientColors={[myos.pink, myos.purple]}
+            backgroundColor={myos.surfaceAlt}
+            showPercentText
+          />
         </View>
+      </View>
 
-        <Divider style={styles.divider} />
-
-        <View style={styles.footerRow}>
-          <Text variant="caption" color="textMuted">
-            {`${data.completedToday} of ${data.totalToday} tasks completed`}
-          </Text>
-          <View style={styles.arrowRow}>
-            <Text variant="captionStrong" color="accent">
-              Open Agenda
-            </Text>
-            <Icon name="chevron-forward" size={14} color={theme.colors.accent} />
-          </View>
-        </View>
-      </Card>
-    </TouchableOpacity>
+      <CardFooter
+        left={`${data.completedToday} of ${data.totalToday} tasks completed`}
+        action="Open Agenda"
+        onPress={onPress}
+      />
+    </PremiumCard>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  titleRow: {
+  card: { marginBottom: 14 },
+  contentRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-  title: {
-    marginLeft: 4,
-  },
-  contentRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  taskInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  taskBlock: {
-    marginTop: 4,
-  },
-  timeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginTop: 2,
-  },
-  ringWrapper: {
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  divider: {
-    marginVertical: 12,
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  arrowRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
+  artColumn: { width: 72, alignItems: "flex-start" },
+  taskInfo: { flex: 1 },
+  taskBlock: { marginTop: 6, gap: 3 },
+  taskTime: { marginTop: 1 },
+  allClear: { marginTop: 6 },
+  ringWrapper: { width: 62, alignItems: "flex-end" },
 });

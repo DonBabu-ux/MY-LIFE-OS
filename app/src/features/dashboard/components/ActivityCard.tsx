@@ -1,149 +1,86 @@
 import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
-import { useTheme } from "@design";
-import { Card, Text, Divider, Icon, ProgressRing } from "../../../components";
+import { StyleSheet, View } from "react-native";
+import { myos } from "@design";
+import { ProgressRing } from "../../../components";
 import type { DashboardData } from "../types";
+import { Illustration } from "./Illustration";
+import { PremiumCard } from "./PremiumCard";
+import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
 
 export type ActivityCardProps = {
   data: DashboardData["activity"];
   onPress: () => void;
 };
 
-export const ActivityCard: React.FC<ActivityCardProps> = ({
-  data,
-  onPress,
-}) => {
-  const theme = useTheme();
-  const stepRatio = data.stepsTarget > 0 ? data.steps / data.stepsTarget : 0;
+export const ActivityCard: React.FC<ActivityCardProps> = ({ data, onPress }) => {
+  const ratio = data.stepsTarget > 0 ? Math.min(1, data.steps / data.stepsTarget) : 0;
 
   return (
-    <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
-      <Card style={styles.card} padding="md">
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <Icon name="walk-outline" size={20} color={theme.colors.accent} />
-            <Text variant="h3" style={styles.title}>
-              Activity
-            </Text>
-          </View>
-          <Text variant="caption" color="textMuted">
-            {`Target: ${data.stepsTarget.toLocaleString()} steps`}
-          </Text>
-        </View>
+    <PremiumCard onPress={onPress} style={styles.card}>
+      <SectionHeader
+        icon="fitness-outline"
+        title="Activity"
+        right={<Pill label={`Target: ${data.stepsTarget.toLocaleString()} steps`} tone="neutral" />}
+      />
 
-        <View style={styles.contentRow}>
-          <View style={styles.leftMetrics}>
+      <View style={styles.contentRow}>
+        <View style={styles.metrics}>
+          <BodyText color={myos.textMuted}>Steps today</BodyText>
+          <Value>{data.steps.toLocaleString()}</Value>
+          <View style={styles.subStats}>
             <View>
-              <Text variant="caption" color="textMuted">
-                Steps today
-              </Text>
-              <Text variant="h1" color="text" style={styles.stepsText}>
-                {data.steps.toLocaleString()}
-              </Text>
+              <BodyText color={myos.textMuted}>Distance</BodyText>
+              <BodyText strong>{`${data.distanceKm} km`}</BodyText>
             </View>
-
-            <View style={styles.subStatsRow}>
-              <View style={styles.subStat}>
-                <Text variant="caption" color="textMuted">
-                  Distance
-                </Text>
-                <Text variant="bodyStrong" color="text">
-                  {`${data.distanceKm} km`}
-                </Text>
-              </View>
-              <View style={styles.subStat}>
-                <Text variant="caption" color="textMuted">
-                  Active Time
-                </Text>
-                <Text variant="bodyStrong" color="text">
-                  {`${data.activeMinutes} min`}
-                </Text>
-              </View>
+            <View>
+              <BodyText color={myos.textMuted}>Active Time</BodyText>
+              <BodyText strong>{`${data.activeMinutes} min`}</BodyText>
             </View>
           </View>
-
-          <View style={styles.ringWrapper}>
-            <ProgressRing
-              progress={stepRatio}
-              size={56}
-              strokeWidth={5}
-              color={theme.colors.accent}
-              showPercentText
-            />
-          </View>
         </View>
+        <ProgressRing
+          progress={ratio}
+          size={62}
+          strokeWidth={6}
+          gradientColors={[myos.pink, myos.purple]}
+          backgroundColor={myos.surfaceAlt}
+          showPercentText
+          style={styles.ring}
+        />
+      </View>
 
-        <Divider style={styles.divider} />
+      <View style={styles.artRow}>
+        <Illustration name="shoe" size={128} />
+      </View>
 
-        <View style={styles.footerRow}>
-          <Text variant="caption" color="textMuted">
-            {`${Math.max(0, data.stepsTarget - data.steps).toLocaleString()} steps remaining`}
-          </Text>
-          <View style={styles.arrowRow}>
-            <Text variant="captionStrong" color="accent">
-              View History
-            </Text>
-            <Icon name="chevron-forward" size={14} color={theme.colors.accent} />
-          </View>
-        </View>
-      </Card>
-    </TouchableOpacity>
+      <CardFooter
+        left={`${Math.max(0, data.stepsTarget - data.steps).toLocaleString()} steps remaining`}
+        action="View History"
+        onPress={onPress}
+      />
+    </PremiumCard>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  title: {
-    marginLeft: 4,
-  },
+  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
   },
-  leftMetrics: {
-    flex: 1,
-  },
-  stepsText: {
-    marginTop: 4,
-  },
-  subStatsRow: {
+  metrics: { flex: 1, gap: 2 },
+  subStats: {
     flexDirection: "row",
-    gap: 16,
+    gap: 24,
     marginTop: 8,
   },
-  subStat: {
-    gap: 2,
-  },
-  ringWrapper: {
-    marginLeft: 12,
+  ring: { alignSelf: "center" },
+  artRow: {
+    height: 116,
+    alignItems: "center",
     justifyContent: "center",
-    alignItems: "center",
-  },
-  divider: {
-    marginVertical: 12,
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  arrowRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
+    marginTop: 2,
   },
 });

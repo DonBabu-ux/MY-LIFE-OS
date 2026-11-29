@@ -1,119 +1,68 @@
 import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
-import { useTheme } from "@design";
-import { Card, Text, Divider, Icon, Badge } from "../../../components";
+import { StyleSheet, View } from "react-native";
+import { myos } from "@design";
 import type { DashboardData } from "../types";
+import { Illustration } from "./Illustration";
+import { PremiumCard } from "./PremiumCard";
+import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
 
 export type ShoppingCardProps = {
   data: DashboardData["shopping"];
   onPress: () => void;
 };
 
-export const ShoppingCard: React.FC<ShoppingCardProps> = ({
-  data,
-  onPress,
-}) => {
-  const theme = useTheme();
+export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => (
+  <PremiumCard onPress={onPress} style={styles.card}>
+    <SectionHeader
+      icon="cart-outline"
+      title="Shopping Lists"
+      right={<Pill label={`${data.openListCount} active`} tone="purple" />}
+    />
 
-  return (
-    <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
-      <Card style={styles.card} padding="md">
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <Icon name="cart-outline" size={20} color={theme.colors.accent} />
-            <Text variant="h3" style={styles.title}>
-              Shopping Lists
-            </Text>
-          </View>
-          <Badge label={`${data.openListCount} active`} tone="neutral" />
+    <View style={styles.contentRow}>
+      <View style={styles.info}>
+        <BodyText color={myos.textMuted}>Current active list</BodyText>
+        <BodyText strong numberOfLines={1} style={styles.listName}>
+          {data.nextList?.name ?? "No active list"}
+        </BodyText>
+        <BodyText color={myos.textSecondary}>
+          {data.nextList
+            ? `${data.nextList.itemsLeft} items left to buy`
+            : "Create a list to start planning"}
+        </BodyText>
+        <View style={styles.totalBlock}>
+          <BodyText color={myos.textMuted}>Estimated total</BodyText>
+          <Value size={myos.font.cardValue + 2}>
+            {`KES ${(data.estimatedTotalMinor / 100).toLocaleString()}`}
+          </Value>
         </View>
+      </View>
 
-        <View style={styles.contentRow}>
-          <View>
-            <Text variant="caption" color="textMuted">
-              Current Active List
-            </Text>
-            <Text variant="bodyStrong" color="text" style={styles.listName}>
-              {data.nextList?.name ?? "No active list"}
-            </Text>
-            <Text variant="caption" color="textSubtle" style={styles.itemsSub}>
-              {data.nextList
-                ? `${data.nextList.itemsLeft} items left to buy`
-                : "Create a list to start planning"}
-            </Text>
-          </View>
+      <View style={styles.artColumn}>
+        <Illustration name="shoppingBag" size={104} />
+      </View>
+    </View>
 
-          <View style={styles.estimatedBlock}>
-            <Text variant="caption" color="textMuted">
-              Est. Total
-            </Text>
-            <Text variant="h3" color="text">
-              {`KES ${(data.estimatedTotalMinor / 100).toLocaleString()}`}
-            </Text>
-          </View>
-        </View>
-
-        <Divider style={styles.divider} />
-
-        <View style={styles.footerRow}>
-          <Text variant="caption" color="textMuted">
-            {`${data.openItemCount} total pending items across lists`}
-          </Text>
-          <View style={styles.arrowRow}>
-            <Text variant="captionStrong" color="accent">
-              View Lists
-            </Text>
-            <Icon name="chevron-forward" size={14} color={theme.colors.accent} />
-          </View>
-        </View>
-      </Card>
-    </TouchableOpacity>
-  );
-};
+    <CardFooter
+      left={`${data.openItemCount} pending items across all lists`}
+      leftIcon="cart-outline"
+      leftIconColor={myos.purple}
+      action="View Lists"
+      onPress={onPress}
+    />
+  </PremiumCard>
+);
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  title: {
-    marginLeft: 4,
-  },
+  card: { marginBottom: 14 },
   contentRow: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
+    gap: 8,
   },
-  listName: {
-    marginTop: 4,
-  },
-  itemsSub: {
-    marginTop: 2,
-  },
-  estimatedBlock: {
-    alignItems: "flex-end",
-  },
-  divider: {
-    marginVertical: 12,
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  arrowRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
+  info: { flex: 1 },
+  listName: { marginTop: 5 },
+  totalBlock: { marginTop: 12 },
+  artColumn: { width: 104, alignItems: "flex-end" },
 });

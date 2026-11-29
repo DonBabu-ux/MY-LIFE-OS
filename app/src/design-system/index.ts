@@ -6,6 +6,8 @@ export type { SemanticColors } from "./colors";
 export type { Typography, TypeStyle } from "./typography";
 export type { Shadows, Elevation } from "./shadows";
 export {
+  myos,
+  type MyosGradientStop,
   palette,
   spacing,
   radii,

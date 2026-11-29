@@ -2,7 +2,7 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTheme } from "@design";
+import { myos } from "@design";
 import { GlassCard } from "../components/primitives/GlassCard";
 import type { BottomTabParamList } from "./types";
 import { Routes } from "./routes";
@@ -89,14 +89,14 @@ import {
 } from "../features/office";
 import { MoreHubScreen } from "../screens/MoreHubScreen";
 
-// Tab definitions with crisp vector icon names & theme accent colors
+// Tab definitions. Active Home uses the M.Y.O.S. neon pink signature.
 const TABS = [
-  { icon: "home", label: "Home", color: "#6366F1" },
-  { icon: "cash", label: "Money", color: "#10B981" },
-  { icon: "lock-closed", label: "Vault", color: "#8B5CF6" },
-  { icon: "calendar", label: "Plan", color: "#F59E0B" },
-  { icon: "grid", label: "More", color: "#06B6D4" },
-];
+  { icon: "home", label: "Home", color: myos.pink },
+  { icon: "cash", label: "Money", color: myos.pinkLight },
+  { icon: "lock-closed", label: "Vault", color: myos.pinkLight },
+  { icon: "calendar", label: "Plan", color: myos.pinkLight },
+  { icon: "grid", label: "More", color: myos.pinkLight },
+] as const;
 
 // ─── Stacks ────────────────────────────────────────────────────────────────────
 const DashboardNav = createNativeStackNavigator<DashboardStackParamList>();
@@ -187,18 +187,22 @@ type CustomTabBarProps = {
 };
 
 const CustomTabBar: React.FC<CustomTabBarProps> = ({ state, navigation }) => {
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabBarOuter, { paddingBottom: insets.bottom + 8 }]}>
+    <View style={[styles.tabBarOuter, { paddingBottom: insets.bottom + 10 }]}>
       <GlassCard intensity="strong" style={styles.tabBar}>
         {state.routes.map((route: any, index: number) => {
           const isFocused = state.index === index;
           const tab = TABS[index];
+          const activeColor = tab.color;
 
           const onPress = () => {
-            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            const event = navigation.emit({
+              type: "tabPress",
+              target: route.key,
+              canPreventDefault: true,
+            });
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
@@ -213,26 +217,30 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({ state, navigation }) => {
               accessibilityState={isFocused ? { selected: true } : {}}
               accessibilityLabel={tab.label}
             >
-              <View style={[
-                styles.tabIconWrap,
-                isFocused && { backgroundColor: `${tab.color}18`, borderRadius: 12 },
-              ]}>
+              <View
+                style={[
+                  styles.tabIconWrap,
+                  isFocused && styles.activeIconWrap,
+                ]}
+              >
                 <Icon
                   name={isFocused ? tab.icon : `${tab.icon}-outline`}
                   size={20}
-                  color={isFocused ? tab.color : theme.colors.textMuted}
+                  color={isFocused ? activeColor : myos.textMuted}
                 />
-                {isFocused && (
-                  <View style={[styles.tabDot, { backgroundColor: tab.color }]} />
-                )}
+                {isFocused ? (
+                  <View style={[styles.tabDot, { backgroundColor: activeColor }]} />
+                ) : null}
               </View>
-              <Text style={[
-                styles.tabLabel,
-                {
-                  color: isFocused ? tab.color : theme.colors.textMuted,
-                  fontWeight: isFocused ? "700" : "500",
-                },
-              ]}>
+              <Text
+                style={[
+                  styles.tabLabel,
+                  {
+                    color: isFocused ? activeColor : myos.textMuted,
+                    fontWeight: isFocused ? "700" : "500",
+                  },
+                ]}
+              >
                 {tab.label}
               </Text>
             </Pressable>
@@ -264,15 +272,21 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 4,
     backgroundColor: "transparent",
   },
   tabBar: {
     flexDirection: "row",
-    borderRadius: 24,
-    paddingVertical: 6,
-    paddingHorizontal: 4,
+    borderRadius: 28,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
+    backgroundColor: myos.glass,
+    borderColor: myos.pinkBorder,
+    shadowColor: myos.neonPink,
+    shadowOpacity: 0.24,
+    shadowRadius: 20,
+    elevation: 12,
   },
   tabItem: {
     flex: 1,
@@ -282,11 +296,17 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   tabIconWrap: {
-    width: 42,
-    height: 32,
+    width: 48,
+    height: 34,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
+    borderRadius: 14,
+  },
+  activeIconWrap: {
+    backgroundColor: myos.pinkWash,
+    borderWidth: 1,
+    borderColor: myos.pinkBorder,
   },
   tabDot: {
     position: "absolute",
@@ -296,7 +316,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   tabLabel: {
-    fontSize: 10,
+    fontSize: myos.font.nav,
     letterSpacing: 0.2,
   },
 });

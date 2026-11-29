@@ -447,6 +447,87 @@ const VECTOR_ICONS: Record<string, IconDef> = {
       { d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
     ],
   },
+
+  // M.Y.O.S. dashboard / Lucide-style additions
+  "flash": {
+    paths: [
+      { d: "M13 2L4 14h7l-1 8 9-12h-7l1-8z", fill: "currentColor" },
+    ],
+  },
+  "flash-outline": {
+    paths: [
+      { d: "M13 2L4 14h7l-1 8 9-12h-7l1-8z", stroke: "currentColor", strokeWidth: 1.8, fill: "none", strokeLinejoin: "round" },
+    ],
+  },
+  "arrow-up-circle-outline": {
+    circles: [{ cx: 12, cy: 12, r: 10, stroke: "currentColor", strokeWidth: 2, fill: "none" }],
+    paths: [
+      { d: "M12 16V8M8 12l4-4 4 4", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "arrow-down-circle-outline": {
+    circles: [{ cx: 12, cy: 12, r: 10, stroke: "currentColor", strokeWidth: 2, fill: "none" }],
+    paths: [
+      { d: "M12 8v8M8 12l4 4 4-4", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "checkbox-outline": {
+    rects: [{ x: 3, y: 3, width: 18, height: 18, rx: 3, stroke: "currentColor", strokeWidth: 2, fill: "none" }],
+    paths: [
+      { d: "M8 12l3 3 5-6", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "document-outline": {
+    paths: [
+      { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
+      { d: "M14 2v6h6", stroke: "currentColor", strokeWidth: 2, fill: "none" },
+    ],
+  },
+  "alarm-outline": {
+    circles: [{ cx: 12, cy: 13, r: 8, stroke: "currentColor", strokeWidth: 2, fill: "none" }],
+    paths: [
+      { d: "M12 9v4l3 2M5 3L2 6M19 3l3 3", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "check-circle-outline": {
+    circles: [{ cx: 12, cy: 12, r: 10, stroke: "currentColor", strokeWidth: 2, fill: "none" }],
+    paths: [
+      { d: "M8 12l3 3 5-6", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "file-text-outline": {
+    paths: [
+      { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
+      { d: "M14 2v6h6M16 13H8M16 17H8M10 9H8", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" },
+    ],
+  },
+  "book-open-outline": {
+    paths: [
+      { d: "M12 6.5C10.5 5 8.2 4.3 5.5 4.5v13c2.7-.2 5 .5 6.5 2 1.5-1.5 3.8-2.2 6.5-2v-13c-2.7-.2-5 .5-6.5 2z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinejoin: "round" },
+      { d: "M12 6.5v13", stroke: "currentColor", strokeWidth: 2, fill: "none" },
+    ],
+  },
+  "cart-outline": {
+    circles: [
+      { cx: 9, cy: 20, r: 1.6, stroke: "currentColor", strokeWidth: 2, fill: "none" },
+      { cx: 18, cy: 20, r: 1.6, stroke: "currentColor", strokeWidth: 2, fill: "none" },
+    ],
+    paths: [
+      { d: "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H6", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
+  "calendar-days-outline": {
+    rects: [{ x: 3, y: 4, width: 18, height: 18, rx: 2, stroke: "currentColor", strokeWidth: 2, fill: "none" }],
+    paths: [
+      { d: "M16 2v4M8 2v4M3 10h18", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" },
+      { d: "M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round" },
+    ],
+  },
+  "phone-outline": {
+    paths: [
+      { d: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z", stroke: "currentColor", strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
+    ],
+  },
 };
 
 export type IconProps = {

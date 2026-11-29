@@ -1,119 +1,101 @@
 import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
-import { useTheme } from "@design";
-import { Card, Text, Divider, Icon, Badge } from "../../../components";
+import { StyleSheet, View } from "react-native";
+import { myos } from "@design";
 import type { DashboardData } from "../types";
+import { Illustration } from "./Illustration";
+import { PremiumCard } from "./PremiumCard";
+import { BodyText, CardFooter, Pill, SectionHeader } from "./SectionParts";
 
 export type VaultCardProps = {
   data: DashboardData["vault"];
   onPress: () => void;
 };
 
-export const VaultCard: React.FC<VaultCardProps> = ({
-  data,
-  onPress,
-}) => {
-  const theme = useTheme();
+export const VaultCard: React.FC<VaultCardProps> = ({ data, onPress }) => (
+  <PremiumCard onPress={onPress} style={styles.card}>
+    <SectionHeader
+      icon="lock-closed-outline"
+      title="Private Vault"
+      right={<Pill label="Encrypted" tone="green" />}
+    />
 
-  return (
-    <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
-      <Card style={styles.card} padding="md">
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <Icon name="lock-closed-outline" size={20} color={theme.colors.accent} />
-            <Text variant="h3" style={styles.title}>
-              Private Vault
-            </Text>
+    <View style={styles.contentRow}>
+      <View style={styles.items}>
+        <View style={styles.itemRow}>
+          <View style={styles.itemIcon}>
+            <BodyText color={myos.pinkLight} strong>
+              N
+            </BodyText>
           </View>
-          <Badge label="Encrypted" tone="success" />
-        </View>
-
-        <View style={styles.itemsBlock}>
-          {/* Note row */}
-          <View style={styles.itemRow}>
-            <Icon name="document-text-outline" size={16} color={theme.colors.accent} />
-            <View style={styles.itemTextCol}>
-              <Text variant="bodyStrong" color="text" numberOfLines={1}>
-                {data.recentNote.title}
-              </Text>
-              <Text variant="caption" color="textSubtle">
-                {`Note · ${data.recentNote.updatedAt}`}
-              </Text>
-            </View>
-          </View>
-
-          {/* Receipt row */}
-          <View style={styles.itemRow}>
-            <Icon name="receipt-outline" size={16} color={theme.colors.accent} />
-            <View style={styles.itemTextCol}>
-              <Text variant="bodyStrong" color="text" numberOfLines={1}>
-                {`${data.recentReceipt.merchant} — KES ${(data.recentReceipt.amountMinor / 100).toLocaleString()}`}
-              </Text>
-              <Text variant="caption" color="textSubtle">
-                {`Scanned receipt · ${data.recentReceipt.date}`}
-              </Text>
-            </View>
+          <View style={styles.itemText}>
+            <BodyText strong numberOfLines={1}>
+              {data.recentNote.title}
+            </BodyText>
+            <BodyText color={myos.textMuted}>
+              {`Note · ${data.recentNote.updatedAt}`}
+            </BodyText>
           </View>
         </View>
 
-        <Divider style={styles.divider} />
-
-        <View style={styles.footerRow}>
-          <Text variant="caption" color="textMuted">
-            Zero cloud telemetry · Local vault
-          </Text>
-          <View style={styles.arrowRow}>
-            <Text variant="captionStrong" color="accent">
-              Open Vault
-            </Text>
-            <Icon name="chevron-forward" size={14} color={theme.colors.accent} />
+        <View style={styles.itemRow}>
+          <View style={[styles.itemIcon, styles.receiptIcon]}>
+            <BodyText color={myos.success} strong>
+              R
+            </BodyText>
+          </View>
+          <View style={styles.itemText}>
+            <BodyText strong numberOfLines={1}>
+              {`${data.recentReceipt.merchant} — KES ${(data.recentReceipt.amountMinor / 100).toLocaleString()}`}
+            </BodyText>
+            <BodyText color={myos.textMuted}>
+              {`Scanned receipt · ${data.recentReceipt.date}`}
+            </BodyText>
           </View>
         </View>
-      </Card>
-    </TouchableOpacity>
-  );
-};
+      </View>
+
+      <View style={styles.artColumn}>
+        <Illustration name="safe" size={92} />
+      </View>
+    </View>
+
+    <CardFooter
+      left="Local vault · no cloud telemetry"
+      leftIcon="shield-checkmark-outline"
+      leftIconColor={myos.success}
+      action="Open Vault"
+      onPress={onPress}
+    />
+  </PremiumCard>
+);
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: 16,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  titleRow: {
+  card: { marginBottom: 14 },
+  contentRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-  },
-  title: {
-    marginLeft: 4,
-  },
-  itemsBlock: {
     gap: 10,
   },
+  items: { flex: 1, gap: 14 },
   itemRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
-  itemTextCol: {
-    flex: 1,
-  },
-  divider: {
-    marginVertical: 12,
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+  itemIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
     alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: myos.pinkWash,
+    borderWidth: 1,
+    borderColor: myos.pinkBorder,
   },
-  arrowRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
+  receiptIcon: {
+    backgroundColor: "rgba(0,217,154,0.10)",
+    borderColor: "rgba(0,217,154,0.20)",
   },
+  itemText: { flex: 1, gap: 2 },
+  artColumn: { width: 92, alignItems: "flex-end" },
 });

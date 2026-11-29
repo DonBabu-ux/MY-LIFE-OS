@@ -1,6 +1,6 @@
 import React from "react";
 import { View, StyleSheet, type ViewStyle } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useTheme } from "@design";
 import { Text } from "../primitives/Text";
 
@@ -9,6 +9,8 @@ export type ProgressRingProps = {
   size?: number;
   strokeWidth?: number;
   color?: string;
+  /** Optional two-stop gradient for the progress arc. */
+  gradientColors?: [string, string];
   backgroundColor?: string;
   label?: string;
   showPercentText?: boolean;
@@ -21,6 +23,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   size = 64,
   strokeWidth = 6,
   color,
+  gradientColors,
   backgroundColor,
   label,
   showPercentText = false,
@@ -28,6 +31,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   style,
 }) => {
   const theme = useTheme();
+  const gradientId = `myosRing${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   const clampedProgress = Math.min(Math.max(progress, 0), 1);
   const strokeColor = color ?? theme.colors.accent;
@@ -41,6 +45,14 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   return (
     <View style={[styles.container, { width: size, height: size }, style]}>
       <Svg width={size} height={size}>
+        {gradientColors ? (
+          <Defs>
+            <LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <Stop offset="0%" stopColor={gradientColors[0]} />
+              <Stop offset="100%" stopColor={gradientColors[1]} />
+            </LinearGradient>
+          </Defs>
+        ) : null}
         {/* Track circle */}
         <Circle
           stroke={trackColor}
@@ -52,7 +64,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
         />
         {/* Progress circle */}
         <Circle
-          stroke={strokeColor}
+          stroke={gradientColors ? `url(#${gradientId})` : strokeColor}
           cx={center}
           cy={center}
           r={radius}
