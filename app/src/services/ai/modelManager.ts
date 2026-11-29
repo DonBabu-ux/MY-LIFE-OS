@@ -15,6 +15,7 @@ import {
   type AiRow,
 } from "../../db/repositories/aiRepositories";
 import {
+  callNative,
   cancelAiModelDownload,
   deleteAiModel,
   downloadAiModel,
@@ -144,6 +145,18 @@ export const getStorage = async (): Promise<StorageInfo> => {
     return await getAiStorageInfo();
   } catch {
     return { availableBytes: 0, totalBytes: 0 };
+  }
+};
+
+/** Wi-Fi is the default. Mobile downloads require this explicit, persisted opt-in. */
+export const setAllowMobileDownloads = (allowed: boolean): Promise<boolean> =>
+  callNative<boolean>("setAllowMobileDownloads", allowed);
+
+export const getAllowMobileDownloads = async (): Promise<boolean> => {
+  try {
+    return Boolean(await callNative<boolean>("getAllowMobileDownloads"));
+  } catch {
+    return false;
   }
 };
 

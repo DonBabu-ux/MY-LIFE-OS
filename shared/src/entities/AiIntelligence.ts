@@ -17,7 +17,13 @@ export type AiTaskKind =
   | "definitions"
   | "examples"
   | "practice_exam"
-  | "document_analysis";
+  | "document_analysis"
+  | "translate"
+  | "write"
+  | "generate"
+  | "spellcheck"
+  | "presentation"
+  | "insights";
 
 export interface PdfBlockInput {
   text: string;

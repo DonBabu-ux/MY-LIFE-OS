@@ -133,6 +133,17 @@ export interface PdfProvider {
   merge(paths: string[], outputPath: string): Promise<string>;
   split(path: string, ranges: Array<[number, number]>): Promise<string[]>;
   compress(path: string, outputPath: string): Promise<string>;
+  extractText?(path: string): Promise<string[]>;
+  stamp?(
+    path: string,
+    outputPath: string,
+    stamps: Array<{ page: number; x: number; y: number; width: number; height: number; text: string; fontSize?: number }>,
+  ): Promise<string>;
+  pageCount?(path: string): Promise<number>;
+  reorder?(path: string, outputPath: string, order: number[]): Promise<string>;
+  deletePages?(path: string, outputPath: string, pages: number[]): Promise<string>;
+  rotatePages?(path: string, outputPath: string, pages: number[], degrees: number): Promise<string>;
+  makeSearchable?(path: string, outputPath: string, ocrPages: string[]): Promise<number>;
 }
 
 export interface CloudAiProvider {

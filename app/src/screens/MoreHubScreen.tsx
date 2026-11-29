@@ -190,6 +190,28 @@ export const MoreHubScreen: React.FC = () => {
           </Text>
 
           <Card style={styles.groupCard}>
+            {/* MyOffice */}
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={() => navigation.navigate(Routes.OfficeHome)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.actionIconBox, { backgroundColor: "#3B82F620" }]}>
+                <Icon name="briefcase-outline" size={20} color="#3B82F6" />
+              </View>
+              <View style={styles.actionTextCol}>
+                <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
+                  MyOffice
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  Documents, PDFs, sheets, slides, images and MyFiles
+                </Text>
+              </View>
+              <Badge label="New" variant="accent" size="small" />
+            </TouchableOpacity>
+
+            <Divider />
+
             {/* MyAI Studio */}
             <TouchableOpacity
               style={styles.actionRow}

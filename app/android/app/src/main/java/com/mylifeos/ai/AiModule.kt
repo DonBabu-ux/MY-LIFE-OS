@@ -15,6 +15,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.MediaPlayer
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.PowerManager
@@ -179,7 +181,7 @@ class AiModule(private val reactContext: ReactApplicationContext) :
         capability(
           hasClass("com.google.ai.edge.litertlm.Engine"),
           "LiteRT-LM runtime is not present in this build",
-          "litertlm-android:0.20.0",
+          "litertlm-android:0.19.1",
         ),
       )
       putMap(
@@ -262,6 +264,31 @@ class AiModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  private fun downloadPreferences() =
+    reactContext.getSharedPreferences("myoffice_downloads", Context.MODE_PRIVATE)
+
+  private fun mobileDownloadsAllowed(): Boolean =
+    downloadPreferences().getBoolean("allow_mobile_downloads", false)
+
+  private fun onUnmeteredNetwork(): Boolean {
+    val manager = reactContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+    val network = manager.activeNetwork ?: return false
+    val capabilities = manager.getNetworkCapabilities(network) ?: return false
+    return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+      capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+  }
+
+  @ReactMethod
+  fun setAllowMobileDownloads(allowed: Boolean, promise: Promise) {
+    downloadPreferences().edit().putBoolean("allow_mobile_downloads", allowed).apply()
+    promise.resolve(allowed)
+  }
+
+  @ReactMethod
+  fun getAllowMobileDownloads(promise: Promise) {
+    promise.resolve(mobileDownloadsAllowed())
+  }
+
   @ReactMethod
   fun downloadModel(
       jobId: String,
@@ -275,6 +302,9 @@ class AiModule(private val reactContext: ReactApplicationContext) :
     executor.execute {
       try {
         if (cancelledJobs.contains(jobId)) throw InterruptedException("Download cancelled")
+        if (!mobileDownloadsAllowed() && !onUnmeteredNetwork()) {
+          throw IllegalStateException("Model downloads use Wi-Fi by default. Enable mobile data in Model Manager to override.")
+        }
         val destination = File(targetPath)
         destination.parentFile?.mkdirs()
         val partial = File("$targetPath.part")
@@ -700,6 +730,125 @@ class AiModule(private val reactContext: ReactApplicationContext) :
         promise.resolve(PdfEngine.compress(path, File(outputPath)))
       } catch (error: Exception) {
         promise.reject("PDF_COMPRESS_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun extractPdfText(path: String, promise: Promise) {
+    executor.execute {
+      try {
+        val result = Arguments.createArray()
+        PdfEngine.extractText(path).forEach { result.pushString(it) }
+        promise.resolve(result)
+      } catch (error: Exception) {
+        promise.reject("PDF_TEXT_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun stampPdf(path: String, outputPath: String, stamps: ReadableArray, promise: Promise) {
+    executor.execute {
+      try {
+        File(outputPath).parentFile?.mkdirs()
+        val values = (0 until stamps.size()).mapNotNull { index ->
+          val item = stamps.getMap(index) ?: return@mapNotNull null
+          PdfStamp(
+            page = item.getInt("page"),
+            x = item.getDouble("x").toFloat(),
+            y = item.getDouble("y").toFloat(),
+            width = item.getDouble("width").toFloat(),
+            height = item.getDouble("height").toFloat(),
+            text = item.getString("text") ?: "",
+            fontSize = if (item.hasKey("fontSize")) item.getDouble("fontSize").toFloat() else 10f,
+          )
+        }
+        promise.resolve(PdfEngine.stamp(path, File(outputPath), values))
+      } catch (error: Exception) {
+        promise.reject("PDF_STAMP_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun getPdfPageCount(path: String, promise: Promise) {
+    executor.execute {
+      try {
+        promise.resolve(PdfEngine.pageCount(path))
+      } catch (error: Exception) {
+        promise.reject("PDF_PAGE_COUNT_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun reorderPdfPages(path: String, outputPath: String, order: ReadableArray, promise: Promise) {
+    executor.execute {
+      try {
+        File(outputPath).parentFile?.mkdirs()
+        val values = (0 until order.size()).map { order.getInt(it) }
+        promise.resolve(PdfEngine.reorder(path, File(outputPath), values))
+      } catch (error: Exception) {
+        promise.reject("PDF_REORDER_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun deletePdfPages(path: String, outputPath: String, pages: ReadableArray, promise: Promise) {
+    executor.execute {
+      try {
+        File(outputPath).parentFile?.mkdirs()
+        val values = (0 until pages.size()).map { pages.getInt(it) }
+        promise.resolve(PdfEngine.deletePages(path, File(outputPath), values))
+      } catch (error: Exception) {
+        promise.reject("PDF_DELETE_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun rotatePdfPages(path: String, outputPath: String, pages: ReadableArray, degrees: Int, promise: Promise) {
+    executor.execute {
+      try {
+        File(outputPath).parentFile?.mkdirs()
+        val values = (0 until pages.size()).map { pages.getInt(it) }
+        promise.resolve(PdfEngine.rotatePages(path, File(outputPath), values, degrees))
+      } catch (error: Exception) {
+        promise.reject("PDF_ROTATE_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun makeSearchablePdf(path: String, outputPath: String, ocrPages: ReadableArray, promise: Promise) {
+    executor.execute {
+      try {
+        File(outputPath).parentFile?.mkdirs()
+        val values = (0 until ocrPages.size()).map { ocrPages.getString(it) ?: "" }
+        promise.resolve(PdfEngine.makeSearchable(path, File(outputPath), values))
+      } catch (error: Exception) {
+        promise.reject("PDF_SEARCHABLE_FAILED", error.message)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun editImage(path: String, outputPath: String, options: ReadableMap, promise: Promise) {
+    executor.execute {
+      try {
+        val values = mutableMapOf<String, Any?>()
+        if (options.hasKey("rotation")) values["rotation"] = options.getDouble("rotation")
+        if (options.hasKey("cropSquare")) values["cropSquare"] = options.getBoolean("cropSquare")
+        if (options.hasKey("scale")) values["scale"] = options.getDouble("scale")
+        if (options.hasKey("effect")) values["effect"] = options.getString("effect")
+        if (options.hasKey("brightness")) values["brightness"] = options.getDouble("brightness")
+        if (options.hasKey("contrast")) values["contrast"] = options.getDouble("contrast")
+        if (options.hasKey("quality")) values["quality"] = options.getInt("quality")
+        promise.resolve(ImageEngine.edit(path, File(outputPath), values))
+      } catch (error: Exception) {
+        promise.reject("IMAGE_EDIT_FAILED", error.message)
       }
     }
   }

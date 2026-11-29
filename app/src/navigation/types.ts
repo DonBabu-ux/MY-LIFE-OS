@@ -74,6 +74,19 @@ export type MoreStackParamList = {
   AiStudyCentre: undefined;
   AiLibrary: undefined;
   AiModelManager: undefined;
+  OfficeHome: undefined;
+  MyPdfStudio: { id?: string } | undefined;
+  MyFiles: undefined;
+  OfficeDocument: { id: string };
+  OfficeEditor: { id: string };
+  MyOfficeWriter: undefined;
+  MySheets: { id?: string } | undefined;
+  MySlides: undefined;
+  SlidesEditor: { id?: string };
+  SlidesPresenter: { id: string };
+  MyImage: undefined;
+  MyAiOffice: undefined;
+  DocumentChat: { id?: string };
 };
 
 // ---------- Global augmentation ----------

@@ -25,6 +25,7 @@ import {
   transcriptSegmentRepository,
   type AiRow,
 } from "../../db/repositories/aiRepositories";
+import { officeDocumentRepository } from "../../db/repositories/officeRepositories";
 import {
   configuredCloudProvider,
   litertLanguageModel,
@@ -92,6 +93,12 @@ const INSTRUCTIONS: Record<AiTaskKind, string> = {
   examples: "Extract examples given in the source. Do not invent examples.",
   practice_exam: "Produce a practice examination with questions and an answer key using only the source text.",
   document_analysis: "Analyse the following document text and report only what it states.",
+  translate: "Translate the following text into the requested target language. Preserve meaning and do not add facts.",
+  write: "Write a professional document from the following brief using only supplied information.",
+  generate: "Generate structured, editable content from the following request. Return only the requested content.",
+  spellcheck: "List spelling and grammar issues as line edits. Preserve the author's meaning and do not invent facts.",
+  presentation: "Turn the following material into an outline of genuinely editable slides with a title and short bullets for each slide.",
+  insights: "Explain the following local spreadsheet statistics. Use only the supplied numbers; do not infer unsupported causes.",
 };
 
 /** Splits long input with overlap so no section is silently discarded. */
@@ -324,7 +331,7 @@ export const generateAiPdf = async (input: {
   header?: string;
   footer?: string;
   watermark?: string;
-}): Promise<{ id: string; path: string; pageCount: number }> => {
+}): Promise<{ id: string; path: string; pageCount: number; sizeBytes: number }> => {
   const result = await nativePdfProvider.generate({
     title: input.title,
     blocks: input.blocks,
@@ -345,7 +352,23 @@ export const generateAiPdf = async (input: {
     size_bytes: result.sizeBytes,
     metadata: JSON.stringify({ header: input.header ?? null, footer: input.footer ?? null }),
   });
-  return { id, path: result.path, pageCount: result.pageCount };
+  try {
+    officeDocumentRepository.create({
+      title: input.title,
+      kind: "pdf",
+      mime: "application/pdf",
+      path: result.path,
+      extension: "pdf",
+      size_bytes: result.sizeBytes,
+      page_count: result.pageCount,
+      source_kind: input.sourceKind ?? "ai_pdf",
+      source_id: input.sourceId ?? null,
+      metadata: { engine: "native-pdf", template: input.template ?? "standard" },
+    });
+  } catch {
+    // Existing AI PDF metadata remains the source of truth for AI flows.
+  }
+  return { id, path: result.path, pageCount: result.pageCount, sizeBytes: Number(result.sizeBytes ?? 0) };
 };
 
 /** Persists scanned pages, runs available OCR, and stores the scanner PDF. */
@@ -375,6 +398,21 @@ export const importScannedDocument = async (
     }
     documentPageRepository.create(documentId, index + 1, pages[index].path, text);
     onProgress?.(Math.round(((index + 1) / pages.length) * 100));
+  }
+  try {
+    officeDocumentRepository.create({
+      title,
+      kind: pdfPath ? "pdf" : "scan",
+      mime: pdfPath ? "application/pdf" : "image/jpeg",
+      path: pdfPath ?? pages[0].path,
+      extension: pdfPath ? "pdf" : "jpg",
+      page_count: pages.length,
+      source_kind: "scanner",
+      source_id: documentId,
+      metadata: { scanner: true },
+    });
+  } catch {
+    // Legacy scanner tables remain authoritative for existing AI flows.
   }
   return documentId;
 };
@@ -742,6 +780,37 @@ const pdfOutputDirectory = async (): Promise<string> => {
   return directory;
 };
 
+/** Mirrors any derived PDF into the shared office library, never duplicating AI metadata. */
+const mirrorPdfToOffice = async (
+  title: string,
+  path: string,
+  sourceKind: string,
+  sourceId: string | null,
+  pageCount = 0,
+  metadata: Record<string, unknown> = {},
+): Promise<{ id: string; sizeBytes: number }> => {
+  let sizeBytes = 0;
+  try {
+    const stat = await RNFS.stat(path);
+    sizeBytes = Number(stat.size ?? 0);
+  } catch {
+    sizeBytes = 0;
+  }
+  const id = officeDocumentRepository.create({
+    title,
+    kind: "pdf",
+    mime: "application/pdf",
+    path,
+    extension: "pdf",
+    size_bytes: sizeBytes,
+    page_count: pageCount,
+    source_kind: sourceKind,
+    source_id: sourceId,
+    metadata: { engine: "pdfbox-android", ...metadata },
+  });
+  return { id, sizeBytes };
+};
+
 export const mergeGeneratedPdfs = async (
   paths: string[],
   title = "Merged document",
@@ -750,6 +819,7 @@ export const mergeGeneratedPdfs = async (
   const directory = await pdfOutputDirectory();
   const path = await nativePdfProvider.merge(paths, `${directory}/merged-${uuidv4()}.pdf`);
   const id = generatedPdfRepository.create(title, "merge", null, path, 0);
+  await mirrorPdfToOffice(title, path, "pdf_merge", null, 0, { sourceCount: paths.length });
   return { id, path };
 };
 
@@ -760,16 +830,14 @@ export const splitGeneratedPdf = async (
 ): Promise<Array<{ id: string; path: string }>> => {
   if (ranges.length === 0) throw new AiUnavailableError("pdf", "Enter at least one page range");
   const paths = await nativePdfProvider.split(sourcePath, ranges);
-  return paths.map((path, index) => ({
-    id: generatedPdfRepository.create(
-      `Split pages ${ranges[index][0]}–${ranges[index][1]}`,
-      "split",
-      sourceId,
-      path,
-      0,
-    ),
-    path,
-  }));
+  const results: Array<{ id: string; path: string }> = [];
+  for (let index = 0; index < paths.length; index += 1) {
+    const title = `Split pages ${ranges[index][0]}–${ranges[index][1]}`;
+    const id = generatedPdfRepository.create(title, "split", sourceId, paths[index], 0);
+    await mirrorPdfToOffice(title, paths[index], "pdf_split", sourceId, ranges[index][1] - ranges[index][0] + 1);
+    results.push({ id, path: paths[index] });
+  }
+  return results;
 };
 
 export const compressGeneratedPdf = async (
@@ -779,7 +847,146 @@ export const compressGeneratedPdf = async (
   const directory = await pdfOutputDirectory();
   const path = await nativePdfProvider.compress(sourcePath, `${directory}/compressed-${uuidv4()}.pdf`);
   const id = generatedPdfRepository.create("Compressed PDF", "compress", sourceId, path, 0);
+  await mirrorPdfToOffice("Compressed PDF", path, "pdf_compress", sourceId);
   return { id, path };
+};
+
+/** Reads real PDF text page-by-page using the native PDFBox-based engine. */
+export const extractPdfPages = async (path: string): Promise<string[]> => {
+  if (!nativePdfProvider.extractText) {
+    throw new AiUnavailableError("pdf", "This native build cannot extract PDF text");
+  }
+  const pages = await nativePdfProvider.extractText(path);
+  return pages.map((page) => String(page ?? ""));
+};
+
+export type PdfTextStamp = {
+  page: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  text: string;
+  fontSize?: number;
+};
+
+/** Records a derived PDF in the same office library as scans and exports. */
+const recordPdfOutput = async (input: {
+  title: string;
+  path: string;
+  sourceKind: string;
+  sourceId?: string | null;
+  pageCount?: number;
+  metadata?: Record<string, unknown>;
+}): Promise<{ id: string; path: string; sizeBytes: number }> => {
+  const { id, sizeBytes } = await mirrorPdfToOffice(
+    input.title,
+    input.path,
+    input.sourceKind,
+    input.sourceId ?? null,
+    input.pageCount ?? 0,
+    input.metadata,
+  );
+  return { id, path: input.path, sizeBytes };
+};
+
+/** Applies visible text stamps; signatures here are visual ink, not verified digital signatures. */
+export const stampPdfWithText = async (
+  sourcePath: string,
+  stamps: PdfTextStamp[],
+  options: { title?: string; sourceKind?: string; sourceId?: string | null } = {},
+): Promise<{ id: string; path: string; sizeBytes: number }> => {
+  if (!nativePdfProvider.stamp) {
+    throw new AiUnavailableError("pdf", "This native build cannot stamp PDFs");
+  }
+  const directory = await pdfOutputDirectory();
+  const path = await nativePdfProvider.stamp(sourcePath, `${directory}/stamped-${uuidv4()}.pdf`, stamps);
+  return recordPdfOutput({
+    title: options.title ?? "Annotated PDF",
+    path,
+    sourceKind: options.sourceKind ?? "pdf_studio",
+    sourceId: options.sourceId ?? null,
+    metadata: { visibleTextStamps: stamps.length, signature: "visual-only" },
+  });
+};
+
+export const getPdfPageCount = async (path: string): Promise<number> => {
+  if (!nativePdfProvider.pageCount) {
+    throw new AiUnavailableError("pdf", "This native build cannot count PDF pages");
+  }
+  return Number(await nativePdfProvider.pageCount(path));
+};
+
+export const reorderPdfPages = async (
+  path: string,
+  order: number[],
+  options: { title?: string; sourceId?: string | null } = {},
+): Promise<{ id: string; path: string; sizeBytes: number }> => {
+  if (!nativePdfProvider.reorder) throw new AiUnavailableError("pdf", "Page reordering is unavailable");
+  const directory = await pdfOutputDirectory();
+  const output = await nativePdfProvider.reorder(path, `${directory}/reordered-${uuidv4()}.pdf`, order);
+  return recordPdfOutput({
+    title: options.title ?? "Reordered PDF",
+    path: output,
+    sourceKind: "pdf_pages",
+    sourceId: options.sourceId ?? null,
+    pageCount: order.length,
+  });
+};
+
+export const deletePdfPages = async (
+  path: string,
+  pages: number[],
+  options: { title?: string; sourceId?: string | null } = {},
+): Promise<{ id: string; path: string; sizeBytes: number }> => {
+  if (!nativePdfProvider.deletePages) throw new AiUnavailableError("pdf", "Page deletion is unavailable");
+  const directory = await pdfOutputDirectory();
+  const output = await nativePdfProvider.deletePages(path, `${directory}/trimmed-${uuidv4()}.pdf`, pages);
+  return recordPdfOutput({
+    title: options.title ?? "Trimmed PDF",
+    path: output,
+    sourceKind: "pdf_pages",
+    sourceId: options.sourceId ?? null,
+  });
+};
+
+export const rotatePdfPages = async (
+  path: string,
+  pages: number[],
+  degrees: number,
+  options: { title?: string; sourceId?: string | null } = {},
+): Promise<{ id: string; path: string; sizeBytes: number }> => {
+  if (!nativePdfProvider.rotatePages) throw new AiUnavailableError("pdf", "Page rotation is unavailable");
+  const directory = await pdfOutputDirectory();
+  const output = await nativePdfProvider.rotatePages(path, `${directory}/rotated-${uuidv4()}.pdf`, pages, degrees);
+  return recordPdfOutput({
+    title: options.title ?? `Rotated PDF ${degrees}°`,
+    path: output,
+    sourceKind: "pdf_pages",
+    sourceId: options.sourceId ?? null,
+  });
+};
+
+/** Overlays OCR text as an invisible, searchable layer on image-only PDFs. */
+export const makePdfSearchable = async (
+  path: string,
+  ocrPages: string[],
+  options: { title?: string; sourceId?: string | null } = {},
+): Promise<{ id: string; path: string; sizeBytes: number; pagesUpdated: number }> => {
+  if (!nativePdfProvider.makeSearchable) {
+    throw new AiUnavailableError("pdf", "Searchable PDF creation is unavailable");
+  }
+  const directory = await pdfOutputDirectory();
+  const outputPath = `${directory}/searchable-${uuidv4()}.pdf`;
+  const pagesUpdated = Number(await nativePdfProvider.makeSearchable(path, outputPath, ocrPages));
+  const record = await recordPdfOutput({
+    title: options.title ?? "Searchable PDF",
+    path: outputPath,
+    sourceKind: "pdf_searchable",
+    sourceId: options.sourceId ?? null,
+    metadata: { pagesUpdated, asciiOnlyTextLayer: true },
+  });
+  return { ...record, pagesUpdated };
 };
 
 export const listAiJobs = (limit = 30): AiRow[] => aiJobRepository.list(limit);
@@ -788,4 +995,27 @@ export const cancelAiJob = async (jobId: string): Promise<void> => {
   aiJobRepository.update(jobId, { status: "cancelled" });
   await litertLanguageModel.cancel(jobId);
   await whisperSpeechRecognizer.cancel(jobId);
+};
+
+/** Simple capability snapshot for UI. */
+export const getAiCapabilities = () => ({
+  llmAvailable: Boolean(getDefaultModel("llm")?.local_path),
+  whisperAvailable: Boolean(getDefaultModel("asr")?.local_path),
+  ocrAvailable: true,
+  pdfAvailable: true,
+  mode: getAiMode(),
+  loadedLlmModelId,
+});
+
+/** Generic text AI task runner for office/assistant UIs. */
+export const runAiTask = async (input: {
+  task:
+    | "summarize" | "rewrite" | "proofread" | "explain" | "simplify" | "expand" | "outline"
+    | "translate" | "write" | "generate" | "spellcheck" | "presentation" | "insights"
+    | "study_notes" | "questions" | "flashcards";
+  text: string;
+  modelId?: string;
+}): Promise<{ text: string; ref: string }> => {
+  const result = await runTextTask(input.task as AiTaskKind, input.text, { sourceKind: "office", modelId: input.modelId });
+  return { text: result.output, ref: result.savedRef };
 };

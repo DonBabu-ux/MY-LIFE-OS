@@ -14,9 +14,48 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
+import com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode
+import com.tom_roush.pdfbox.text.PDFTextStripper
 import java.io.File
 
 data class PdfBlock(val text: String, val heading: Boolean, val pageBreak: Boolean)
+
+data class PdfStamp(
+  val page: Int,
+  val x: Float,
+  val y: Float,
+  val width: Float,
+  val height: Float,
+  val text: String,
+  val fontSize: Float = 10f,
+)
+
+/** Standard PDF fonts cannot encode every script; unencodable glyphs become '?'. */
+private fun pdfAscii(value: String): String =
+  value.replace(Regex("[^\\x20-\\x7E]"), "?").replace('\t', ' ').trim()
+
+private fun wrapAscii(value: String, width: Int = 92): List<String> {
+  val safe = pdfAscii(value)
+  if (safe.isEmpty()) return emptyList()
+  val lines = mutableListOf<String>()
+  for (paragraph in safe.split('\n')) {
+    if (paragraph.isEmpty()) continue
+    var line = ""
+    for (word in paragraph.split(Regex("\\s+"))) {
+      val candidate = if (line.isEmpty()) word else "$line $word"
+      if (candidate.length > width && line.isNotEmpty()) {
+        lines.add(line)
+        line = word
+      } else {
+        line = candidate
+      }
+    }
+    if (line.isNotEmpty()) lines.add(line)
+  }
+  return lines
+}
 
 object PdfEngine {
   data class Result(val path: String, val pageCount: Int, val sizeBytes: Long)
@@ -188,6 +227,169 @@ object PdfEngine {
       document.documentInformation.keywords = null
       document.save(output)
       return output.absolutePath
+    } finally {
+      document.close()
+    }
+  }
+
+  /** Extracts each page independently so citations can point to a real page. */
+  fun extractText(path: String): List<String> {
+    val document = PDDocument.load(File(path))
+    try {
+      val stripper = PDFTextStripper()
+      val pages = mutableListOf<String>()
+      for (number in 1..document.numberOfPages) {
+        stripper.startPage = number
+        stripper.endPage = number
+        val text = stripper.getText(document).trim()
+        pages.add(text)
+      }
+      return pages
+    } finally {
+      document.close()
+    }
+  }
+
+  /**
+   * Overlays text annotations, form-field values and visual signatures. This
+   * creates visible ink only; it never claims cryptographic verification.
+   */
+  fun stamp(path: String, output: File, stamps: List<PdfStamp>): String {
+    val document = PDDocument.load(File(path))
+    try {
+      val byPage = stamps.groupBy { it.page }
+      byPage.forEach { (number, pageStamps) ->
+        if (number !in 1..document.numberOfPages) return@forEach
+        val page = document.getPage(number - 1)
+        val stream = PDPageContentStream(
+          document,
+          page,
+          PDPageContentStream.AppendMode.APPEND,
+          true,
+          true,
+        )
+        pageStamps.forEach { stamp ->
+          val safe = stamp.text.replace(Regex("[^\\x20-\\x7E]"), "?")
+          if (safe.isBlank()) return@forEach
+          val size = if (stamp.fontSize > 0f) stamp.fontSize else 10f
+          val pdfY = page.mediaBox.height - stamp.y - stamp.height
+          stream.setFont(PDType1Font.HELVETICA, size)
+          stream.setNonStrokingColor(0f, 0f, 0f)
+          stream.beginText()
+          stream.newLineAtOffset(stamp.x, pdfY)
+          stream.showText(safe)
+          stream.endText()
+        }
+        stream.close()
+      }
+      document.save(output)
+      return output.absolutePath
+    } finally {
+      document.close()
+    }
+  }
+
+  fun pageCount(path: String): Int {
+    val document = PDDocument.load(File(path))
+    try {
+      return document.numberOfPages
+    } finally {
+      document.close()
+    }
+  }
+
+  /** Reorders pages using caller-provided 1-based positions. */
+  fun reorder(path: String, output: File, order: List<Int>): String {
+    val document = PDDocument.load(File(path))
+    try {
+      val pages = (0 until document.numberOfPages).map { document.getPage(it) }
+      val normalized = order.filter { it in 1..pages.size }.map { it - 1 }
+      val result = linkedSetOf<Int>()
+      normalized.forEach { result.add(it) }
+      for (index in pages.indices) result.add(index)
+
+      pages.forEach { document.removePage(it) }
+      result.forEach { document.addPage(pages[it]) }
+      document.save(output)
+      return output.absolutePath
+    } finally {
+      document.close()
+    }
+  }
+
+  fun deletePages(path: String, output: File, pagesToDelete: List<Int>): String {
+    val document = PDDocument.load(File(path))
+    try {
+      val targets = pagesToDelete.filter { it in 1..document.numberOfPages }.map { it - 1 }.toSet()
+      if (targets.size >= document.numberOfPages) {
+        throw IllegalArgumentException("A PDF must keep at least one page")
+      }
+      targets.sortedDescending().forEach { document.removePage(it) }
+      document.save(output)
+      return output.absolutePath
+    } finally {
+      document.close()
+    }
+  }
+
+  fun rotatePages(path: String, output: File, pagesToRotate: List<Int>, degrees: Int): String {
+    val document = PDDocument.load(File(path))
+    try {
+      val targets = pagesToRotate.filter { it in 1..document.numberOfPages }.map { it - 1 }
+      val delta = ((degrees % 360) + 360) % 360
+      targets.forEach { index ->
+        val page = document.getPage(index)
+        page.rotation = (page.rotation + delta) % 360
+      }
+      document.save(output)
+      return output.absolutePath
+    } finally {
+      document.close()
+    }
+  }
+
+  /**
+   * Adds an invisible text layer using text supplied by OCR. Pages that already
+   * contain extractable text are left unchanged to avoid duplicate search hits.
+   * The standard PDF font is ASCII/WinAnsi only, so other scripts are degraded.
+   */
+  fun makeSearchable(path: String, output: File, ocrPages: List<String>): Int {
+    val document = PDDocument.load(File(path))
+    try {
+      val stripper = PDFTextStripper()
+      var added = 0
+      for (number in 1..document.numberOfPages) {
+        stripper.startPage = number
+        stripper.endPage = number
+        val existing = stripper.getText(document).trim()
+        val supplied = ocrPages.getOrNull(number - 1).orEmpty()
+        if (existing.isNotEmpty() || supplied.isBlank()) continue
+
+        val lines = wrapAscii(supplied)
+        if (lines.isEmpty()) continue
+        val page = document.getPage(number - 1)
+        val stream = PDPageContentStream(
+          document,
+          page,
+          PDPageContentStream.AppendMode.APPEND,
+          true,
+          true,
+        )
+        stream.setRenderingMode(RenderingMode.NEITHER)
+        stream.setFont(PDType1Font.HELVETICA, 8f)
+        stream.setNonStrokingColor(0f, 0f, 0f)
+        stream.beginText()
+        stream.newLineAtOffset(40f, page.mediaBox.height - 48f)
+        lines.forEachIndexed { index, line ->
+          if (index > 0) stream.newLineAtOffset(0f, -10f)
+          stream.showText(line)
+        }
+        stream.endText()
+        stream.close()
+        added += 1
+      }
+      document.save(output)
+      return added
     } finally {
       document.close()
     }

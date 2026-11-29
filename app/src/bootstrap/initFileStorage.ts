@@ -1,4 +1,5 @@
 import RNFS from "react-native-fs";
+import { ensureOfficeStorage } from "../services/office/officeStorage";
 
 /**
  * Ensures app-private storage is ready for backups and attachments. It never
@@ -6,4 +7,5 @@ import RNFS from "react-native-fs";
  */
 export const initFileStorage = async (): Promise<void> => {
   await RNFS.mkdir(`${RNFS.DocumentDirectoryPath}/backups`);
+  await ensureOfficeStorage();
 };

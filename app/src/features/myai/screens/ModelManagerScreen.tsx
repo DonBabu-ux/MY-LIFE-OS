@@ -19,11 +19,13 @@ import {
   deleteModel,
   downloadModel,
   getAiMode,
+  getAllowMobileDownloads,
   getLlmBackend,
   getStorage,
   isModelDownloading,
   listModels,
   setAiMode,
+  setAllowMobileDownloads,
   setDefaultModel,
   setLlmBackend,
 } from "../../../services/ai/modelManager";
@@ -59,6 +61,7 @@ export const ModelManagerScreen: React.FC = () => {
   const [storage, setStorage] = useState({ availableBytes: 0, totalBytes: 0 });
   const [mode, setMode] = useState<AiMode>(getAiMode());
   const [backend, setBackend] = useState<"CPU" | "GPU">(getLlmBackend() === "GPU" ? "GPU" : "CPU");
+  const [allowMobile, setAllowMobile] = useState(false);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [, setTick] = useState(0);
@@ -66,6 +69,7 @@ export const ModelManagerScreen: React.FC = () => {
   const refresh = useCallback(() => {
     setModels(listModels());
     void getStorage().then(setStorage);
+    void getAllowMobileDownloads().then(setAllowMobile);
     setTick((value) => value + 1);
   }, []);
 
@@ -160,6 +164,36 @@ export const ModelManagerScreen: React.FC = () => {
         <Text variant="caption" color={capabilities.llm.available ? "success" : "warning"}>
           LiteRT-LM: {capabilities.llm.available ? capabilities.llm.runtimeVersion ?? "available" : capabilities.llm.reason}
         </Text>
+        <View style={{ gap: theme.spacing.xs }}>
+          <Text variant="captionStrong" color="textMuted">ENGINE STATUS</Text>
+          {([
+            ["Language model", capabilities.llm],
+            ["Whisper ASR", capabilities.asr],
+            ["Live ASR", capabilities.liveAsr],
+            ["Recorder", capabilities.recorder],
+            ["Document scanner", capabilities.scanner],
+            ["OCR", capabilities.ocr],
+            ["PDF", capabilities.pdf],
+            ["Cloud provider", capabilities.cloud],
+          ] as const).map(([label, capability]) => (
+            <View key={label} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: theme.spacing.sm }}>
+              <Text variant="caption" style={{ flex: 1 }}>{label}: {capability.available ? capability.runtimeVersion ?? "available" : capability.reason}</Text>
+              <Badge label={capability.available ? "ready" : "unavailable"} variant={capability.available ? "success" : "neutral"} size="small" />
+            </View>
+          ))}
+          <Text variant="caption" color="textMuted">
+            Office file generation uses the native PDF, sheet, slide and bitmap engines. No engine downloads itself.
+          </Text>
+          <Badge label="Device benchmark: pending" variant="warning" size="small" />
+        </View>
+        <View style={{ gap: theme.spacing.sm }}>
+          <Text variant="captionStrong" color="textMuted">MODEL DOWNLOAD NETWORK</Text>
+          <View style={{ flexDirection: "row", gap: theme.spacing.sm }}>
+            <Chip label="Wi-Fi only" selected={!allowMobile} onPress={() => { setAllowMobile(false); void setAllowMobileDownloads(false); }} />
+            <Chip label="Allow mobile data" selected={allowMobile} onPress={() => { setAllowMobile(true); void setAllowMobileDownloads(true); }} />
+          </View>
+          <Text variant="caption" color="textMuted">Downloads default to Wi-Fi/Ethernet. Mobile data is an explicit persisted opt-in.</Text>
+        </View>
       </GlassCard>
 
       {error ? (
@@ -167,6 +201,15 @@ export const ModelManagerScreen: React.FC = () => {
           <Text variant="caption" color="danger">{error}</Text>
         </GlassCard>
       ) : null}
+
+      <GlassCard intensity="regular" style={{ marginBottom: theme.spacing.lg, gap: theme.spacing.sm }}>
+        <Text variant="captionStrong" color="accent">OPTIONAL EXPERIMENTAL MODELS</Text>
+        <Text variant="caption" color="textMuted">
+          BRIA RMBG-2.0 (CC BY-NC), NLLB-200 distilled (CC BY-NC, research use) and unresolved Real-ESRGAN weights are
+          not listed as installable defaults. They require a separate licence decision, verified source and device
+          benchmark before any explicit download. See MODEL_LICENSES.md.
+        </Text>
+      </GlassCard>
 
       {models.map((model) => {
         const status = String(model.status ?? "not_installed");
@@ -181,6 +224,9 @@ export const ModelManagerScreen: React.FC = () => {
                   {String(model.kind).toUpperCase()} · v{String(model.version ?? "1")} · {formatBytes(Number(model.size_bytes || 0))}
                 </Text>
                 <Text variant="caption" color="textMuted">{String(model.runtime_compatibility ?? "unknown runtime")}</Text>
+                {model.checksum_sha256 ? (
+                  <Text variant="caption" color="textMuted">SHA-256: {String(model.checksum_sha256).slice(0, 16)}…</Text>
+                ) : null}
               </View>
               <Badge label={status.replace(/_/g, " ")} variant={statusTone(status)} size="small" />
             </View>

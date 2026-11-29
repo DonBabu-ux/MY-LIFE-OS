@@ -9,6 +9,7 @@ import m008 from './008_contacts';
 import m009 from './009_sync';
 import m010 from './010_local_intelligence';
 import m011 from './011_ai';
+import m012 from './012_office';
 
 export const migrations = [
   { id: 1, sql: m001 },
@@ -22,4 +23,5 @@ export const migrations = [
   { id: 9, sql: m009 },
   { id: 10, sql: m010 },
   { id: 11, sql: m011 },
+  { id: 12, sql: m012 },
 ];

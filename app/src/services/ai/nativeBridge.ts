@@ -56,6 +56,8 @@ interface NativeAiModule {
     expectedSize: number,
   ): Promise<{ path?: string; size?: number; checksum?: string }>;
   deleteModel(path: string): Promise<boolean>;
+  setAllowMobileDownloads(allowed: boolean): Promise<boolean>;
+  getAllowMobileDownloads(): Promise<boolean>;
   loadModel(modelId: string, path: string, backend?: string): Promise<boolean>;
   unloadModel(): Promise<void>;
   generateText(jobId: string, prompt: string, options: Record<string, unknown>): Promise<string>;
@@ -72,6 +74,18 @@ interface NativeAiModule {
   mergePdfs(paths: string[], outputPath: string): Promise<string>;
   splitPdf(path: string, ranges: number[][]): Promise<string[]>;
   compressPdf(path: string, outputPath: string): Promise<string>;
+  extractPdfText(path: string): Promise<string[]>;
+  stampPdf(
+    path: string,
+    outputPath: string,
+    stamps: Array<{ page: number; x: number; y: number; width: number; height: number; text: string; fontSize?: number }>,
+  ): Promise<string>;
+  getPdfPageCount(path: string): Promise<number>;
+  reorderPdfPages(path: string, outputPath: string, order: number[]): Promise<string>;
+  deletePdfPages(path: string, outputPath: string, pages: number[]): Promise<string>;
+  rotatePdfPages(path: string, outputPath: string, pages: number[], degrees: number): Promise<string>;
+  makeSearchablePdf(path: string, outputPath: string, ocrPages: string[]): Promise<number>;
+  editImage(path: string, outputPath: string, options: Record<string, unknown>): Promise<string>;
   playRecording(path: string): Promise<void>;
   stopPlayback(): Promise<void>;
 }
@@ -90,7 +104,7 @@ let cachedCapabilities: Promise<AiCapabilities> | null = null;
 
 export const isNativeAiModulePresent = (): boolean => Boolean(nativeModule?.getCapabilities);
 
-const callNative = async <T>(
+export const callNative = async <T>(
   name: keyof NativeAiModule,
   ...args: unknown[]
 ): Promise<T> => {
@@ -395,6 +409,27 @@ export const nativePdfProvider: PdfProvider = {
   merge: (paths, outputPath) => callNative("mergePdfs", paths, outputPath),
   split: (path, ranges) => callNative("splitPdf", path, ranges),
   compress: (path, outputPath) => callNative("compressPdf", path, outputPath),
+  extractText: (path) => callNative<string[]>("extractPdfText", path),
+  stamp: (path, outputPath, stamps) => callNative<string>("stampPdf", path, outputPath, stamps),
+  pageCount: (path) => callNative<number>("getPdfPageCount", path),
+  reorder: (path, outputPath, order) => callNative<string>("reorderPdfPages", path, outputPath, order),
+  deletePages: (path, outputPath, pages) => callNative<string>("deletePdfPages", path, outputPath, pages),
+  rotatePages: (path, outputPath, pages, degrees) => callNative<string>("rotatePdfPages", path, outputPath, pages, degrees),
+  makeSearchable: (path, outputPath, ocrPages) => callNative<number>("makeSearchablePdf", path, outputPath, ocrPages),
+};
+
+/** Deterministic bitmap editing from the native build; no model is involved. */
+export const nativeImageProvider = {
+  id: "native-image",
+  availability: async (): Promise<AiAvailability> =>
+    typeof nativeModule?.editImage === "function"
+      ? { available: true }
+      : unavailable("This build has no native image editor"),
+  edit: (
+    path: string,
+    outputPath: string,
+    options: Record<string, unknown>,
+  ): Promise<string> => callNative<string>("editImage", path, outputPath, options),
 };
 
 export const configuredCloudProvider: CloudAiProvider = {

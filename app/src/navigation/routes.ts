@@ -70,6 +70,21 @@ export const Routes = {
   AiStudyCentre: "AiStudyCentre",
   AiLibrary: "AiLibrary",
   AiModelManager: "AiModelManager",
+
+  // MyOffice stack
+  OfficeHome: "OfficeHome",
+  MyPdfStudio: "MyPdfStudio",
+  MyFiles: "MyFiles",
+  OfficeDocument: "OfficeDocument",
+  OfficeEditor: "OfficeEditor",
+  MyOfficeWriter: "MyOfficeWriter",
+  MySheets: "MySheets",
+  MySlides: "MySlides",
+  SlidesEditor: "SlidesEditor",
+  SlidesPresenter: "SlidesPresenter",
+  MyImage: "MyImage",
+  MyAiOffice: "MyAiOffice",
+  DocumentChat: "DocumentChat",
 } as const;
 
 export type RouteName = typeof Routes[keyof typeof Routes];

@@ -5,7 +5,7 @@ describe("database migrations", () => {
     expect(migrations.map((migration) => migration.id)).toEqual(
       Array.from({ length: migrations.length }, (_, index) => index + 1),
     );
-    expect(migrations[migrations.length - 1].id).toBe(11);
+    expect(migrations[migrations.length - 1].id).toBe(12);
   });
 
   it("creates the tables required by the offline-first modules", () => {
@@ -72,5 +72,33 @@ describe("database migrations", () => {
       );
     }
     expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+  });
+
+  it("creates the office ecosystem tables without destructive statements", () => {
+    const officeMigration = migrations.find((migration) => migration.id === 12);
+    const sql = officeMigration?.sql ?? "";
+    const requiredTables = [
+      "office_documents",
+      "document_versions",
+      "document_folders",
+      "pdf_annotations",
+      "pdf_signatures",
+      "spreadsheets",
+      "spreadsheet_sheets",
+      "presentations",
+      "presentation_slides",
+      "ai_document_jobs",
+      "ai_translation_jobs",
+      "document_embeddings",
+      "file_favourites",
+      "file_metadata",
+    ];
+    for (const table of requiredTables) {
+      expect(sql).toMatch(
+        new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`),
+      );
+    }
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+    expect(sql).toMatch(/CHECK \(kind IN/);
   });
 });

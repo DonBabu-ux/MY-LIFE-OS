@@ -72,6 +72,21 @@ import {
   LibraryScreen,
   ModelManagerScreen,
 } from "../features/myai";
+import {
+  OfficeHomeScreen,
+  MyPdfStudioScreen,
+  MyFilesScreen,
+  OfficeDocumentScreen,
+  OfficeEditorScreen,
+  MyOfficeWriterScreen,
+  MySheetsScreen,
+  MySlidesScreen,
+  SlidesEditorScreen,
+  SlidesPresenterScreen,
+  MyImageScreen,
+  MyAiOfficeScreen,
+  DocumentChatScreen,
+} from "../features/office";
 import { MoreHubScreen } from "../screens/MoreHubScreen";
 
 // Tab definitions with crisp vector icon names & theme accent colors
@@ -148,6 +163,19 @@ const MoreStack = () => (
     <MoreNav.Screen name={Routes.AiStudyCentre} component={StudyCentreScreen} />
     <MoreNav.Screen name={Routes.AiLibrary} component={LibraryScreen} />
     <MoreNav.Screen name={Routes.AiModelManager} component={ModelManagerScreen} options={{ animation: "slide_from_bottom" }} />
+    <MoreNav.Screen name={Routes.OfficeHome} component={OfficeHomeScreen} />
+    <MoreNav.Screen name={Routes.MyPdfStudio} component={MyPdfStudioScreen} />
+    <MoreNav.Screen name={Routes.MyFiles} component={MyFilesScreen} />
+    <MoreNav.Screen name={Routes.OfficeDocument} component={OfficeDocumentScreen} />
+    <MoreNav.Screen name={Routes.OfficeEditor} component={OfficeEditorScreen} />
+    <MoreNav.Screen name={Routes.MyOfficeWriter} component={MyOfficeWriterScreen} />
+    <MoreNav.Screen name={Routes.MySheets} component={MySheetsScreen} />
+    <MoreNav.Screen name={Routes.MySlides} component={MySlidesScreen} />
+    <MoreNav.Screen name={Routes.SlidesEditor} component={SlidesEditorScreen} />
+    <MoreNav.Screen name={Routes.SlidesPresenter} component={SlidesPresenterScreen} />
+    <MoreNav.Screen name={Routes.MyImage} component={MyImageScreen} />
+    <MoreNav.Screen name={Routes.MyAiOffice} component={MyAiOfficeScreen} />
+    <MoreNav.Screen name={Routes.DocumentChat} component={DocumentChatScreen} />
   </MoreNav.Navigator>
 );
 
