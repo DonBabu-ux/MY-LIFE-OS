@@ -2,7 +2,6 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
-import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader } from "./SectionParts";
@@ -56,14 +55,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({ data, onPress }) => (
       </View>
 
       <View style={styles.artColumn}>
-        <AmbientGlow
-          id="safeGlow"
-          color={myos.pink}
-          opacity={0.2}
-          size={128}
-          style={styles.glow}
-        />
-        <Illustration name="safe" size={92} style={styles.art} />
+        <Illustration name="safe" size={104} style={styles.art} />
       </View>
     </View>
 
@@ -105,16 +97,10 @@ const styles = StyleSheet.create({
   },
   itemText: { flex: 1, gap: 2 },
   artColumn: {
-    width: 96,
+    width: 104,
     height: 104,
-    position: "relative",
     alignItems: "flex-end",
     justifyContent: "center",
-  },
-  glow: {
-    position: "absolute",
-    right: -12,
-    alignSelf: "center",
   },
   art: { zIndex: 1 },
 });

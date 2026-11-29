@@ -3,7 +3,6 @@ import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import { ProgressRing } from "../../../components";
 import type { DashboardData } from "../types";
-import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader } from "./SectionParts";
@@ -31,14 +30,7 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
 
       <View style={styles.contentRow}>
         <View style={styles.artColumn}>
-          <AmbientGlow
-            id="plannerGlow"
-            color={myos.purple}
-            opacity={0.24}
-            size={104}
-            style={styles.glow}
-          />
-          <Illustration name="planner" size={76} style={styles.art} />
+          <Illustration name="planner" size={92} style={styles.art} />
         </View>
 
         <View style={styles.taskInfo}>
@@ -87,16 +79,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   artColumn: {
-    width: 78,
-    height: 82,
+    width: 92,
+    height: 92,
     alignItems: "center",
     justifyContent: "center",
-    position: "relative",
-  },
-  glow: {
-    position: "absolute",
-    alignSelf: "center",
-    top: -10,
   },
   art: { zIndex: 1 },
   taskInfo: { flex: 1 },

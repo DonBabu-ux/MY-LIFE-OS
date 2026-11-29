@@ -2,7 +2,6 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
-import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -40,14 +39,7 @@ export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => 
       </View>
 
       <View style={styles.artColumn}>
-        <AmbientGlow
-          id="shoppingGlow"
-          color={myos.pink}
-          opacity={0.2}
-          size={136}
-          style={styles.glow}
-        />
-        <Illustration name="shoppingBag" size={100} style={styles.art} />
+        <Illustration name="shoppingBag" size={112} style={styles.art} />
       </View>
     </View>
 
@@ -72,16 +64,10 @@ const styles = StyleSheet.create({
   listName: { marginTop: 5 },
   totalBlock: { marginTop: 12 },
   artColumn: {
-    width: 108,
+    width: 112,
     height: 112,
-    position: "relative",
     alignItems: "flex-end",
     justifyContent: "center",
-  },
-  glow: {
-    position: "absolute",
-    right: -10,
-    alignSelf: "center",
   },
   art: { zIndex: 1 },
 });

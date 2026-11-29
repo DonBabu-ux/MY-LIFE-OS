@@ -18,7 +18,7 @@ export type PremiumCardProps = {
 /**
  * Approved dark M.Y.O.S. card. No full-card gradients: the visible surface is
  * #15121D with a subtle border. Accent colour appears only in icons, small
- * borders and the optional AmbientGlow behind artwork.
+ * borders and the self-contained lighting inside each SVG illustration.
  */
 export const PremiumCard: React.FC<PremiumCardProps> = ({
   children,

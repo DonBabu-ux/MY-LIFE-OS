@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet" fill="none">
+  <defs>
+    <radialGradient id="shoeHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.28"/>
+      <stop offset="56%" stop-color="#9B5CFF" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shoePlatform" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF72C6" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shoeUpper" x1="12%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#3A3048"/>
+      <stop offset="24%" stop-color="#1B1625"/>
+      <stop offset="68%" stop-color="#0A0811"/>
+      <stop offset="100%" stop-color="#231B30"/>
+    </linearGradient>
+    <linearGradient id="shoeToe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D2539"/>
+      <stop offset="58%" stop-color="#100C18"/>
+      <stop offset="100%" stop-color="#07050B"/>
+    </linearGradient>
+    <linearGradient id="shoeSole" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F7DCEC"/>
+      <stop offset="38%" stop-color="#C98FB4"/>
+      <stop offset="78%" stop-color="#6C4160"/>
+      <stop offset="100%" stop-color="#2C1A29"/>
+    </linearGradient>
+    <linearGradient id="shoePink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE0F2"/>
+      <stop offset="38%" stop-color="#FF72C6"/>
+      <stop offset="78%" stop-color="#FF2EAA"/>
+      <stop offset="100%" stop-color="#9B5CFF"/>
+    </linearGradient>
+    <linearGradient id="shoeLace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0F8"/>
+      <stop offset="52%" stop-color="#FF72C6"/>
+      <stop offset="100%" stop-color="#FF2EAA"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="258" cy="270" rx="208" ry="158" fill="url(#shoeHalo)"/>
+  <ellipse cx="270" cy="410" rx="188" ry="30" fill="url(#shoePlatform)"/>
+  <ellipse cx="270" cy="418" rx="138" ry="12" fill="#040309" opacity="0.62"/>
+
+  <g transform="rotate(-7 256 318)">
+    <path d="M82 346C94 326 112 296 130 270C148 244 172 228 204 230C231 232 252 248 278 270C307 294 344 308 398 318C424 323 442 334 440 350C438 366 421 376 396 378H126C101 376 84 363 82 346Z" fill="#050309" opacity="0.58" transform="translate(8 10)"/>
+
+    <path d="M84 342C96 322 114 294 132 270C150 246 173 232 202 234C229 236 250 252 276 274C306 298 344 312 396 322C422 327 438 338 436 352C434 367 417 376 392 376H126C102 374 86 360 84 342Z" fill="url(#shoeUpper)"/>
+    <path d="M292 282C322 302 354 312 396 322C420 327 436 338 436 352C436 365 420 375 394 376H316C338 354 330 314 292 282Z" fill="url(#shoeToe)"/>
+    <path d="M104 334C112 306 122 280 140 260C154 245 172 238 190 240C176 258 168 284 170 310C160 320 136 330 104 334Z" fill="#161120"/>
+    <path d="M116 326C128 294 142 272 160 258" stroke="#FF72C6" stroke-opacity="0.26" stroke-width="4" stroke-linecap="round"/>
+    <path d="M108 340C132 336 158 330 180 318" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="4" stroke-linecap="round"/>
+
+    <path d="M150 308C178 286 210 274 246 282C276 288 300 304 324 320C286 314 254 312 224 316C192 320 168 326 150 308Z" fill="url(#shoePink)" opacity="0.92"/>
+    <path d="M158 306C184 290 212 282 242 288" stroke="#FFFFFF" stroke-opacity="0.50" stroke-width="3" stroke-linecap="round"/>
+    <path d="M324 320C348 322 372 326 396 334" stroke="#FF2EAA" stroke-opacity="0.42" stroke-width="4" stroke-linecap="round"/>
+
+    <path d="M176 250C202 238 226 244 244 260" stroke="url(#shoeLace)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M168 266C196 254 222 260 240 276" stroke="url(#shoeLace)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M160 282C188 272 214 278 232 294" stroke="url(#shoeLace)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M152 298C180 290 204 296 222 310" stroke="url(#shoeLace)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M180 244L166 302M206 244L192 296M230 254L216 292" stroke="#6D174F" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+
+    <path d="M136 268C150 250 166 244 182 246" stroke="#B9A8CC" stroke-opacity="0.38" stroke-width="2" strokeDasharray="4 6"/>
+    <path d="M300 300C326 310 354 318 386 326" stroke="#B9A8CC" stroke-opacity="0.22" stroke-width="2" strokeDasharray="4 6"/>
+    <path d="M206 232C230 236 248 250 266 266" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="5" stroke-linecap="round"/>
+
+    <path d="M84 342C82 360 102 376 128 378H392C418 376 436 366 438 350L436 342C416 358 374 364 318 366H154C118 364 96 356 84 342Z" fill="url(#shoeSole)"/>
+    <path d="M92 352C142 366 330 370 428 350" stroke="#FFE1F2" stroke-opacity="0.52" stroke-width="3" stroke-linecap="round"/>
+    <path d="M112 366H154M176 368H218M240 369H282M304 368H346M368 364H406" stroke="#3A2135" stroke-opacity="0.62" stroke-width="4" stroke-linecap="round"/>
+    <path d="M96 374C142 384 340 384 420 368" stroke="#FF2EAA" stroke-opacity="0.32" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="126" cy="336" r="5" fill="#FF2EAA" opacity="0.82"/>
+    <circle cx="396" cy="334" r="5" fill="#9B5CFF" opacity="0.82"/>
+  </g>
+</svg>

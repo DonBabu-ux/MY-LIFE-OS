@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the M.Y.O.S. dashboard illustration assets.
+"""Generate M.Y.O.S. dashboard header and profile raster assets.
 
-The image-generation service is unavailable in this environment, so the
-premium dark-studio / pink-rim-light art is drawn deterministically here at
-3x resolution and downsampled. Output is optimized WebP with alpha where the
-illustration needs to blend into a glass card.
+The six large feature-card illustrations are standalone SVGs in
+app/assets/illustrations/*-illustration.svg and are maintained separately from
+this deterministic WebP background/avatar generator.
 """
 
 from __future__ import annotations
@@ -379,11 +378,5 @@ def avatar():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    wallet()
-    planner()
-    phone()
-    shoe()
-    shopping_bag()
-    safe()
     header()
     avatar()

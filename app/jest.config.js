@@ -3,6 +3,7 @@ module.exports = {
   preset: "react-native",
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   moduleNameMapper: {
+    "\\.svg$": "<rootDir>/jest.svgMock.js",
     "^uuid$": require.resolve("uuid"),
     "^@shared/(.*)$": "<rootDir>/../shared/src/$1",
     "^@design$": "<rootDir>/src/design-system/index.ts",

@@ -1,9 +1,30 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
 import path from 'path';
 
+// Metro uses react-native-svg-transformer for the custom feature artwork.
+// Web needs an equivalent import shape: default export = React component.
+const myosSvgComponents = () => ({
+  name: "myos-svg-components",
+  enforce: "pre" as const,
+  load(id: string) {
+    if (!id.endsWith(".svg")) return null;
+    const markup = fs.readFileSync(id, "utf8");
+    return [
+      'import React from "react";',
+      `const markup = ${JSON.stringify(markup)};`,
+      "const SvgAsset = (props) => React.createElement(\"span\", {",
+      "  style: props.style,",
+      "  dangerouslySetInnerHTML: { __html: markup },",
+      "});",
+      "export default SvgAsset;",
+    ].join("\n");
+  },
+});
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [myosSvgComponents(), react()],
   resolve: {
     alias: {
       // React Native → Web (main entry)

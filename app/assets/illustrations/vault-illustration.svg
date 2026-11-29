@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet" fill="none">
+  <defs>
+    <radialGradient id="vaultHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.28"/>
+      <stop offset="52%" stop-color="#9B5CFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#9B5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vaultLockGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vaultFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#393144"/>
+      <stop offset="24%" stop-color="#1D1827"/>
+      <stop offset="68%" stop-color="#0C0912"/>
+      <stop offset="100%" stop-color="#241C31"/>
+    </linearGradient>
+    <linearGradient id="vaultSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171321"/>
+      <stop offset="52%" stop-color="#090710"/>
+      <stop offset="100%" stop-color="#30253E"/>
+    </linearGradient>
+    <linearGradient id="vaultDoor" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#30283B"/>
+      <stop offset="40%" stop-color="#171220"/>
+      <stop offset="100%" stop-color="#0A0810"/>
+    </linearGradient>
+    <linearGradient id="vaultMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8DDF0"/>
+      <stop offset="30%" stop-color="#8C7B9C"/>
+      <stop offset="68%" stop-color="#3D314C"/>
+      <stop offset="100%" stop-color="#B4A2C4"/>
+    </linearGradient>
+    <linearGradient id="vaultPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0F8"/>
+      <stop offset="38%" stop-color="#FF72C6"/>
+      <stop offset="100%" stop-color="#FF2EAA"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="256" cy="252" rx="192" ry="180" fill="url(#vaultHalo)"/>
+  <ellipse cx="258" cy="424" rx="148" ry="26" fill="#05030A" opacity="0.64"/>
+  <ellipse cx="258" cy="416" rx="120" ry="20" fill="#9B5CFF" opacity="0.10"/>
+
+  <g transform="rotate(-4 256 260)">
+    <path d="M130 130C130 108 148 90 170 90H352C374 90 392 108 392 130V390C392 412 374 430 352 430H170C148 430 130 412 130 390V130Z" fill="#050309" opacity="0.60" transform="translate(12 12)"/>
+    <path d="M108 118C108 98 124 82 144 82H330C350 82 366 98 366 118V386C366 406 350 422 330 422H144C124 422 108 406 108 386V118Z" fill="url(#vaultFront)"/>
+    <path d="M330 82C350 82 366 98 366 118V386C366 406 350 422 330 422H306L326 92L330 82Z" fill="url(#vaultSide)" opacity="0.86"/>
+    <path d="M116 122C116 106 128 94 144 94H324C340 94 352 106 352 122V384C352 400 340 412 324 412H144C128 412 116 400 116 384V122Z" stroke="url(#vaultMetal)" stroke-opacity="0.38" stroke-width="3"/>
+    <path d="M120 126C120 110 132 98 148 98" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="5" stroke-linecap="round"/>
+
+    <rect x="136" y="112" width="200" height="272" rx="20" fill="url(#vaultDoor)"/>
+    <rect x="136" y="112" width="200" height="272" rx="20" stroke="#FF72C6" stroke-opacity="0.20" stroke-width="2"/>
+    <path d="M152 136H320" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="4" stroke-linecap="round"/>
+    <path d="M152 360H320" stroke="#FF2EAA" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round"/>
+
+    <g fill="url(#vaultMetal)" opacity="0.82">
+      <circle cx="146" cy="138" r="5"/>
+      <circle cx="326" cy="138" r="5"/>
+      <circle cx="146" cy="358" r="5"/>
+      <circle cx="326" cy="358" r="5"/>
+      <circle cx="146" cy="248" r="4"/>
+      <circle cx="326" cy="248" r="4"/>
+    </g>
+
+    <g>
+      <rect x="344" y="146" width="14" height="48" rx="6" fill="url(#vaultMetal)" opacity="0.72"/>
+      <rect x="344" y="294" width="14" height="48" rx="6" fill="url(#vaultMetal)" opacity="0.72"/>
+      <path d="M348 158H354M348 180H354M348 306H354M348 328H354" stroke="#1A1222" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <circle cx="236" cy="246" r="78" fill="url(#vaultLockGlow)"/>
+    <circle cx="236" cy="246" r="58" fill="#0A0710"/>
+    <circle cx="236" cy="246" r="58" stroke="url(#vaultMetal)" stroke-opacity="0.62" stroke-width="6"/>
+    <circle cx="236" cy="246" r="44" stroke="#FF2EAA" stroke-opacity="0.56" stroke-width="3"/>
+    <circle cx="236" cy="246" r="30" fill="url(#vaultPink)"/>
+    <circle cx="228" cy="238" r="9" fill="#FFFFFF" opacity="0.52"/>
+    <path d="M236 252V270" stroke="#3B0B2B" stroke-width="7" stroke-linecap="round"/>
+    <path d="M230 264H242" stroke="#3B0B2B" stroke-width="6" stroke-linecap="round"/>
+
+    <g stroke="url(#vaultPink)" stroke-width="4" stroke-linecap="round" opacity="0.86">
+      <path d="M178 188L170 180"/>
+      <path d="M294 188L302 180"/>
+      <path d="M178 304L170 312"/>
+      <path d="M294 304L302 312"/>
+    </g>
+    <path d="M132 390C184 410 296 412 348 390" stroke="#FF2EAA" stroke-opacity="0.24" stroke-width="4" stroke-linecap="round"/>
+    <path d="M122 112C170 92 292 92 344 114" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

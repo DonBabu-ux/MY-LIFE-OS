@@ -2,7 +2,6 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
-import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -26,6 +25,9 @@ export const UsageCard: React.FC<UsageCardProps> = ({ data, onPress }) => {
       />
 
       <View style={styles.contentRow}>
+        <View style={styles.artColumn}>
+          <Illustration name="phone" size={112} style={styles.art} />
+        </View>
         <View style={styles.info}>
           <BodyText color={myos.textMuted}>Screen time today</BodyText>
           <Value style={styles.timeValue}>{`${hours}h ${mins}m`}</Value>
@@ -36,16 +38,6 @@ export const UsageCard: React.FC<UsageCardProps> = ({ data, onPress }) => {
                 ? `${data.topApp.name} · ${Math.floor(data.topApp.durationMinutes / 60)}h ${data.topApp.durationMinutes % 60}m`
                 : "No app usage recorded."}
           </BodyText>
-        </View>
-        <View style={styles.artColumn}>
-          <AmbientGlow
-            id="phoneGlow"
-            color={myos.pink}
-            opacity={0.22}
-            size={132}
-            style={styles.glow}
-          />
-          <Illustration name="phone" size={104} style={styles.art} />
         </View>
       </View>
 
@@ -71,16 +63,10 @@ const styles = StyleSheet.create({
   timeValue: { marginTop: 6 },
   status: { marginTop: 8 },
   artColumn: {
-    width: 108,
+    width: 112,
     height: 112,
-    position: "relative",
-    alignItems: "flex-end",
+    alignItems: "flex-start",
     justifyContent: "center",
-  },
-  glow: {
-    position: "absolute",
-    right: -12,
-    alignSelf: "center",
   },
   art: { zIndex: 1 },
 });

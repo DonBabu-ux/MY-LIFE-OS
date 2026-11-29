@@ -9,8 +9,8 @@ import {
 import { myos } from "@design";
 import { Icon } from "../../../components";
 import headerLandscape from "../../../../assets/illustrations/header-landscape.webp";
+import defaultAvatar from "../../../../assets/illustrations/avatar.webp";
 import { GradientSurface } from "./GradientSurface";
-import { Illustration } from "./Illustration";
 
 export type AmbientHeaderProps = {
   greeting: string;
@@ -93,11 +93,10 @@ export const AmbientHeader: React.FC<AmbientHeaderProps> = ({
           accessibilityLabel="Profile"
           style={styles.avatarWrap}
         >
-          <Illustration
-            name="avatar"
-            size={42}
-            source={profileImageUri ? { uri: profileImageUri } : undefined}
+          <Image
+            source={profileImageUri ? { uri: profileImageUri } : defaultAvatar}
             style={styles.avatar}
+            resizeMode="cover"
           />
         </TouchableOpacity>
         <View style={styles.greetingBlock}>
@@ -187,7 +186,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 6,
   },
-  avatar: { borderRadius: 21 },
+  avatar: { width: 42, height: 42, borderRadius: 21 },
   greetingBlock: { flex: 1 },
   salutation: {
     color: myos.textSecondary,

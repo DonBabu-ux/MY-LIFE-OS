@@ -2,7 +2,6 @@ export * from "./AmbientHeader";
 export * from "./PrivacyStrip";
 export * from "./QuickActions";
 export * from "./GradientSurface";
-export * from "./AmbientGlow";
 export * from "./PremiumCard";
 export * from "./Illustration";
 export * from "./SectionParts";

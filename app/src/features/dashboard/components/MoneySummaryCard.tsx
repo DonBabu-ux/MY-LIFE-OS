@@ -2,7 +2,6 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { myos } from "@design";
 import type { DashboardData } from "../types";
-import { AmbientGlow } from "./AmbientGlow";
 import { Illustration } from "./Illustration";
 import { PremiumCard } from "./PremiumCard";
 import { BodyText, CardFooter, Pill, SectionHeader, Value } from "./SectionParts";
@@ -38,14 +37,7 @@ export const MoneySummaryCard: React.FC<MoneySummaryCardProps> = ({ data, onPres
       </View>
 
       <View style={styles.artRow}>
-        <AmbientGlow
-          id="walletGlow"
-          color={myos.pink}
-          opacity={0.22}
-          size={156}
-          style={styles.glow}
-        />
-        <Illustration name="wallet" size={92} style={styles.art} />
+        <Illustration name="wallet" size={112} style={styles.art} />
       </View>
 
       <CardFooter
@@ -72,6 +64,5 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     justifyContent: "center",
   },
-  glow: { position: "absolute", right: -8, bottom: -18 },
-  art: { zIndex: 1, marginRight: 2 },
+  art: { zIndex: 1, marginRight: -4 },
 });
