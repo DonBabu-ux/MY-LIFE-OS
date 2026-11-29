@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet" fill="none">
   <defs>
     <radialGradient id="plannerHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#9B5CFF" stop-opacity="0.32"/>
-      <stop offset="55%" stop-color="#FF2EAA" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#9A86E8" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#7897FF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#7897FF" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="plannerPlatform" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#7897FF" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#7897FF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="plannerCover" x1="8%" y1="0%" x2="94%" y2="100%">
-      <stop offset="0%" stop-color="#FFB3E1"/>
-      <stop offset="30%" stop-color="#FF2EAA"/>
-      <stop offset="72%" stop-color="#C2188C"/>
-      <stop offset="100%" stop-color="#7A105F"/>
+      <stop offset="0%" stop-color="#C3CFFF"/>
+      <stop offset="30%" stop-color="#7897FF"/>
+      <stop offset="72%" stop-color="#5268C9"/>
+      <stop offset="100%" stop-color="#33305F"/>
     </linearGradient>
     <linearGradient id="plannerSpine" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#5C0A4A"/>
-      <stop offset="55%" stop-color="#A5137A"/>
-      <stop offset="100%" stop-color="#FF72C6"/>
+      <stop offset="0%" stop-color="#2B2450"/>
+      <stop offset="55%" stop-color="#5268C9"/>
+      <stop offset="100%" stop-color="#A9B8FF"/>
     </linearGradient>
     <linearGradient id="plannerPages" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF5FB"/>
-      <stop offset="62%" stop-color="#F7DCEC"/>
-      <stop offset="100%" stop-color="#D9AFCB"/>
+      <stop offset="0%" stop-color="#F4F5F8"/>
+      <stop offset="62%" stop-color="#DDE2F0"/>
+      <stop offset="100%" stop-color="#A4A9B5"/>
     </linearGradient>
     <linearGradient id="plannerMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF6E8"/>
-      <stop offset="38%" stop-color="#D7B78C"/>
+      <stop offset="0%" stop-color="#F4F5F8"/>
+      <stop offset="38%" stop-color="#D9C58F"/>
       <stop offset="72%" stop-color="#7C5B44"/>
       <stop offset="100%" stop-color="#F0D3A9"/>
     </linearGradient>
     <linearGradient id="plannerCheck" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFE2F4"/>
-      <stop offset="42%" stop-color="#FF72C6"/>
-      <stop offset="100%" stop-color="#FF1493"/>
+      <stop offset="0%" stop-color="#D8DFFF"/>
+      <stop offset="42%" stop-color="#A9B8FF"/>
+      <stop offset="100%" stop-color="#6C85E8"/>
     </linearGradient>
   </defs>
 
@@ -46,7 +46,7 @@
     <path d="M126 124C126 102 144 84 166 84H340C362 84 380 102 380 124V394C380 416 362 434 340 434H166C144 434 126 416 126 394V124Z" fill="#170E1D" opacity="0.72"/>
     <rect x="122" y="78" width="258" height="352" rx="24" fill="url(#plannerCover)"/>
     <path d="M122 102C122 88 133 78 147 78H174V430H147C133 430 122 420 122 406V102Z" fill="url(#plannerSpine)"/>
-    <path d="M148 88V420" stroke="#FFE1F2" stroke-opacity="0.34" stroke-width="3"/>
+    <path d="M148 88V420" stroke="#D8DFFF" stroke-opacity="0.34" stroke-width="3"/>
     <path d="M164 96C194 88 310 88 360 98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="5" stroke-linecap="round"/>
 
     <g stroke="url(#plannerMetal)" stroke-width="9" stroke-linecap="round">
@@ -71,26 +71,26 @@
     </g>
 
     <rect x="204" y="104" width="150" height="300" rx="14" fill="url(#plannerPages)"/>
-    <path d="M218 104V404" stroke="#C48FB1" stroke-opacity="0.55" stroke-width="2"/>
-    <path d="M232 148H332" stroke="#B77B9F" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round"/>
-    <path d="M232 174H316" stroke="#B77B9F" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round"/>
-    <path d="M232 200H326" stroke="#B77B9F" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round"/>
-    <path d="M232 300H318" stroke="#B77B9F" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
-    <path d="M232 326H334" stroke="#B77B9F" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
-    <path d="M232 352H300" stroke="#B77B9F" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+    <path d="M218 104V404" stroke="#777E8C" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M232 148H332" stroke="#777E8C" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round"/>
+    <path d="M232 174H316" stroke="#777E8C" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round"/>
+    <path d="M232 200H326" stroke="#777E8C" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round"/>
+    <path d="M232 300H318" stroke="#777E8C" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+    <path d="M232 326H334" stroke="#777E8C" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+    <path d="M232 352H300" stroke="#777E8C" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
 
-    <g stroke="#FF2EAA" stroke-opacity="0.74" stroke-width="3">
+    <g stroke="#7897FF" stroke-opacity="0.74" stroke-width="3">
       <rect x="232" y="226" width="16" height="16" rx="4"/>
       <rect x="232" y="258" width="16" height="16" rx="4"/>
     </g>
-    <path d="M236 234L240 238L246 229" stroke="#FF2EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M236 266L240 270L246 261" stroke="#FF2EAA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M236 234L240 238L246 229" stroke="#7897FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M236 266L240 270L246 261" stroke="#7897FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <path d="M236 338L270 370L330 292" stroke="#3A0B2B" stroke-opacity="0.34" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" transform="translate(6 8)"/>
+    <path d="M236 338L270 370L330 292" stroke="#1D202A" stroke-opacity="0.34" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" transform="translate(6 8)"/>
     <path d="M236 338L270 370L330 292" stroke="url(#plannerCheck)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M241 335L272 362" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
 
-    <path d="M134 396C180 418 322 420 368 396" stroke="#FFE1F2" stroke-opacity="0.24" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="354" cy="126" r="5" fill="#FFF0F8" opacity="0.75"/>
+    <path d="M134 396C180 418 322 420 368 396" stroke="#D8DFFF" stroke-opacity="0.24" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="354" cy="126" r="5" fill="#E4E9FF" opacity="0.75"/>
   </g>
 </svg>

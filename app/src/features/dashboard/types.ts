@@ -1,21 +1,33 @@
 export interface DashboardRecentTransaction {
   id: string;
   merchant: string;
+  description: string;
   amountMinor: number;
   type: "income" | "expense";
   category: string;
+  categoryId: string | null;
+  date: string;
   time: string;
 }
 
 export interface DashboardData {
   greeting: string;
   formattedDate: string;
+  mpesa: {
+    /** No authorized balance source exists in this build; never fabricated. */
+    status: "unavailable" | "recorded";
+    balanceMinor: number | null;
+    updatedAt: string | null;
+  };
   money: {
     spentTodayMinor: number;
     receivedTodayMinor: number;
     netCashFlowMinor: number;
     largestExpenseMinor: number;
+    transactionCountToday: number;
     currency: string;
+    monthlySpentMinor: number;
+    monthlyBudgetMinor: number;
     monthlyBudgetSpentPercent: number;
     recentTransactions: DashboardRecentTransaction[];
   };

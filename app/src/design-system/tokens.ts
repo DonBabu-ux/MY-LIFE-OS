@@ -32,9 +32,9 @@
 } as const;
 
 /**
- * M.Y.O.S. premium dark palette. Kept separate from the legacy semantic
- * palette so existing screens keep their current appearance while the
- * dashboard uses the exact reference colours and gradients.
+ * M.Y.O.S. premium dark palette. The application uses a restrained
+ * indigo/lavender identity on dark charcoal surfaces. No legacy accent aliases
+ * remain; every screen imports the approved semantic accent colours.
  */
 export type MyosGradientStop = {
   offset: string;
@@ -45,38 +45,36 @@ export type MyosGradientStop = {
 };
 
 export const myos = {
-  bg: "#08070D",
-  bgSecondary: "#100D17",
-  bgMid: "#100D17",
-  surface: "#15121D",
-  surfaceAlt: "#1C1725",
-  border: "rgba(255,255,255,0.09)",
-  divider: "rgba(255,255,255,0.08)",
-  pinkWash: "rgba(255,46,170,0.12)",
-  pinkBorder: "rgba(255,114,198,0.18)",
-  whiteWash: "rgba(255,255,255,0.055)",
-  glass: "rgba(21,18,29,0.82)",
-  pink: "#FF2EAA",
-  neonPink: "#FF1493",
-  pinkLight: "#FF72C6",
-  purple: "#9B5CFF",
-  deepPurple: "#5726A6",
-  blue: "#638DFF",
-  success: "#00D99A",
-  warning: "#FFB547",
-  text: "#F7F3FA",
-  textSecondary: "#C7C1D1",
-  textMuted: "#A9A2B4",
+  bg: "#0F1015",
+  bgSecondary: "#14161D",
+  bgMid: "#14161D",
+  surface: "#181B23",
+  surfaceAlt: "#1D202A",
+  border: "rgba(255,255,255,0.08)",
+  divider: "rgba(255,255,255,0.07)",
+  accentWash: "rgba(120,151,255,0.12)",
+  accentBorder: "rgba(154,134,232,0.24)",
+  whiteWash: "rgba(255,255,255,0.045)",
+  glass: "rgba(24,27,35,0.86)",
+  accent: "#7897FF",
+  accentSecondary: "#9A86E8",
+  accentDeep: "#4A3F8C",
+  success: "#35C991",
+  danger: "#E56D78",
+  warning: "#EFB64E",
+  text: "#F4F5F8",
+  textSecondary: "#A4A9B5",
+  textMuted: "#777E8C",
   backgroundGradient: [
-    { offset: "0%", color: "#08070D" },
-    { offset: "45%", color: "#100D17" },
-    { offset: "100%", color: "#08070D" },
+    { offset: "0%", color: "#0F1015" },
+    { offset: "45%", color: "#14161D" },
+    { offset: "100%", color: "#0F1015" },
   ],
-  /** Dark-only header fade into the dashboard background. */
+  /** Dark-only header fade into the application background. */
   headerFade: [
-    { offset: "0%", color: "#08070D", opacity: 0 },
-    { offset: "55%", color: "#08070D", opacity: 0.88 },
-    { offset: "100%", color: "#08070D", opacity: 1 },
+    { offset: "0%", color: "#0F1015", opacity: 0 },
+    { offset: "55%", color: "#0F1015", opacity: 0.9 },
+    { offset: "100%", color: "#0F1015", opacity: 1 },
   ],
   font: {
     greeting: 14,

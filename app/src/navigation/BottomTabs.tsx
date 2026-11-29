@@ -88,14 +88,23 @@ import {
   DocumentChatScreen,
 } from "../features/office";
 import { MoreHubScreen } from "../screens/MoreHubScreen";
+import { ProfileScreen } from "../screens/ProfileScreen";
+import { VaultHubScreen } from "../screens/VaultHubScreen";
+import { PlanHubScreen } from "../screens/PlanHubScreen";
+import {
+  CallerIdScreen,
+  RecentCallsScreen,
+  CallerProfileScreen,
+  SpamReportsScreen,
+} from "../features/caller";
 
-// Tab definitions. Active Home uses the M.Y.O.S. neon pink signature.
+// Tab definitions. Active Home uses the restrained indigo signature.
 const TABS = [
-  { icon: "home", label: "Home", color: myos.pink },
-  { icon: "cash", label: "Money", color: myos.pinkLight },
-  { icon: "lock-closed", label: "Vault", color: myos.pinkLight },
-  { icon: "calendar", label: "Plan", color: myos.pinkLight },
-  { icon: "grid", label: "More", color: myos.pinkLight },
+  { icon: "home", label: "Home", color: myos.accent },
+  { icon: "cash", label: "Money", color: myos.accentSecondary },
+  { icon: "lock-closed", label: "Vault", color: myos.accentSecondary },
+  { icon: "calendar", label: "Plan", color: myos.accentSecondary },
+  { icon: "grid", label: "More", color: myos.accentSecondary },
 ] as const;
 
 // ─── Stacks ────────────────────────────────────────────────────────────────────
@@ -125,6 +134,7 @@ const MoneyStack = () => (
 const VaultNav = createNativeStackNavigator<VaultStackParamList>();
 const VaultStack = () => (
   <VaultNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
+    <VaultNav.Screen name={Routes.VaultHome} component={VaultHubScreen} />
     <VaultNav.Screen name={Routes.NotesList} component={NotesListScreen} />
     <VaultNav.Screen name={Routes.NoteEditor} component={NoteEditorScreen} options={{ animation: "slide_from_right" }} />
     <VaultNav.Screen name={Routes.TagsManager} component={TagsManagerScreen} />
@@ -137,6 +147,7 @@ const VaultStack = () => (
 const PlanNav = createNativeStackNavigator<PlanStackParamList>();
 const PlanStack = () => (
   <PlanNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
+    <PlanNav.Screen name={Routes.PlanHome} component={PlanHubScreen} />
     <PlanNav.Screen name={Routes.DayView} component={DayViewScreen} />
     <PlanNav.Screen name={Routes.TaskDetail} component={TaskDetailScreen} options={{ animation: "slide_from_bottom" }} />
     <PlanNav.Screen name={Routes.Upcoming} component={UpcomingViewScreen} />
@@ -147,6 +158,7 @@ const MoreNav = createNativeStackNavigator<MoreStackParamList>();
 const MoreStack = () => (
   <MoreNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
     <MoreNav.Screen name={Routes.MoreHub} component={MoreHubScreen} />
+    <MoreNav.Screen name={Routes.Profile} component={ProfileScreen} />
     <MoreNav.Screen name={Routes.UsageDashboard} component={UsageDashboardScreen} />
     <MoreNav.Screen name={Routes.AppDetail} component={AppDetailScreen} />
     <MoreNav.Screen name={Routes.FocusRules} component={FocusRulesScreen} />
@@ -155,6 +167,10 @@ const MoreStack = () => (
     <MoreNav.Screen name={Routes.ContactsList} component={ContactsListScreen} />
     <MoreNav.Screen name={Routes.ContactDetail} component={ContactDetailScreen} />
     <MoreNav.Screen name={Routes.DuplicateReview} component={DuplicateReviewScreen} />
+    <MoreNav.Screen name={Routes.CallerId} component={CallerIdScreen} />
+    <MoreNav.Screen name={Routes.RecentCalls} component={RecentCallsScreen} />
+    <MoreNav.Screen name={Routes.CallerProfile} component={CallerProfileScreen} />
+    <MoreNav.Screen name={Routes.SpamReports} component={SpamReportsScreen} />
     <MoreNav.Screen name={Routes.AiStudio} component={MyAIStudioScreen} />
     <MoreNav.Screen name={Routes.AiRecorder} component={RecorderScreen} />
     <MoreNav.Screen name={Routes.AiScanner} component={ScannerScreen} />
@@ -282,8 +298,8 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 6,
     backgroundColor: myos.glass,
-    borderColor: myos.pinkBorder,
-    shadowColor: myos.neonPink,
+    borderColor: myos.accentBorder,
+    shadowColor: myos.accent,
     shadowOpacity: 0.24,
     shadowRadius: 20,
     elevation: 12,
@@ -304,9 +320,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   activeIconWrap: {
-    backgroundColor: myos.pinkWash,
+    backgroundColor: myos.accentWash,
     borderWidth: 1,
-    borderColor: myos.pinkBorder,
+    borderColor: myos.accentBorder,
   },
   tabDot: {
     position: "absolute",

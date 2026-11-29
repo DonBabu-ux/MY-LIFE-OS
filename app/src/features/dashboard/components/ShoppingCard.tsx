@@ -16,7 +16,7 @@ export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => 
     <SectionHeader
       icon="cart-outline"
       title="Shopping Lists"
-      right={<Pill label={`${data.openListCount} active`} tone="purple" />}
+      right={<Pill label={`${data.openListCount} active`} tone="lavender" />}
     />
 
     <View style={styles.contentRow}>
@@ -46,7 +46,7 @@ export const ShoppingCard: React.FC<ShoppingCardProps> = ({ data, onPress }) => 
     <CardFooter
       left={`${data.openItemCount} pending items across all lists`}
       leftIcon="cart-outline"
-      leftIconColor={myos.purple}
+      leftIconColor={myos.accentSecondary}
       action="View Lists"
       onPress={onPress}
     />

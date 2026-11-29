@@ -30,6 +30,16 @@ export class TransactionRepository extends BaseRepository<TransactionRow> {
     return (result.rows ?? []) as unknown as TransactionRow[];
   }
 
+  countForDay(day: string): number {
+    const result = getDb().executeSync(
+      `SELECT COUNT(*) AS count FROM transactions
+       WHERE deleted_at IS NULL AND substr(occurred_at, 1, 10) = ?`,
+      [day],
+    );
+    const row = (result.rows?.[0] ?? {}) as Record<string, number>;
+    return Number(row.count ?? 0);
+  }
+
   findByDate(day: string): TransactionRow[] {
     const result = getDb().executeSync(
       `SELECT * FROM transactions

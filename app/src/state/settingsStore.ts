@@ -20,12 +20,20 @@ export interface SyncCategorySettings {
   contacts: boolean;
 }
 
+export interface SpamReport {
+  id: string;
+  number: string;
+  category: "scam" | "fraud" | "telemarketing" | "suspicious";
+  createdAt: string;
+}
+
 export interface PermissionSettings {
   sms: boolean;
   location: boolean;
   camera: boolean;
   microphone: boolean;
   notifications: boolean;
+  callLog: boolean;
   contacts: boolean;
   usage: boolean;
   biometrics: boolean;
@@ -41,6 +49,10 @@ interface SettingsState {
   reducedMotion: boolean;
   syncCategories: SyncCategorySettings;
   permissions: PermissionSettings;
+  callerIdEnabled: boolean;
+  callerIdentityVisible: boolean;
+  spamReports: SpamReport[];
+  blockedNumbers: string[];
   hasPromptedPermissions: boolean;
   lastBackupTime: string;
 
@@ -53,6 +65,11 @@ interface SettingsState {
   toggleSyncCategory: (category: keyof SyncCategorySettings) => void;
   togglePermission: (perm: keyof PermissionSettings) => void;
   setPermission: (perm: keyof PermissionSettings, granted: boolean) => void;
+  setCallerIdEnabled: (enabled: boolean) => void;
+  setCallerIdentityVisible: (visible: boolean) => void;
+  addSpamReport: (number: string, category: SpamReport["category"]) => void;
+  removeSpamReport: (id: string) => void;
+  toggleBlockedNumber: (number: string) => void;
   setHasPromptedPermissions: (prompted: boolean) => void;
   exportBackupJson: () => string;
   clearAllLocalData: () => void;
@@ -74,10 +91,14 @@ const DEFAULT_PERMISSIONS: PermissionSettings = {
   camera: false,
   microphone: false,
   notifications: false,
+  callLog: false,
   contacts: false,
   usage: false,
   biometrics: false,
 };
+
+const EMPTY_SPAM_REPORTS: SpamReport[] = [];
+const EMPTY_BLOCKED_NUMBERS: string[] = [];
 
 const pendingWrites = new Map<string, unknown>();
 
@@ -107,10 +128,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   pinSalt: "",
   isBiometricEnabled: false,
   autoLockTimeout: "5min",
-  themeMode: "system",
+  themeMode: "dark",
   reducedMotion: false,
   syncCategories: DEFAULT_SYNC_CATEGORIES,
   permissions: DEFAULT_PERMISSIONS,
+  callerIdEnabled: false,
+  callerIdentityVisible: false,
+  spamReports: EMPTY_SPAM_REPORTS,
+  blockedNumbers: EMPTY_BLOCKED_NUMBERS,
   hasPromptedPermissions: false,
   lastBackupTime: "Never",
 
@@ -128,7 +153,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       ) as SettingsState["autoLockTimeout"],
       themeMode: settingsRepository.getJson(
         "settings.themeMode",
-        "system",
+        "dark",
       ) as SettingsState["themeMode"],
       reducedMotion: boolean("reducedMotion", false),
       syncCategories: settingsRepository.getJson(
@@ -136,6 +161,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         DEFAULT_SYNC_CATEGORIES,
       ),
       permissions: settingsRepository.getJson("settings.permissions", DEFAULT_PERMISSIONS),
+      callerIdEnabled: boolean("callerIdEnabled", false),
+      callerIdentityVisible: boolean("callerIdentityVisible", false),
+      spamReports: settingsRepository.getJson("settings.spamReports", EMPTY_SPAM_REPORTS),
+      blockedNumbers: settingsRepository.getJson("settings.blockedNumbers", EMPTY_BLOCKED_NUMBERS),
       hasPromptedPermissions: boolean("hasPromptedPermissions", false),
       lastBackupTime: settingsRepository.getJson("settings.lastBackupTime", "Never"),
     });
@@ -197,6 +226,43 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     persist("permissions", next);
   },
 
+  setCallerIdEnabled: (enabled) => {
+    set({ callerIdEnabled: enabled });
+    persist("callerIdEnabled", enabled);
+  },
+
+  setCallerIdentityVisible: (visible) => {
+    set({ callerIdentityVisible: visible });
+    persist("callerIdentityVisible", visible);
+  },
+
+  addSpamReport: (number, category) => {
+    const report: SpamReport = {
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      number,
+      category,
+      createdAt: new Date().toISOString(),
+    };
+    const next = [report, ...get().spamReports];
+    set({ spamReports: next });
+    persist("spamReports", next);
+  },
+
+  removeSpamReport: (id) => {
+    const next = get().spamReports.filter((report) => report.id !== id);
+    set({ spamReports: next });
+    persist("spamReports", next);
+  },
+
+  toggleBlockedNumber: (number) => {
+    const current = get().blockedNumbers;
+    const next = current.includes(number)
+      ? current.filter((value) => value !== number)
+      : [...current, number];
+    set({ blockedNumbers: next });
+    persist("blockedNumbers", next);
+  },
+
   setHasPromptedPermissions: (prompted) => {
     set({ hasPromptedPermissions: prompted });
     persist("hasPromptedPermissions", prompted);
@@ -254,6 +320,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       isBiometricEnabled: false,
       syncCategories: DEFAULT_SYNC_CATEGORIES,
       permissions: DEFAULT_PERMISSIONS,
+      callerIdEnabled: false,
+      callerIdentityVisible: false,
+      spamReports: EMPTY_SPAM_REPORTS,
+      blockedNumbers: EMPTY_BLOCKED_NUMBERS,
       lastBackupTime: "Never",
     });
     persist("isOnboarded", false);
@@ -262,6 +332,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     persist("pinSalt", "");
     persist("syncCategories", DEFAULT_SYNC_CATEGORIES);
     persist("permissions", DEFAULT_PERMISSIONS);
+    persist("callerIdEnabled", false);
+    persist("callerIdentityVisible", false);
+    persist("spamReports", EMPTY_SPAM_REPORTS);
+    persist("blockedNumbers", EMPTY_BLOCKED_NUMBERS);
     persist("lastBackupTime", "Never");
   },
 }));

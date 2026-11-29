@@ -23,7 +23,7 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
         right={
           <Pill
             label={data.overdueCount > 0 ? `${data.overdueCount} Overdue` : "On Track"}
-            tone={data.overdueCount > 0 ? "pink" : "green"}
+            tone={data.overdueCount > 0 ? "danger" : "green"}
           />
         }
       />
@@ -56,7 +56,7 @@ export const PlannerCard: React.FC<PlannerCardProps> = ({ data, onPress }) => {
             progress={ratio}
             size={62}
             strokeWidth={6}
-            gradientColors={[myos.pink, myos.purple]}
+            gradientColors={[myos.accent, myos.accentSecondary]}
             backgroundColor={myos.surfaceAlt}
             showPercentText
           />

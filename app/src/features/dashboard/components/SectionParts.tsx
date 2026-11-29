@@ -20,7 +20,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ icon, title, right
   <View style={styles.headerRow}>
     <View style={styles.titleRow}>
       <View style={styles.iconBox}>
-        <Icon name={icon} size={17} color={myos.pink} />
+        <Icon name={icon} size={17} color={myos.accent} />
       </View>
       <RNText
         style={{
@@ -38,7 +38,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ icon, title, right
   </View>
 );
 
-export type PillTone = "pink" | "green" | "neutral" | "purple";
+export type PillTone = "accent" | "green" | "neutral" | "lavender" | "danger";
 
 export type PillProps = {
   label: string;
@@ -47,10 +47,11 @@ export type PillProps = {
 };
 
 const TONE_COLORS: Record<PillTone, string> = {
-  pink: myos.pinkLight,
+  accent: myos.accentSecondary,
   green: myos.success,
   neutral: myos.textSecondary,
-  purple: myos.purple,
+  lavender: myos.accentSecondary,
+  danger: myos.danger,
 };
 
 export const Pill: React.FC<PillProps> = ({ label, tone = "neutral", style }) => (
@@ -93,7 +94,7 @@ export const CardFooter: React.FC<CardFooterProps> = ({
       >
         <RNText style={styles.actionText}>
           {action}
-          <RNText style={{ color: myos.pink }}> →</RNText>
+          <RNText style={{ color: myos.accent }}> →</RNText>
         </RNText>
       </TouchableOpacity>
     </View>
@@ -165,9 +166,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: myos.pinkWash,
+    backgroundColor: myos.accentWash,
     borderWidth: 1,
-    borderColor: myos.pinkBorder,
+    borderColor: myos.accentBorder,
   },
   pill: {
     paddingHorizontal: 11,
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
   },
   actionRow: { paddingVertical: 2 },
   actionText: {
-    color: myos.pinkLight,
+    color: myos.accentSecondary,
     fontSize: myos.font.support,
     fontWeight: "600",
   },

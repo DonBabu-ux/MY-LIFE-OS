@@ -10,9 +10,9 @@ import { useSettingsStore, type PermissionSettings } from "../state/settingsStor
 /**
  * Only request device permissions that this native build actually uses.
  *
- * Notification delivery and lecture microphone access are implemented. SMS,
- * device contacts, camera capture, location tracking and usage access remain
- * local preferences only and never request dangerous Android permissions.
+ * Notification delivery, lecture microphone access, and permission-gated
+ * caller-ID lookup are implemented. SMS, camera capture, location tracking and
+ * usage access remain local preferences only.
  */
 export async function requestAppPermission(
   permission: keyof PermissionSettings,
@@ -49,6 +49,30 @@ export async function requestAppPermission(
     return false;
   }
 
+  if (permission === "callLog" || permission === "contacts") {
+    if (Platform.OS === "android") {
+      const androidPermission =
+        permission === "callLog"
+          ? PermissionsAndroid.PERMISSIONS.READ_CALL_LOG
+          : PermissionsAndroid.PERMISSIONS.READ_CONTACTS;
+      const result = await PermissionsAndroid.request(androidPermission, {
+        title: permission === "callLog" ? "Recent call identification" : "Contact names",
+        message:
+          permission === "callLog"
+            ? "M.Y.O.S. Caller ID can show your existing call history and identify saved contacts on this device. Nothing is uploaded."
+            : "Allow M.Y.O.S. to match numbers against names already saved on this device. Nothing is uploaded.",
+        buttonNeutral: "Ask later",
+        buttonNegative: "Cancel",
+        buttonPositive: "Allow",
+      });
+      const granted = result === PermissionsAndroid.RESULTS.GRANTED;
+      store.setPermission(permission, granted);
+      return granted;
+    }
+    store.setPermission(permission, false);
+    return false;
+  }
+
   // Keep local state honest: an unavailable capability is never reported as granted.
   store.setPermission(permission, false);
   return false;
@@ -64,6 +88,12 @@ export const checkAndroidPermission = async (
   if (permission === "notifications") {
     const { notificationPermission } = await import("./notifications");
     return notificationPermission();
+  }
+  if (permission === "callLog") {
+    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_CALL_LOG);
+  }
+  if (permission === "contacts") {
+    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_CONTACTS);
   }
   return false;
 };

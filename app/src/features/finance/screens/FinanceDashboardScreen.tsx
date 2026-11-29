@@ -17,6 +17,7 @@ import { useFinanceStore } from "../state/financeSlice";
 import { CashflowChart } from "../components/CashflowChart";
 import { CategoryBreakdown } from "../components/CategoryBreakdown";
 import { TransactionRow } from "../components/TransactionRow";
+import { MoneyWorkspaceSection } from "../components/MoneyWorkspaceSection";
 
 type Period = "today" | "week" | "month" | "year";
 
@@ -106,6 +107,11 @@ export const FinanceDashboardScreen: React.FC = () => {
           />
         }
       >
+        <MoneyWorkspaceSection
+          monthExpenseMinor={summary.monthExpense}
+          onNavigate={(route, params) => navigation.navigate(route, params)}
+        />
+
         {/* Net Cashflow Overview Card */}
         <Card style={styles.netCard} padding="lg">
           <View style={styles.netHeader}>

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet" fill="none">
   <defs>
     <radialGradient id="phoneHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.30"/>
-      <stop offset="50%" stop-color="#9B5CFF" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#9B5CFF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#7897FF" stop-opacity="0.30"/>
+      <stop offset="50%" stop-color="#9A86E8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#9A86E8" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="phoneBody" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#3A3048"/>
@@ -17,14 +17,14 @@
       <stop offset="100%" stop-color="#07040D"/>
     </linearGradient>
     <linearGradient id="phoneRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFD6F0"/>
-      <stop offset="36%" stop-color="#FF2EAA"/>
-      <stop offset="76%" stop-color="#9B5CFF"/>
-      <stop offset="100%" stop-color="#FF72C6"/>
+      <stop offset="0%" stop-color="#D8DFFF"/>
+      <stop offset="36%" stop-color="#7897FF"/>
+      <stop offset="76%" stop-color="#9A86E8"/>
+      <stop offset="100%" stop-color="#A9B8FF"/>
     </linearGradient>
     <radialGradient id="phoneClockGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#7897FF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#7897FF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="phoneGlass" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
@@ -37,9 +37,9 @@
   <ellipse cx="258" cy="430" rx="132" ry="22" fill="#05030A" opacity="0.62"/>
 
   <g opacity="0.62">
-    <ellipse cx="256" cy="256" rx="168" ry="132" transform="rotate(14 256 256)" stroke="#FF2EAA" stroke-opacity="0.34" stroke-width="3"/>
-    <ellipse cx="256" cy="256" rx="188" ry="152" transform="rotate(14 256 256)" stroke="#9B5CFF" stroke-opacity="0.26" stroke-width="2"/>
-    <ellipse cx="256" cy="256" rx="208" ry="174" transform="rotate(14 256 256)" stroke="#FF72C6" stroke-opacity="0.12" stroke-width="2"/>
+    <ellipse cx="256" cy="256" rx="168" ry="132" transform="rotate(14 256 256)" stroke="#7897FF" stroke-opacity="0.34" stroke-width="3"/>
+    <ellipse cx="256" cy="256" rx="188" ry="152" transform="rotate(14 256 256)" stroke="#9A86E8" stroke-opacity="0.26" stroke-width="2"/>
+    <ellipse cx="256" cy="256" rx="208" ry="174" transform="rotate(14 256 256)" stroke="#A9B8FF" stroke-opacity="0.12" stroke-width="2"/>
   </g>
 
   <g transform="rotate(14 256 256)">
@@ -47,7 +47,7 @@
     <rect x="156" y="56" width="196" height="392" rx="34" fill="url(#phoneBody)"/>
     <rect x="156" y="56" width="196" height="392" rx="34" stroke="url(#phoneRim)" stroke-opacity="0.66" stroke-width="3"/>
     <rect x="170" y="72" width="168" height="360" rx="25" fill="url(#phoneScreen)"/>
-    <rect x="170" y="72" width="168" height="360" rx="25" stroke="#FF72C6" stroke-opacity="0.18" stroke-width="2"/>
+    <rect x="170" y="72" width="168" height="360" rx="25" stroke="#A9B8FF" stroke-opacity="0.18" stroke-width="2"/>
 
     <path d="M222 72H286C288 72 290 74 290 77C290 84 284 89 276 89H232C224 89 218 84 218 77C218 74 220 72 222 72Z" fill="#05030A"/>
     <circle cx="270" cy="81" r="3" fill="#2E2440"/>
@@ -58,11 +58,11 @@
     <rect x="149" y="190" width="7" height="30" rx="3.5" fill="#5A4A70"/>
 
     <circle cx="254" cy="238" r="84" fill="url(#phoneClockGlow)"/>
-    <circle cx="254" cy="238" r="64" stroke="#FF2EAA" stroke-opacity="0.20" stroke-width="12"/>
+    <circle cx="254" cy="238" r="64" stroke="#7897FF" stroke-opacity="0.20" stroke-width="12"/>
     <circle cx="254" cy="238" r="64" stroke="url(#phoneRim)" stroke-width="4"/>
-    <circle cx="254" cy="238" r="49" stroke="#9B5CFF" stroke-opacity="0.48" stroke-width="2"/>
+    <circle cx="254" cy="238" r="49" stroke="#9A86E8" stroke-opacity="0.48" stroke-width="2"/>
 
-    <g stroke="#FF72C6" stroke-width="3" stroke-linecap="round" opacity="0.82">
+    <g stroke="#A9B8FF" stroke-width="3" stroke-linecap="round" opacity="0.82">
       <path d="M254 174V184"/>
       <path d="M254 292V302"/>
       <path d="M190 238H200"/>
@@ -73,15 +73,15 @@
       <path d="M216 276L209 283"/>
     </g>
 
-    <path d="M254 238L254 194" stroke="#FF2EAA" stroke-width="7" stroke-linecap="round"/>
-    <path d="M254 238L286 254" stroke="#FF9BD8" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="254" cy="238" r="8" fill="#FFF0F8"/>
-    <circle cx="254" cy="238" r="4" fill="#FF2EAA"/>
-    <circle cx="254" cy="194" r="5" fill="#FF72C6"/>
-    <circle cx="286" cy="254" r="5" fill="#FF72C6"/>
+    <path d="M254 238L254 194" stroke="#7897FF" stroke-width="7" stroke-linecap="round"/>
+    <path d="M254 238L286 254" stroke="#A9B8FF" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="254" cy="238" r="8" fill="#E4E9FF"/>
+    <circle cx="254" cy="238" r="4" fill="#7897FF"/>
+    <circle cx="254" cy="194" r="5" fill="#A9B8FF"/>
+    <circle cx="286" cy="254" r="5" fill="#A9B8FF"/>
 
-    <path d="M188 354C218 338 290 338 320 354" stroke="#FF2EAA" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
-    <path d="M198 374C224 364 284 364 310 374" stroke="#9B5CFF" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+    <path d="M188 354C218 338 290 338 320 354" stroke="#7897FF" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+    <path d="M198 374C224 364 284 364 310 374" stroke="#9A86E8" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
     <rect x="170" y="72" width="168" height="360" rx="25" fill="url(#phoneGlass)"/>
     <path d="M186 92C198 86 206 86 216 90L190 330C184 314 180 214 186 92Z" fill="#FFFFFF" opacity="0.07"/>
   </g>

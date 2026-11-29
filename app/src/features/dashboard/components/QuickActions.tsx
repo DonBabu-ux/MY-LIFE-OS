@@ -25,7 +25,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ items, onSeeAll }) =
     <View style={styles.headingRow}>
       <View style={styles.headingLeft}>
         <View style={styles.boltBox}>
-          <Icon name="flash" size={16} color={myos.pink} />
+          <Icon name="flash" size={16} color={myos.accent} />
         </View>
         <RNText style={styles.heading}>Quick actions</RNText>
       </View>
@@ -50,7 +50,7 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ items, onSeeAll }) =
         >
           <View style={styles.iconBox}>
             <View style={styles.iconGlow} pointerEvents="none" />
-            <Icon name={item.icon} size={21} color={myos.pinkLight} />
+            <Icon name={item.icon} size={21} color={myos.accentSecondary} />
           </View>
           <RNText style={styles.label}>{item.label}</RNText>
         </TouchableOpacity>
@@ -72,9 +72,9 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: myos.pinkWash,
+    backgroundColor: myos.accentWash,
     borderWidth: 1,
-    borderColor: myos.pinkBorder,
+    borderColor: myos.accentBorder,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   seeAll: {
-    color: myos.pinkLight,
+    color: myos.accentSecondary,
     fontSize: myos.font.support,
     fontWeight: "600",
   },
@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: myos.surfaceAlt,
     borderWidth: 1,
-    borderColor: myos.pinkBorder,
-    shadowColor: myos.pink,
+    borderColor: myos.accentBorder,
+    shadowColor: myos.accent,
     shadowOpacity: 0.18,
     shadowRadius: 12,
     elevation: 5,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   iconGlow: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: myos.pinkWash,
+    backgroundColor: myos.accentWash,
   },
   label: {
     color: myos.textSecondary,

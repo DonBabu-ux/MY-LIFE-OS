@@ -54,7 +54,8 @@ export const loadDashboard = (): DashboardData => {
   const currency = settingsRepository.get('currency', 'KES') ?? 'KES';
 
   const money = transactionRepository.daySummary(today);
-  const recent = transactionRepository.findRecent(3);
+  const transactionCountToday = transactionRepository.countForDay(today);
+  const recent = transactionRepository.findRecent(5);
   const categories = categoryRepository.all();
   const categoryName = (id?: string | null): string =>
     categories.find((category) => category.id === id)?.name ?? 'Uncategorized';
@@ -62,9 +63,12 @@ export const loadDashboard = (): DashboardData => {
   const recentTransactions: DashboardRecentTransaction[] = recent.map((tx) => ({
     id: tx.id,
     merchant: tx.merchant || tx.description || categoryName(tx.category_id),
+    description: tx.description ?? '',
     amountMinor: Number(tx.amount_minor ?? 0),
     type: tx.type === 'income' ? 'income' : 'expense',
     category: categoryName(tx.category_id),
+    categoryId: tx.category_id ?? null,
+    date: tx.occurred_at,
     time: formatTime(tx.occurred_at),
   }));
 
@@ -75,6 +79,14 @@ export const loadDashboard = (): DashboardData => {
   const monthlyBudgetSpentPercent = monthlyBudgetMinor > 0
     ? Math.min(1, monthSpent / monthlyBudgetMinor)
     : 0;
+
+  // No authorized M-PESA balance API exists in this build. A previously
+  // recorded value is shown only as a stale, locally recorded balance.
+  const recordedBalance = Number(settingsRepository.get('mpesaBalanceMinor', '') ?? '');
+  const balanceMinor = Number.isFinite(recordedBalance) && settingsRepository.get('mpesaBalanceMinor', '') !== ''
+    ? recordedBalance
+    : null;
+  const balanceUpdatedAt = settingsRepository.get('mpesaBalanceUpdatedAt', '') || null;
 
   const tasksToday = taskRepository.countForDay(today);
   const nextTaskRow = taskRepository.findNext();
@@ -93,12 +105,20 @@ export const loadDashboard = (): DashboardData => {
   return {
     greeting: `${greetingFor(now)}, ${name}`,
     formattedDate: formatDate(now),
+    mpesa: {
+      status: balanceMinor === null ? 'unavailable' : 'recorded',
+      balanceMinor,
+      updatedAt: balanceUpdatedAt,
+    },
     money: {
       spentTodayMinor: money.spentMinor,
       receivedTodayMinor: money.receivedMinor,
       netCashFlowMinor: money.netMinor,
       largestExpenseMinor: money.largestExpenseMinor,
+      transactionCountToday,
       currency,
+      monthlySpentMinor: monthSpent,
+      monthlyBudgetMinor,
       monthlyBudgetSpentPercent,
       recentTransactions,
     },

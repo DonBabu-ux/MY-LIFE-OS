@@ -21,7 +21,7 @@ export const PrivacyStrip: React.FC<PrivacyStripProps> = ({ onPress }) => (
     </RNText>
     <View style={styles.brandWrap}>
       <RNText style={styles.brand}>M.Y.O.S.</RNText>
-      <Icon name="chevron-forward" size={13} color={myos.pinkLight} />
+      <Icon name="chevron-forward" size={13} color={myos.accentSecondary} />
     </View>
   </TouchableOpacity>
 );
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     backgroundColor: myos.glass,
     borderWidth: 1,
     borderColor: myos.border,
-    shadowColor: myos.neonPink,
+    shadowColor: myos.accent,
     shadowOpacity: 0.08,
     shadowRadius: 12,
     elevation: 4,
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   brand: {
-    color: myos.pink,
+    color: myos.accent,
     fontSize: myos.font.support,
     fontWeight: "700",
     letterSpacing: 0.4,

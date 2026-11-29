@@ -5,7 +5,7 @@ export const DEFAULT_CATEGORIES: Array<Omit<CategoryRow, 'created_at' | 'updated
   { id: 'cat-food', name: 'Food', kind: 'expense', icon: 'restaurant', color: '#F59E0B', is_system: 1, sort_order: 1 },
   { id: 'cat-transport', name: 'Transport', kind: 'expense', icon: 'car', color: '#3B82F6', is_system: 1, sort_order: 2 },
   { id: 'cat-education', name: 'Education', kind: 'expense', icon: 'school', color: '#8B5CF6', is_system: 1, sort_order: 3 },
-  { id: 'cat-shopping', name: 'Shopping', kind: 'expense', icon: 'bag', color: '#EC4899', is_system: 1, sort_order: 4 },
+  { id: 'cat-shopping', name: 'Shopping', kind: 'expense', icon: 'bag', color: '#9A86E8', is_system: 1, sort_order: 4 },
   { id: 'cat-airtime', name: 'Airtime', kind: 'expense', icon: 'phone', color: '#06B6D4', is_system: 1, sort_order: 5 },
   { id: 'cat-data', name: 'Data bundles', kind: 'expense', icon: 'wifi', color: '#14B8A6', is_system: 1, sort_order: 6 },
   { id: 'cat-subscriptions', name: 'Subscriptions', kind: 'expense', icon: 'refresh', color: '#6366F1', is_system: 1, sort_order: 7 },

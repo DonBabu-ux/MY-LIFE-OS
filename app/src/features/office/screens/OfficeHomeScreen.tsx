@@ -68,7 +68,7 @@ export const OfficeHomeScreen: React.FC = () => {
           <OfficeQuickAction icon="reader-outline" label="MyPDF" subtitle="Read, annotate, export" color="#EF4444" onPress={() => navigation.navigate(Routes.MyPdfStudio)} />
           <OfficeQuickAction icon="grid-outline" label="MySheets" subtitle="XLSX/CSV creator" color="#10B981" onPress={() => navigation.navigate(Routes.MySheets)} />
           <OfficeQuickAction icon="easel-outline" label="MySlides" subtitle="PPTX creator" color="#F59E0B" onPress={() => navigation.navigate(Routes.MySlides)} />
-          <OfficeQuickAction icon="image-outline" label="MyImage" subtitle="Import & manage" color="#EC4899" onPress={() => navigation.navigate(Routes.MyImage)} />
+          <OfficeQuickAction icon="image-outline" label="MyImage" subtitle="Import & manage" color="#9A86E8" onPress={() => navigation.navigate(Routes.MyImage)} />
           <OfficeQuickAction icon="sparkles" label="MyAI Office" subtitle="Write, summarize, export" color={theme.colors.accent} onPress={() => navigation.navigate(Routes.MyAiOffice)} />
           <OfficeQuickAction icon="folder-open-outline" label="MyFiles" subtitle="All local files" color="#64748B" onPress={() => navigation.navigate(Routes.MyFiles)} />
           <OfficeQuickAction icon="scan-outline" label="Scanner" subtitle="Scan to PDF/OCR" color="#14B8A6" onPress={() => navigation.navigate(Routes.AiScanner)} />

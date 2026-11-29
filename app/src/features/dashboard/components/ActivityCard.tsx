@@ -47,7 +47,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = ({ data, onPress }) => 
           progress={ratio}
           size={58}
           strokeWidth={6}
-          gradientColors={[myos.pink, myos.purple]}
+          gradientColors={[myos.accent, myos.accentSecondary]}
           backgroundColor={myos.surfaceAlt}
           showPercentText
           style={styles.ring}

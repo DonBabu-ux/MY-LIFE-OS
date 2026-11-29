@@ -18,6 +18,7 @@ export type AmbientHeaderProps = {
   profileImageUri?: string | null;
   syncEnabled?: boolean;
   onSearch: () => void;
+  onNotifications: () => void;
   onSettings: () => void;
   onProfile?: () => void;
 };
@@ -37,6 +38,7 @@ export const AmbientHeader: React.FC<AmbientHeaderProps> = ({
   profileImageUri,
   syncEnabled = false,
   onSearch,
+  onNotifications,
   onSettings,
   onProfile,
 }) => {
@@ -65,6 +67,15 @@ export const AmbientHeader: React.FC<AmbientHeaderProps> = ({
             {syncEnabled ? "Sync on" : "Offline"}
           </RNText>
         </View>
+        <TouchableOpacity
+          onPress={onNotifications}
+          activeOpacity={0.7}
+          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+          accessibilityLabel="Notifications"
+          style={styles.controlButton}
+        >
+          <Icon name="notifications-outline" size={19} color={myos.text} />
+        </TouchableOpacity>
         <TouchableOpacity
           onPress={onSearch}
           activeOpacity={0.7}
@@ -117,7 +128,7 @@ const styles = StyleSheet.create({
   },
   darkOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(8,7,13,0.24)",
+    backgroundColor: "rgba(15,16,21,0.28)",
   },
   fade: { top: "auto", bottom: 0, height: "58%" },
   controls: {
@@ -144,8 +155,8 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: myos.neonPink,
-    shadowColor: myos.neonPink,
+    backgroundColor: myos.accent,
+    shadowColor: myos.accent,
     shadowOpacity: 0.9,
     shadowRadius: 7,
     elevation: 5,
@@ -180,8 +191,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: myos.pinkBorder,
-    shadowColor: myos.pink,
+    borderColor: myos.accentBorder,
+    shadowColor: myos.accent,
     shadowOpacity: 0.35,
     shadowRadius: 10,
     elevation: 6,

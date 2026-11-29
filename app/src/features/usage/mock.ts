@@ -23,7 +23,7 @@ export interface CategoryConfig {
 }
 
 export const APP_CATEGORIES: Record<AppCategory, CategoryConfig> = {
-  social: { key: "social", label: "Social", icon: "share-2", color: "#EC4899" },
+  social: { key: "social", label: "Social", icon: "share-2", color: "#9A86E8" },
   productivity: { key: "productivity", label: "Productivity", icon: "check-circle", color: "#3B82F6" },
   entertainment: { key: "entertainment", label: "Entertainment", icon: "play-circle", color: "#8B5CF6" },
   communication: { key: "communication", label: "Communication", icon: "message-circle", color: "#10B981" },

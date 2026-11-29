@@ -43,11 +43,18 @@ const PERMISSION_ITEMS: PermissionItem[] = [
     badge: "Unavailable",
   },
   {
+    key: "callLog",
+    title: "Caller ID History",
+    desc: "Read your existing call history to show recent-call intelligence on this device.",
+    icon: "phone-outline",
+    badge: "Optional",
+  },
+  {
     key: "contacts",
-    title: "Sovereign Contacts Directory",
-    desc: "Manage a local contact book; device contacts are not read.",
+    title: "Caller Name Matching",
+    desc: "Match numbers to names already saved on this device. Nothing is uploaded.",
     icon: "people",
-    badge: "Local Only",
+    badge: "Optional",
   },
   {
     key: "usage",
@@ -166,7 +173,12 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
 
                   <Switch
                     value={isGranted}
-                    disabled={item.key !== "notifications" && item.key !== "microphone"}
+                    disabled={
+                      item.key !== "notifications" &&
+                      item.key !== "microphone" &&
+                      item.key !== "callLog" &&
+                      item.key !== "contacts"
+                    }
                     onValueChange={() => handleToggle(item.key)}
                     trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
                     thumbColor="#FFF"

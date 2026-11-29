@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet" fill="none">
   <defs>
     <radialGradient id="walletHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0.34"/>
-      <stop offset="52%" stop-color="#9B5CFF" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#7897FF" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#9A86E8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#7897FF" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="walletFloor" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF72C6" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="#FF2EAA" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#A9B8FF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#7897FF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="walletLeather" x1="8%" y1="0%" x2="92%" y2="100%">
       <stop offset="0%" stop-color="#2B2434"/>
@@ -20,27 +20,27 @@
       <stop offset="48%" stop-color="#171322"/>
       <stop offset="100%" stop-color="#0D0A15"/>
     </linearGradient>
-    <linearGradient id="walletCardPink" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF9BD8"/>
-      <stop offset="34%" stop-color="#FF2EAA"/>
-      <stop offset="78%" stop-color="#B4188A"/>
-      <stop offset="100%" stop-color="#6D0F65"/>
+    <linearGradient id="walletCardAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A9B8FF"/>
+      <stop offset="34%" stop-color="#7897FF"/>
+      <stop offset="78%" stop-color="#5268C9"/>
+      <stop offset="100%" stop-color="#33305F"/>
     </linearGradient>
     <linearGradient id="walletCardDeep" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7B3F9C"/>
-      <stop offset="48%" stop-color="#3A185E"/>
-      <stop offset="100%" stop-color="#160B29"/>
+      <stop offset="0%" stop-color="#5C4D9E"/>
+      <stop offset="48%" stop-color="#2B2450"/>
+      <stop offset="100%" stop-color="#14161D"/>
     </linearGradient>
     <linearGradient id="walletMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF3D6"/>
+      <stop offset="0%" stop-color="#F2E9C8"/>
       <stop offset="28%" stop-color="#D9A85C"/>
       <stop offset="62%" stop-color="#8A5B2E"/>
       <stop offset="100%" stop-color="#F3C981"/>
     </linearGradient>
     <linearGradient id="walletEdge" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#FF2EAA" stop-opacity="0"/>
-      <stop offset="48%" stop-color="#FF72C6" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#9B5CFF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#7897FF" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#A9B8FF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#9A86E8" stop-opacity="0"/>
     </linearGradient>
   </defs>
 
@@ -51,32 +51,32 @@
   <g transform="rotate(-9 256 258)">
     <g transform="rotate(9 288 180)" opacity="0.92">
       <rect x="184" y="112" width="204" height="124" rx="17" fill="url(#walletCardDeep)"/>
-      <rect x="184" y="112" width="204" height="124" rx="17" stroke="#FF72C6" stroke-opacity="0.32" stroke-width="2"/>
-      <path d="M204 204H330" stroke="#FF72C6" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+      <rect x="184" y="112" width="204" height="124" rx="17" stroke="#A9B8FF" stroke-opacity="0.32" stroke-width="2"/>
+      <path d="M204 204H330" stroke="#A9B8FF" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
       <circle cx="352" cy="146" r="12" fill="#D9A85C" opacity="0.7"/>
     </g>
 
     <g transform="rotate(2 280 192)" opacity="0.96">
-      <rect x="168" y="132" width="212" height="126" rx="18" fill="url(#walletCardPink)"/>
-      <rect x="168" y="132" width="212" height="126" rx="18" stroke="#FFD0ED" stroke-opacity="0.42" stroke-width="2"/>
+      <rect x="168" y="132" width="212" height="126" rx="18" fill="url(#walletCardAccent)"/>
+      <rect x="168" y="132" width="212" height="126" rx="18" stroke="#D8DFFF" stroke-opacity="0.42" stroke-width="2"/>
       <path d="M194 228H290" stroke="#FFFFFF" stroke-opacity="0.36" stroke-width="5" stroke-linecap="round"/>
       <path d="M194 240H254" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"/>
     </g>
 
     <g transform="rotate(-5 268 230)">
-      <rect x="154" y="164" width="224" height="130" rx="19" fill="url(#walletCardPink)"/>
-      <rect x="154" y="164" width="224" height="130" rx="19" stroke="#FFE1F2" stroke-opacity="0.46" stroke-width="2"/>
+      <rect x="154" y="164" width="224" height="130" rx="19" fill="url(#walletCardAccent)"/>
+      <rect x="154" y="164" width="224" height="130" rx="19" stroke="#D8DFFF" stroke-opacity="0.46" stroke-width="2"/>
       <path d="M178 182C190 174 206 174 218 182" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="3" stroke-linecap="round"/>
       <rect x="180" y="206" width="42" height="30" rx="7" fill="url(#walletMetal)"/>
       <path d="M191 214H211M191 221H211M191 228H211" stroke="#6B4521" stroke-opacity="0.55" stroke-width="2"/>
-      <path d="M344 214C352 220 352 228 344 234M352 208C366 219 366 229 352 240" stroke="#FFF0F8" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round"/>
+      <path d="M344 214C352 220 352 228 344 234M352 208C366 219 366 229 352 240" stroke="#E4E9FF" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round"/>
       <path d="M182 264H318" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="5" stroke-linecap="round"/>
       <path d="M182 276H270" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="4" stroke-linecap="round"/>
     </g>
 
     <path d="M132 276C132 252 151 232 176 232H342C367 232 386 252 386 276V382C386 411 363 434 334 434H184C155 434 132 411 132 382V276Z" fill="url(#walletLeather)"/>
     <path d="M132 276C132 252 151 232 176 232H342C367 232 386 252 386 276V310H132V276Z" fill="url(#walletFlap)"/>
-    <path d="M139 298C183 312 335 312 379 298" stroke="#FF72C6" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
+    <path d="M139 298C183 312 335 312 379 298" stroke="#A9B8FF" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
     <path d="M145 314V378C145 399 161 416 182 418H336C357 416 373 399 373 378V314" stroke="#B9A8CC" stroke-opacity="0.28" stroke-width="2" strokeDasharray="5 8"/>
     <path d="M136 382C136 410 158 430 184 430H334C360 430 382 410 382 382" stroke="url(#walletEdge)" stroke-width="4"/>
 
@@ -84,12 +84,12 @@
       <rect x="228" y="298" width="62" height="48" rx="12" fill="#0B0811" opacity="0.7"/>
       <rect x="224" y="292" width="62" height="48" rx="12" fill="url(#walletMetal)"/>
       <rect x="232" y="300" width="46" height="32" rx="8" fill="#3B2A1D" opacity="0.48"/>
-      <circle cx="255" cy="316" r="7" fill="#FFE8B7"/>
-      <path d="M255 321V330" stroke="#FFF4DD" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="255" cy="316" r="7" fill="#F2E3C2"/>
+      <path d="M255 321V330" stroke="#F2E9C8" stroke-width="3" stroke-linecap="round"/>
     </g>
 
     <path d="M156 246C198 238 320 238 362 248" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="162" cy="352" r="4" fill="#FF2EAA" opacity="0.75"/>
-    <circle cx="356" cy="352" r="4" fill="#9B5CFF" opacity="0.75"/>
+    <circle cx="162" cy="352" r="4" fill="#7897FF" opacity="0.75"/>
+    <circle cx="356" cy="352" r="4" fill="#9A86E8" opacity="0.75"/>
   </g>
 </svg>

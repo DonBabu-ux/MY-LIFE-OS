@@ -23,7 +23,7 @@ export const DashboardSkeleton: React.FC<{ status: DatabaseStatus }> = ({
   return (
     <PremiumCard>
       <View style={styles.row}>
-        {busy ? <ActivityIndicator size="small" color={myos.pink} /> : null}
+        {busy ? <ActivityIndicator size="small" color={myos.accent} /> : null}
         <RNText style={styles.message}>
           {STATUS_COPY[status] ?? "Waiting for local data…"}
         </RNText>

@@ -56,7 +56,7 @@ export const CONTACT_AVATAR_COLORS = [
   "#6366F1",
   "#4F46E5",
   "#10B981",
-  "#EC4899",
+  "#9A86E8",
   "#F59E0B",
   "#8B5CF6",
   "#06B6D4",

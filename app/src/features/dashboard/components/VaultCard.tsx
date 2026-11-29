@@ -23,7 +23,7 @@ export const VaultCard: React.FC<VaultCardProps> = ({ data, onPress }) => (
       <View style={styles.items}>
         <View style={styles.itemRow}>
           <View style={styles.itemIcon}>
-            <BodyText color={myos.pinkLight} strong>
+            <BodyText color={myos.accentSecondary} strong>
               N
             </BodyText>
           </View>
@@ -87,9 +87,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: myos.pinkWash,
+    backgroundColor: myos.accentWash,
     borderWidth: 1,
-    borderColor: myos.pinkBorder,
+    borderColor: myos.accentBorder,
   },
   receiptIcon: {
     backgroundColor: "rgba(0,217,154,0.10)",

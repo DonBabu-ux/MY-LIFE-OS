@@ -22,12 +22,10 @@ import {
   PrivacyStrip,
   QuickActions,
   GradientSurface,
-  MoneySummaryCard,
-  PlannerCard,
-  UsageCard,
-  ActivityCard,
-  ShoppingCard,
-  VaultCard,
+  MpesaHeroCard,
+  FinancialSummary,
+  RecentTransactions,
+  DailyOverview,
   DashboardSkeleton,
 } from "../components";
 
@@ -76,7 +74,9 @@ export const DashboardScreen: React.FC = () => {
         date={data?.formattedDate ?? "Preparing your day"}
         syncEnabled={syncEnabled}
         onSearch={() => navigation.navigate(Routes.Search)}
+        onNotifications={() => navigation.navigate(Routes.Settings)}
         onSettings={() => navigation.navigate(Routes.Settings)}
+        onProfile={() => navigation.navigate(Routes.Settings)}
       />
 
       <ScrollView
@@ -90,8 +90,8 @@ export const DashboardScreen: React.FC = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={refresh}
-            tintColor={myos.pink}
-            colors={[myos.pink]}
+            tintColor={myos.accent}
+            colors={[myos.accent]}
           />
         }
       >
@@ -104,13 +104,13 @@ export const DashboardScreen: React.FC = () => {
                 styles.permissionBanner,
                 {
                   backgroundColor: myos.surface,
-                  borderColor: myos.pinkBorder,
+                  borderColor: myos.accentBorder,
                 },
               ]}
             >
               <View style={styles.permissionBannerRow}>
                 <View style={styles.permIconBox}>
-                  <Icon name="shield-checkmark" size={20} color={myos.pinkLight} />
+                  <Icon name="shield-checkmark" size={20} color={myos.accent} />
                 </View>
                 <View style={styles.permissionCopy}>
                   <Text variant="bodyStrong" color="text" style={{ color: myos.text }}>
@@ -141,64 +141,36 @@ export const DashboardScreen: React.FC = () => {
 
           {data ? (
             <>
-              <MoneySummaryCard
-                data={data.money}
-                onPress={() => navigation.navigate(Routes.TabMoney)}
+              <MpesaHeroCard
+                mpesa={data.mpesa}
+                money={data.money}
+                onOpenMoney={() => navigation.navigate(Routes.TabMoney)}
               />
-              <PlannerCard
-                data={data.planner}
-                onPress={() => navigation.navigate(Routes.TabPlan)}
-              />
-              <UsageCard
-                data={data.phoneUsage}
-                onPress={() => navigation.navigate(Routes.TabMore)}
-              />
-              <ActivityCard
-                data={data.activity}
-                onPress={() =>
-                  navigation.navigate(Routes.TabMore, {
-                    screen: Routes.ActivityDashboard,
+              <FinancialSummary money={data.money} />
+              <RecentTransactions
+                transactions={data.money.recentTransactions}
+                currency={data.money.currency}
+                onTransaction={(id) =>
+                  navigation.navigate(Routes.TabMoney, {
+                    screen: Routes.TransactionDetail,
+                    params: { id },
                   })
                 }
+                onViewAll={() =>
+                  navigation.navigate(Routes.TabMoney, { screen: Routes.TransactionsList })
+                }
               />
-              <ShoppingCard
-                data={data.shopping}
-                onPress={() => navigation.navigate(Routes.TabMoney)}
+              <DailyOverview
+                data={data}
+                onTasks={() => navigation.navigate(Routes.TabPlan, { screen: Routes.DayView })}
+                onSchedule={() => navigation.navigate(Routes.TabPlan, { screen: Routes.Upcoming })}
+                onUsage={() =>
+                  navigation.navigate(Routes.TabMore, { screen: Routes.UsageDashboard })
+                }
+                onActivity={() =>
+                  navigation.navigate(Routes.TabMore, { screen: Routes.ActivityDashboard })
+                }
               />
-              <VaultCard
-                data={data.vault}
-                onPress={() => navigation.navigate(Routes.TabVault)}
-              />
-
-              {data.vault.latestDiary && (
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() =>
-                    navigation.navigate(Routes.TabVault, {
-                      screen: Routes.DiaryTimeline,
-                    })
-                  }
-                >
-                  <Card style={styles.diaryShortcut} padding="md">
-                    <View style={styles.diaryRow}>
-                      <Icon
-                        name="calendar-days-outline"
-                        size={18}
-                        color={myos.pink}
-                      />
-                      <View style={styles.diaryCopy}>
-                        <Text variant="bodyStrong" color="text" style={{ color: myos.text }}>
-                          Latest diary entry
-                        </Text>
-                        <Text variant="caption" color="textMuted" style={{ color: myos.textSecondary }}>
-                          {data.vault.latestDiary.title} · {data.vault.latestDiary.entryDate}
-                        </Text>
-                      </View>
-                      <Icon name="chevron-forward" size={16} color={myos.pinkLight} />
-                    </View>
-                  </Card>
-                </TouchableOpacity>
-              )}
             </>
           ) : (
             <DashboardSkeleton status={databaseStatus} />
@@ -239,9 +211,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: myos.pinkWash,
+    backgroundColor: myos.accentWash,
     borderWidth: 1,
-    borderColor: myos.pinkBorder,
+    borderColor: myos.accentBorder,
   },
   permissionCopy: { flex: 1, gap: 2 },
   permButton: {
@@ -249,25 +221,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: myos.pink,
+    backgroundColor: myos.accent,
   },
   permButtonText: {
     color: "#FFFFFF",
     fontSize: myos.font.support,
     fontWeight: "700",
   },
-  diaryShortcut: {
-    marginBottom: 4,
-    borderRadius: 18,
-    borderColor: myos.border,
-    backgroundColor: myos.surface,
-  },
-  diaryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  diaryCopy: { flex: 1, gap: 2 },
 });
 
 export default DashboardScreen;
