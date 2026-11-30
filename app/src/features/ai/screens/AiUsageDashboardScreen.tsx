@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, ScrollView, Text, TouchableOpacity, ActivityIndicator, Switch } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch } from "react-native";
 import { myos } from "@design";
 import { Screen, Header, Card, Text as BaseText, Icon, Badge } from "../../../components";
 import { aiUsageService } from "../../../services/aiUsageService";
@@ -98,7 +98,7 @@ export const AiUsageDashboardScreen: React.FC = () => {
         <Header title="AI Usage" subtitle="Local usage tracking and allowances" />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.summarySection}>
-            <Text variant="bodyStrong" style={styles.summaryTitle}>
+            <BaseText variant="bodyStrong" style={styles.summaryTitle}>
               Allowance & Usage
             </Text>
 
@@ -107,33 +107,33 @@ export const AiUsageDashboardScreen: React.FC = () => {
             ) : null}
 
             <View style={styles.allowanceRow}>
-              <Text variant="caption" style={{ color: myos.textMuted }}>Daily</Text>
-              <Text variant="h3" style={styles.allowanceValue}>
+              <BaseText variant="caption" style={{ color: myos.textMuted }}>Daily</Text>
+              <BaseText variant="h3" style={styles.allowanceValue}>
                 {checkDailyAllowance.remaining} / {formatMinutes(allowance.daily)} remaining
               </Text>
             </View>
 
             <View style={styles.allowanceRow}>
-              <Text variant="caption" style={{ color: myos.textMuted }}>Weekly</Text>
-              <Text variant="h3" style={styles.allowanceValue}>
+              <BaseText variant="caption" style={{ color: myos.textMuted }}>Weekly</Text>
+              <BaseText variant="h3" style={styles.allowanceValue}>
                 {checkWeeklyAllowance.remaining} / {formatMinutes(allowance.weekly)} remaining
               </Text>
             </View>
 
             <View style={styles.allowanceRow}>
-              <Text variant="caption" style={{ color: myos.textMuted }}>Monthly</Text>
-              <Text variant="h3" style={styles.allowanceValue}>
+              <BaseText variant="caption" style={{ color: myos.textMuted }}>Monthly</Text>
+              <BaseText variant="h3" style={styles.allowanceValue}>
                 {checkMonthlyAllowance.remaining} / {formatMinutes(allowance.monthly)} remaining
               </Text>
             </View>
 
             {usageSummary.length > 0 && (
               <View style={styles.resetInfo}>
-                <Text variant="caption" style={{ color: myos.textMuted }}>
+                <BaseText variant="caption" style={{ color: myos.textMuted }}>
                   Reset period: {mode === "daily" ? "daily" : mode === "weekly" ? "weekly" : "monthly"}
                 </Text>
                 <TouchableOpacity style={styles.resetButton} onPress={() => setShowResetModal(true)}>
-                  <Text variant="caption" style={{ color: myos.warning }}>Reset usage</Text>
+                  <BaseText variant="caption" style={{ color: myos.warning }}>Reset usage</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -145,7 +145,7 @@ export const AiUsageDashboardScreen: React.FC = () => {
                   style={[styles.chip, mode === option && styles.chipActive]}
                   onPress={() => setMode(option as Mode)}
                 >
-                  <Text variant="caption" style={mode === option ? styles.chipTextActive : styles.chipText}>
+                  <BaseText variant="caption" style={mode === option ? styles.chipTextActive : styles.chipText}>
                     {option}
                   </Text>
                 </TouchableOpacity>
@@ -156,7 +156,7 @@ export const AiUsageDashboardScreen: React.FC = () => {
               <View style={styles.grid}>
                 {weeklyTrend.days.map((days: number, i: number) => (
                   <View key={i} style={styles.gridCell}>
-                    <Text variant="caption" style={{ color: myos.text }}>{days}</Text>
+                    <BaseText variant="caption" style={{ color: myos.text }}>{days}</Text>
                     <View style={styles.bar} style={{ width: `${Math.min(days / 100 * 100, 100)}%` }} />
                   </View>
                 ))}
@@ -165,13 +165,13 @@ export const AiUsageDashboardScreen: React.FC = () => {
 
             {modelUsage.length > 0 && (
               <View style={styles.modelSection}>
-                <Text variant="bodyStrong" style={styles.summaryTitle}>
+                <BaseText variant="bodyStrong" style={styles.summaryTitle}>
                   Model Usage
                 </Text>
                 {modelUsage.map((m, i) => (
                   <View key={i} style={styles.modelRow}>
-                    <Text variant="caption" style={{ color: myos.textMuted }}>{m.modelKey}</Text>
-                    <Text variant="body" style={styles.modelCount}>{m.operationCount} operations</Text>
+                    <BaseText variant="caption" style={{ color: myos.textMuted }}>{m.modelKey}</Text>
+                    <BaseText variant="body" style={styles.modelCount}>{m.operationCount} operations</Text>
                   </View>
                 ))}
               </View>
@@ -184,14 +184,14 @@ export const AiUsageDashboardScreen: React.FC = () => {
       {showResetModal && (
         <View style={styles.modalBackground} onPress={() => setShowResetModal(false)} onPressOutside={() => setShowResetModal(false)}>
           <View style={styles.modalBox} role="dialog" aria-label="Reset AI Usage">
-            <Text variant="bodyStrong" style={styles.modalTitle}>Reset AI Usage</Text>
-            <Text variant="caption" style={{ color: myos.textMuted }}>\n              This will reset all AI usage counters. Are you sure?\n            </Text>
+            <BaseText variant="bodyStrong" style={styles.modalTitle}>Reset AI Usage</Text>
+            <BaseText variant="caption" style={{ color: myos.textMuted }}>\n              This will reset all AI usage counters. Are you sure?\n            </Text>
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.cancelButton} onPress={() => { setShowResetModal(false); setConfirmReset(false); }}>
-                <Text variant="body" style={styles.cancelText}>Cancel</Text>
+                <BaseText variant="body" style={styles.cancelText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.confirmButton} onPress={() => { setConfirmReset(true); setShowResetModal(false); }}>
-                <Text variant="body" style={styles.confirmText}>Reset</Text>
+                <BaseText variant="body" style={styles.confirmText}>Reset</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -202,8 +202,8 @@ export const AiUsageDashboardScreen: React.FC = () => {
       {confirmReset && (
         <View style={styles.confirmBackground} onPress={() => setConfirmReset(false)}>
           <View style={styles.confirmBox} role="alert" aria-labelledby="reset-success">
-            <Text variant="bodyStrong" style={styles.modalTitle}>Usage Reset</Text>
-            <Text variant="caption" style={{ color: myos.success }}>AI usage counters have been reset.</Text>
+            <BaseText variant="bodyStrong" style={styles.modalTitle}>Usage Reset</Text>
+            <BaseText variant="caption" style={{ color: myos.success }}>AI usage counters have been reset.</Text>
             <TouchableOpacity style={styles.closeButton} onPress={() => setConfirmReset(false)}>
               <Icon name="checkmark" size={20} color={myos.success} />
             </TouchableOpacity>
