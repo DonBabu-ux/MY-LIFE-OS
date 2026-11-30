@@ -31,6 +31,7 @@ import com.mylifeos.notifications.MyLifeNotificationsPackage
 import com.mylifeos.ota.OtaBundleLoader
 import com.mylifeos.ota.OtaPackage
 import com.mylifeos.security.SecureRandomPackage
+import com.mylifeos.usage.UsagePackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -48,6 +49,8 @@ class MainApplication : Application(), ReactApplication {
               add(AiPackage())
               // Local, permission-gated call-log lookup for M.Y.O.S. Caller ID.
               add(CallerPackage())
+              // Permission-gated Android usage statistics collector.
+              add(UsagePackage())
             }
 
         /**

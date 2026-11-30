@@ -57,10 +57,7 @@ import {
   AppDetailScreen,
   FocusRulesScreen,
 } from "../features/usage";
-import {
-  ActivityDashboardScreen,
-  ActivityHistoryScreen,
-} from "../features/activity";
+import { ActivityDashboardScreen } from "../features/activity";
 import {
   ContactsListScreen,
   ContactDetailScreen,
@@ -175,7 +172,7 @@ const MoreStack = () => (
     <MoreNav.Screen name={Routes.AppDetail} component={AppDetailScreen} />
     <MoreNav.Screen name={Routes.FocusRules} component={FocusRulesScreen} />
     <MoreNav.Screen name={Routes.ActivityDashboard} component={ActivityDashboardScreen} />
-    <MoreNav.Screen name={Routes.ActivityHistory} component={ActivityHistoryScreen} />
+    <MoreNav.Screen name={Routes.ActivityDashboard} component={ActivityDashboardScreen} />
     <MoreNav.Screen name={Routes.ContactsList} component={ContactsListScreen} />
     <MoreNav.Screen name={Routes.ContactDetail} component={ContactDetailScreen} />
     <MoreNav.Screen name={Routes.DuplicateReview} component={DuplicateReviewScreen} />

@@ -33,6 +33,7 @@ import {
 import { useUsageStore } from "../state/usageSlice";
 import { formatDuration, APP_CATEGORIES, type AppUsageItem } from "../mock";
 import { getUsageWeekLabels } from "../services/usageService";
+import { usageCollector } from "../services/usageCollector";
 import { Routes } from "../../../navigation/routes";
 
 export const UsageDashboardScreen: React.FC = () => {
@@ -52,7 +53,7 @@ export const UsageDashboardScreen: React.FC = () => {
   const hydrateUsage = useUsageStore((s) => s.hydrateUsage);
 
   useEffect(() => {
-    hydrateUsage();
+    void usageCollector.syncToday().then(() => hydrateUsage());
   }, [hydrateUsage]);
 
   const todayMinutes = getTodayTotalMinutes();

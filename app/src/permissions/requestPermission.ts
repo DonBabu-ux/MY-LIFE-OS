@@ -73,6 +73,18 @@ export async function requestAppPermission(
     return false;
   }
 
+  if (permission === "usage") {
+    if (Platform.OS === "android" && (ReactNativeModule as any).NativeModules?.UsageStatsModule) {
+      try {
+        await (ReactNativeModule as any).NativeModules.UsageStatsModule.openUsageAccessSettings();
+      } catch {
+        // The settings screen may be unavailable; keep the permission honest.
+      }
+    }
+    store.setPermission("usage", false);
+    return false;
+  }
+
   // Keep local state honest: an unavailable capability is never reported as granted.
   store.setPermission(permission, false);
   return false;
@@ -94,6 +106,10 @@ export const checkAndroidPermission = async (
   }
   if (permission === "contacts") {
     return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_CONTACTS);
+  }
+  if (permission === "usage") {
+    const module = (ReactNativeModule as any).NativeModules?.UsageStatsModule;
+    return module ? Boolean(await module.hasPermission()) : false;
   }
   return false;
 };

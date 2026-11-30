@@ -1,4 +1,5 @@
 import { getDb } from '../client';
+import { uuidv4 } from '../../security/uuid';
 import type { AppUsageRow } from '../types';
 
 export interface UsageSummary {
@@ -13,6 +14,22 @@ export const usageRepository = {
       [day],
     );
     return (result.rows ?? []) as unknown as AppUsageRow[];
+  },
+
+  /** Replaces one day's usage snapshot atomically enough for offline display. */
+  replaceForDate(
+    day: string,
+    rows: Array<{ packageName: string; durationMs: number; launches: number }>,
+  ): void {
+    const db = getDb();
+    db.executeSync(`DELETE FROM app_usage WHERE bucket_date = ?`, [day]);
+    for (const row of rows) {
+      db.executeSync(
+        `INSERT INTO app_usage (id, package_name, bucket_date, duration_ms, launches, category)
+         VALUES (?, ?, ?, ?, ?, NULL)`,
+        [uuidv4(), row.packageName, day, Math.max(0, Math.round(row.durationMs)), Math.max(0, Math.round(row.launches))],
+      );
+    }
   },
 
   summaryForDate(day: string): UsageSummary {

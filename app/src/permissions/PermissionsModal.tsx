@@ -59,9 +59,9 @@ const PERMISSION_ITEMS: PermissionItem[] = [
   {
     key: "usage",
     title: "Screen Time & App Limits",
-    desc: "Usage access is not enabled in this build.",
+    desc: "Android usage access is granted in system settings and stays on this device.",
     icon: "hourglass-outline",
-    badge: "Unavailable",
+    badge: "Optional",
   },
 ];
 
@@ -177,7 +177,8 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
                       item.key !== "notifications" &&
                       item.key !== "microphone" &&
                       item.key !== "callLog" &&
-                      item.key !== "contacts"
+                      item.key !== "contacts" &&
+                      item.key !== "usage"
                     }
                     onValueChange={() => handleToggle(item.key)}
                     trackColor={{ false: theme.colors.border, true: theme.colors.accent }}

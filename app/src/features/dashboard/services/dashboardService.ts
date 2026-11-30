@@ -151,8 +151,8 @@ export const loadDashboard = (): DashboardData => {
     activity: {
       steps: activity.steps,
       stepsTarget: Number(settingsRepository.get('dailyStepsTarget', '10000') ?? 10000),
-      distanceKm: activity.distanceKm,
-      activeMinutes: activity.activeMinutes,
+      distanceKm: Number((activity.distance_m / 1000).toFixed(1)),
+      activeMinutes: Math.round(activity.active_ms / 60000),
       source: activity.steps > 0 ? 'device' : 'unavailable',
     },
     shopping: {
