@@ -5,7 +5,7 @@ describe("database migrations", () => {
     expect(migrations.map((migration) => migration.id)).toEqual(
       Array.from({ length: migrations.length }, (_, index) => index + 1),
     );
-    expect(migrations[migrations.length - 1].id).toBe(17);
+    expect(migrations[migrations.length - 1].id).toBe(18);
   });
 
   it("creates the tables required by the offline-first modules", () => {
@@ -30,6 +30,7 @@ describe("database migrations", () => {
       "recurring_income",
       "events",
       "standalone_reminders",
+      "mpesa_accounts",
     ];
     for (const table of requiredTables) {
       expect(sql).toMatch(

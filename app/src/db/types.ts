@@ -94,6 +94,20 @@ export interface RecurringIncomeRow {
   deleted_at: string | null;
 }
 
+export interface MpesaAccountRow {
+  id: string;
+  phone_number: string;
+  registered: number;
+  consent_given: number;
+  last_sms_at: string | null;
+  balance_minor: number;
+  currency: string;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface InvestmentRow {
   id: string;
   name: string;

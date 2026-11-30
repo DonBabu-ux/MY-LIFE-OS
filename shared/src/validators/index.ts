@@ -11,6 +11,7 @@ export * from './officeDocument.schema';
 export * from './budget.schema';
 export * from './savings.schema';
 export * from './investment.schema';
+export * from './mpesaAccount.schema';
 export * from './recurringIncome.schema';
 export * from './event.schema';
 export * from './reminder.schema';
