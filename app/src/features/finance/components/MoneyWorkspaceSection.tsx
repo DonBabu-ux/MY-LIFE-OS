@@ -27,10 +27,11 @@ export const MoneyWorkspaceSection: React.FC<{
 
   const links: Link[] = [
     { icon: "receipt-outline", label: "Transactions", caption: "All, incoming, outgoing, transfers", onPress: () => onNavigate("TransactionsList") },
-    { icon: "today", label: "Budgets", caption: "Monthly and category tracking", unavailable: "Budget tracking is on this page. Use the monthly budget card above." },
+    { icon: "today", label: "Budgets", caption: "Monthly and category tracking", onPress: () => onNavigate("Budgets") },
     { icon: "trending-up", label: "Cashflow", caption: "Money in, money out, net flow", unavailable: "The cashflow chart is on this page, below the workspace." },
-    { icon: "wallet-outline", label: "Savings", caption: "Goals and contributions", unavailable: "Your savings summary is on this page, below the workspace." },
-    { icon: "briefcase-outline", label: "Investments", caption: "Portfolio tracking", unavailable: "Investment tracking is not available in this build. No data is invented." },
+    { icon: "wallet-outline", label: "Savings", caption: "Goals and contributions", onPress: () => onNavigate("Savings") },
+    { icon: "briefcase-outline", label: "Investments", caption: "Portfolio tracking", onPress: () => onNavigate("Investments") },
+    { icon: "arrow-down-circle-outline", label: "Recurring income", caption: "Salaries and planned deposits", onPress: () => onNavigate("RecurringIncome") },
     { icon: "document-outline", label: "Receipts", caption: "Scan and attach proof", onPress: () => onNavigate("ReceiptsList") },
   ];
 

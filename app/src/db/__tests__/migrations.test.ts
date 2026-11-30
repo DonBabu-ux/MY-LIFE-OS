@@ -5,7 +5,7 @@ describe("database migrations", () => {
     expect(migrations.map((migration) => migration.id)).toEqual(
       Array.from({ length: migrations.length }, (_, index) => index + 1),
     );
-    expect(migrations[migrations.length - 1].id).toBe(12);
+    expect(migrations[migrations.length - 1].id).toBe(17);
   });
 
   it("creates the tables required by the offline-first modules", () => {
@@ -23,6 +23,13 @@ describe("database migrations", () => {
       "sync_records",
       "notification_schedules",
       "goals",
+      "budgets",
+      "budget_history",
+      "investments",
+      "investment_history",
+      "recurring_income",
+      "events",
+      "standalone_reminders",
     ];
     for (const table of requiredTables) {
       expect(sql).toMatch(
@@ -71,6 +78,38 @@ describe("database migrations", () => {
         new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`),
       );
     }
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+  });
+
+  it("creates additive budget tables without destructive statements", () => {
+    const sql = migrations.find((migration) => migration.id === 13)?.sql ?? "";
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS budgets/);
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS budget_history/);
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+  });
+
+  it("creates additive investment tables without destructive statements", () => {
+    const sql = migrations.find((migration) => migration.id === 14)?.sql ?? "";
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS investments/);
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS investment_history/);
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+  });
+
+  it("creates the recurring income schedule additively", () => {
+    const sql = migrations.find((migration) => migration.id === 15)?.sql ?? "";
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS recurring_income/);
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+  });
+
+  it("creates the events table additively", () => {
+    const sql = migrations.find((migration) => migration.id === 16)?.sql ?? "";
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS events/);
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
+  });
+
+  it("creates the standalone reminders table additively", () => {
+    const sql = migrations.find((migration) => migration.id === 17)?.sql ?? "";
+    expect(sql).toMatch(/CREATE TABLE IF NOT EXISTS standalone_reminders/);
     expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
   });
 

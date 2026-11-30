@@ -28,6 +28,10 @@ export type DashboardStackParamList = {
 
 export type MoneyStackParamList = {
   FinanceHome: undefined;
+  Budgets: undefined;
+  Savings: undefined;
+  Investments: undefined;
+  RecurringIncome: undefined;
   TransactionsList: undefined;
   TransactionDetail: { id: string };
   AddTransaction: undefined;
@@ -51,6 +55,8 @@ export type VaultStackParamList = {
 
 export type PlanStackParamList = {
   PlanHome: undefined;
+  Events: undefined;
+  Reminders: undefined;
   DayView: undefined;
   TaskDetail: { id?: string } | undefined;
   Upcoming: undefined;

@@ -10,6 +10,11 @@ import m009 from './009_sync';
 import m010 from './010_local_intelligence';
 import m011 from './011_ai';
 import m012 from './012_office';
+import m013 from './013_budgets';
+import m014 from './014_investments';
+import m015 from './015_recurring_income';
+import m016 from './016_events';
+import m017 from './017_reminders';
 
 export const migrations = [
   { id: 1, sql: m001 },
@@ -24,4 +29,9 @@ export const migrations = [
   { id: 10, sql: m010 },
   { id: 11, sql: m011 },
   { id: 12, sql: m012 },
+  { id: 13, sql: m013 },
+  { id: 14, sql: m014 },
+  { id: 15, sql: m015 },
+  { id: 16, sql: m016 },
+  { id: 17, sql: m017 },
 ];

@@ -36,8 +36,8 @@ const QUICK_ACTIONS = [
   { label: "Note", icon: "document-outline", tab: Routes.TabVault, screen: Routes.NoteEditor },
   { label: "Diary", icon: "book-open-outline", tab: Routes.TabVault, screen: Routes.DiaryEditor },
   { label: "Shopping", icon: "cart-outline", tab: Routes.TabMoney, screen: Routes.ShoppingLists },
-  { label: "Reminder", icon: "alarm-outline", tab: Routes.TabPlan, screen: Routes.Upcoming },
-  { label: "Event", icon: "calendar-days-outline", tab: Routes.TabPlan, screen: Routes.DayView },
+  { label: "Reminder", icon: "alarm-outline", tab: Routes.TabPlan, screen: Routes.Reminders },
+  { label: "Event", icon: "calendar-days-outline", tab: Routes.TabPlan, screen: Routes.Events },
 ] as const;
 
 export const DashboardScreen: React.FC = () => {

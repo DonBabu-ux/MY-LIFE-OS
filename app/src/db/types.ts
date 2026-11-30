@@ -31,6 +31,91 @@ export interface CategoryRow {
   updated_at: string;
 }
 
+export interface BudgetRow {
+  id: string;
+  category_id: string | null;
+  period: "monthly";
+  amount_minor: number;
+  currency: string;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface BudgetHistoryRow {
+  id: string;
+  budget_id: string;
+  amount_minor: number;
+  changed_at: string;
+  note: string | null;
+}
+
+export interface StandaloneReminderRow {
+  id: string;
+  title: string;
+  note: string | null;
+  fire_at: string;
+  repeat_rule: "none" | "daily" | "weekly" | "monthly";
+  enabled: number;
+  notification_id: number | null;
+  fired: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface EventRow {
+  id: string;
+  title: string;
+  description: string | null;
+  start_at: string;
+  end_at: string;
+  all_day: number;
+  location: string | null;
+  reminder_minutes: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface RecurringIncomeRow {
+  id: string;
+  source: string;
+  amount_minor: number;
+  currency: string;
+  frequency: "weekly" | "monthly" | "yearly";
+  next_date: string;
+  category_id: string | null;
+  note: string | null;
+  enabled: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface InvestmentRow {
+  id: string;
+  name: string;
+  type: "stocks" | "crypto" | "funds" | "bonds" | "other";
+  invested_minor: number;
+  current_value_minor: number;
+  currency: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface InvestmentHistoryRow {
+  id: string;
+  investment_id: string;
+  kind: "contribution" | "withdrawal" | "valuation";
+  amount_minor: number;
+  note: string | null;
+  created_at: string;
+}
+
 export interface TransactionRow extends BaseRow {
   type: 'income' | 'expense' | 'transfer' | 'withdrawal';
   amount_minor: number;

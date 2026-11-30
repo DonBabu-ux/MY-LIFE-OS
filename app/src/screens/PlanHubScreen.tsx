@@ -35,15 +35,15 @@ export const PlanHubScreen: React.FC = () => {
     },
     {
       title: "Reminders",
-      caption: "Time-based reminders from tasks",
+      caption: "Standalone alerts and recurring reminders",
       icon: "alarm-outline",
-      onPress: () => navigation.navigate(Routes.Upcoming),
+      onPress: () => navigation.navigate(Routes.Reminders),
     },
     {
       title: "Events",
-      caption: "Scheduled blocks in the day view",
+      caption: "Day, week and month calendar",
       icon: "calendar-days-outline",
-      onPress: () => navigation.navigate(Routes.DayView),
+      onPress: () => navigation.navigate(Routes.Events),
     },
     {
       title: "Shopping",

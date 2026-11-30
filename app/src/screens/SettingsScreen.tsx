@@ -104,6 +104,8 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
   const setReducedMotion = useSettingsStore((s) => s.setReducedMotion);
+  const notificationPreferences = useSettingsStore((s) => s.notificationPreferences);
+  const setNotificationPreference = useSettingsStore((s) => s.setNotificationPreference);
   const syncCategories = useSettingsStore((s) => s.syncCategories);
   const toggleSyncCategory = useSettingsStore((s) => s.toggleSyncCategory);
   const permissions = useSettingsStore((s) => s.permissions);
@@ -427,6 +429,42 @@ const SettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                     <Switch
                       value={syncCategories[cat.key]}
                       onValueChange={() => toggleSyncCategory(cat.key)}
+                      trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
+                      thumbColor="#FFF"
+                    />
+                  }
+                />
+              </React.Fragment>
+            ))}
+          </Card>
+        </View>
+
+        {/* Notification preferences */}
+        <View style={styles.section}>
+          <Text variant="captionStrong" color="textMuted" style={styles.sectionTitle}>
+            NOTIFICATIONS
+          </Text>
+          <Card style={styles.card}>
+            {(
+              [
+                ["tasks", "Task reminders"],
+                ["calendar", "Calendar events"],
+                ["finance", "Finance alerts"],
+                ["shopping", "Shopping reminders"],
+                ["daily", "Daily briefing"],
+                ["important", "Important alerts"],
+              ] as const
+            ).map(([key, label], index) => (
+              <React.Fragment key={key}>
+                {index > 0 ? <Divider /> : null}
+                <SettingRow
+                  icon="notifications-outline"
+                  title={label}
+                  subtitle="Local notifications only"
+                  right={
+                    <Switch
+                      value={notificationPreferences[key]}
+                      onValueChange={(enabled) => setNotificationPreference(key, enabled)}
                       trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.accent }}
                       thumbColor="#FFF"
                     />

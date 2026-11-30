@@ -25,6 +25,10 @@ export const Routes = {
 
   // Money stack
   FinanceHome: "FinanceHome",
+  Budgets: "Budgets",
+  Savings: "Savings",
+  Investments: "Investments",
+  RecurringIncome: "RecurringIncome",
   TransactionsList: "TransactionsList",
   TransactionDetail: "TransactionDetail",
   AddTransaction: "AddTransaction",
@@ -46,6 +50,8 @@ export const Routes = {
 
   // Plan stack
   PlanHome: "PlanHome",
+  Events: "Events",
+  Reminders: "Reminders",
   DayView: "DayView",
   TaskDetail: "TaskDetail",
   Upcoming: "Upcoming",

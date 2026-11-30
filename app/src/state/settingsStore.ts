@@ -20,6 +20,15 @@ export interface SyncCategorySettings {
   contacts: boolean;
 }
 
+export interface NotificationPreferences {
+  tasks: boolean;
+  calendar: boolean;
+  finance: boolean;
+  shopping: boolean;
+  daily: boolean;
+  important: boolean;
+}
+
 export interface SpamReport {
   id: string;
   number: string;
@@ -47,6 +56,7 @@ interface SettingsState {
   autoLockTimeout: "immediate" | "1min" | "5min" | "15min" | "never";
   themeMode: "system" | "dark" | "light";
   reducedMotion: boolean;
+  notificationPreferences: NotificationPreferences;
   syncCategories: SyncCategorySettings;
   permissions: PermissionSettings;
   callerIdEnabled: boolean;
@@ -62,6 +72,10 @@ interface SettingsState {
   setAutoLockTimeout: (timeout: "immediate" | "1min" | "5min" | "15min" | "never") => void;
   setThemeMode: (mode: "system" | "dark" | "light") => void;
   setReducedMotion: (reduced: boolean) => void;
+  setNotificationPreference: (
+    key: keyof NotificationPreferences,
+    enabled: boolean,
+  ) => void;
   toggleSyncCategory: (category: keyof SyncCategorySettings) => void;
   togglePermission: (perm: keyof PermissionSettings) => void;
   setPermission: (perm: keyof PermissionSettings, granted: boolean) => void;
@@ -75,6 +89,15 @@ interface SettingsState {
   clearAllLocalData: () => void;
   hydrateSettings: () => void;
 }
+
+const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  tasks: true,
+  calendar: true,
+  finance: true,
+  shopping: true,
+  daily: false,
+  important: true,
+};
 
 const DEFAULT_SYNC_CATEGORIES: SyncCategorySettings = {
   money: false,
@@ -130,6 +153,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   autoLockTimeout: "5min",
   themeMode: "dark",
   reducedMotion: false,
+  notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
   syncCategories: DEFAULT_SYNC_CATEGORIES,
   permissions: DEFAULT_PERMISSIONS,
   callerIdEnabled: false,
@@ -156,6 +180,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         "dark",
       ) as SettingsState["themeMode"],
       reducedMotion: boolean("reducedMotion", false),
+      notificationPreferences: settingsRepository.getJson(
+        "settings.notificationPreferences",
+        DEFAULT_NOTIFICATION_PREFERENCES,
+      ),
       syncCategories: settingsRepository.getJson(
         "settings.syncCategories",
         DEFAULT_SYNC_CATEGORIES,
@@ -203,6 +231,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setReducedMotion: (reduced) => {
     set({ reducedMotion: reduced });
     persist("reducedMotion", reduced);
+  },
+
+  setNotificationPreference: (key, enabled) => {
+    const next = { ...get().notificationPreferences, [key]: enabled };
+    set({ notificationPreferences: next });
+    persist("notificationPreferences", next);
   },
 
   toggleSyncCategory: (category) => {
@@ -304,6 +338,13 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       "goals",
       "emergency_items",
       "categories",
+      "budgets",
+      "budget_history",
+      "investments",
+      "investment_history",
+      "recurring_income",
+      "events",
+      "standalone_reminders",
     ];
     for (const table of tables) {
       try {
@@ -318,6 +359,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       pin: "",
       pinSalt: "",
       isBiometricEnabled: false,
+      notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
       syncCategories: DEFAULT_SYNC_CATEGORIES,
       permissions: DEFAULT_PERMISSIONS,
       callerIdEnabled: false,
@@ -330,6 +372,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     persist("isBiometricEnabled", false);
     persist("pinHash", "");
     persist("pinSalt", "");
+    persist("notificationPreferences", DEFAULT_NOTIFICATION_PREFERENCES);
     persist("syncCategories", DEFAULT_SYNC_CATEGORIES);
     persist("permissions", DEFAULT_PERMISSIONS);
     persist("callerIdEnabled", false);

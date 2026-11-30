@@ -17,6 +17,10 @@ import type {
   MoreStackParamList,
 } from "./types";
 import { DashboardScreen } from "../features/dashboard";
+import { BudgetsScreen } from "../features/budgets";
+import { SavingsScreen } from "../features/savings";
+import { InvestmentsScreen } from "../features/investments";
+import { RecurringIncomeScreen } from "../features/recurring-income";
 import {
   FinanceDashboardScreen,
   TransactionsListScreen,
@@ -91,6 +95,8 @@ import { MoreHubScreen } from "../screens/MoreHubScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
 import { VaultHubScreen } from "../screens/VaultHubScreen";
 import { PlanHubScreen } from "../screens/PlanHubScreen";
+import { EventsScreen } from "../features/events";
+import { RemindersScreen } from "../features/reminders";
 import {
   CallerIdScreen,
   RecentCallsScreen,
@@ -119,6 +125,10 @@ const MoneyNav = createNativeStackNavigator<MoneyStackParamList>();
 const MoneyStack = () => (
   <MoneyNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
     <MoneyNav.Screen name={Routes.FinanceHome} component={FinanceDashboardScreen} />
+    <MoneyNav.Screen name={Routes.Budgets} component={BudgetsScreen} />
+    <MoneyNav.Screen name={Routes.Savings} component={SavingsScreen} />
+    <MoneyNav.Screen name={Routes.Investments} component={InvestmentsScreen} />
+    <MoneyNav.Screen name={Routes.RecurringIncome} component={RecurringIncomeScreen} />
     <MoneyNav.Screen name={Routes.TransactionsList} component={TransactionsListScreen} />
     <MoneyNav.Screen name={Routes.TransactionDetail} component={TransactionDetailScreen} />
     <MoneyNav.Screen name={Routes.AddTransaction} component={AddTransactionScreen} options={{ animation: "slide_from_bottom" }} />
@@ -148,6 +158,8 @@ const PlanNav = createNativeStackNavigator<PlanStackParamList>();
 const PlanStack = () => (
   <PlanNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
     <PlanNav.Screen name={Routes.PlanHome} component={PlanHubScreen} />
+    <PlanNav.Screen name={Routes.Events} component={EventsScreen} />
+    <PlanNav.Screen name={Routes.Reminders} component={RemindersScreen} />
     <PlanNav.Screen name={Routes.DayView} component={DayViewScreen} />
     <PlanNav.Screen name={Routes.TaskDetail} component={TaskDetailScreen} options={{ animation: "slide_from_bottom" }} />
     <PlanNav.Screen name={Routes.Upcoming} component={UpcomingViewScreen} />
