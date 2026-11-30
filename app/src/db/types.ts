@@ -213,6 +213,15 @@ export interface NoteRow extends BaseRow {
   is_favorite: number;
 }
 
+export interface UserRow {
+  id: string;
+  displayName: string;
+  callerVisibility: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface NoteTagRow {
   note_id: string;
   tag: string;

@@ -2,16 +2,18 @@ import React from "react";
 import { ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { myos } from "@design";
 import { Screen, Header, Icon, Text } from "../components";
+import { userRepository } from "../db/repositories/userRepository";
 import { settingsRepository } from "../db/repositories/settingsRepository";
 import { useSettingsStore } from "../state/settingsStore";
 
 export const ProfileScreen: React.FC = () => {
-  const [name, setName] = React.useState(() => settingsRepository.get("preferredName", "there") ?? "there");
+  const { displayName, callerVisibility } = userRepository.getProfile();
+  const [name, setName] = React.useState(displayName);
+  const [identityVisible, setIdentityVisible] = React.useState(callerVisibility === 1);
   const [saved, setSaved] = React.useState(false);
-  const identityVisible = useSettingsStore((s) => s.callerIdentityVisible);
-  const setIdentityVisible = useSettingsStore((s) => s.setCallerIdentityVisible);
 
   const save = () => {
+    userRepository.upsert({ displayName: name.trim() || "M.Y.O.S. User", callerVisibility: identityVisible });
     settingsRepository.set("preferredName", name.trim() || "there");
     setSaved(true);
   };
@@ -38,7 +40,7 @@ export const ProfileScreen: React.FC = () => {
             Display name
           </Text>
           <Text variant="caption" color="textMuted">
-            Used in your greeting. No account directory is connected in this build.
+            Used in your greeting.
           </Text>
           <Text style={styles.inputLabel}>Preferred name</Text>
           <TextInput

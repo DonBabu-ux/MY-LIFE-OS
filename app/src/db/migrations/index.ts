@@ -16,6 +16,7 @@ import m015 from './015_recurring_income';
 import m016 from './016_events';
 import m017 from './017_reminders';
 import m018 from './018_mpesaaccount';
+import m019 from './019_users';
 
 export const migrations = [
   { id: 1, sql: m001 },
@@ -36,4 +37,5 @@ export const migrations = [
   { id: 16, sql: m016 },
   { id: 17, sql: m017 },
   { id: 18, sql: m018 },
+  { id: 19, sql: m019 },
 ];

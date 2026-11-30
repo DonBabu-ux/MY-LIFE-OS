@@ -14,6 +14,7 @@ export * from './ContactSnapshot';
 export * from './SyncRecord';
 export * from './AiIntelligence';
 export * from './MpesaAccount';
+export * from './User';
 export * from './OfficeDocument';
 export * from './Budget';
 export * from './Savings';
