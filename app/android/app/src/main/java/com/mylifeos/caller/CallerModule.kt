@@ -84,7 +84,7 @@ class CallerModule(private val reactContext: ReactApplicationContext) :
                         CallLog.Calls.INCOMING_TYPE -> "incoming"
                         CallLog.Calls.OUTGOING_TYPE -> "outgoing"
                         CallLog.Calls.MISSED_TYPE -> "missed"
-                        else -> "unknown",
+                        else -> "unknown"
                     },
                 )
                 val name = cursor.getString(cursor.getColumnIndex(CallLog.Calls.CACHED_NAME))
