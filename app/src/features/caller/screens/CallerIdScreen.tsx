@@ -1,6 +1,6 @@
 import React from "react";
 import { ScrollView, StyleSheet, Switch, TouchableOpacity, View } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { myos } from "@design";
 import { Screen, Header, Icon, Text } from "../../../components";
 import { Routes } from "../../../navigation/routes";
@@ -13,10 +13,38 @@ export const CallerIdScreen: React.FC = () => {
   const callerIdEnabled = useSettingsStore((s) => s.callerIdEnabled);
   const identityVisible = useSettingsStore((s) => s.callerIdentityVisible);
   const permissions = useSettingsStore((s) => s.permissions);
+  const blockedNumbers = useSettingsStore((s) => s.blockedNumbers);
+  const spamReports = useSettingsStore((s) => s.spamReports);
   const setCallerIdEnabled = useSettingsStore((s) => s.setCallerIdEnabled);
   const setCallerIdentityVisible = useSettingsStore((s) => s.setCallerIdentityVisible);
   const [nativeSupported, setNativeSupported] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const [roleHeld, setRoleHeld] = React.useState(false);
+
+  const silencedNumbers = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    spamReports.forEach((report) => counts.set(report.number, (counts.get(report.number) ?? 0) + 1));
+    return Array.from(counts.entries())
+      .filter(([, count]) => count >= 3)
+      .map(([number]) => number);
+  }, [spamReports]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      void callerBridge.isScreeningRoleHeld().then((held) => {
+        if (active) setRoleHeld(held);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  React.useEffect(() => {
+    if (!nativeSupported) return;
+    void callerBridge.setScreeningRules(callerIdEnabled, blockedNumbers, silencedNumbers);
+  }, [callerIdEnabled, blockedNumbers, silencedNumbers, nativeSupported]);
 
   React.useEffect(() => {
     let active = true;
@@ -85,6 +113,36 @@ export const CallerIdScreen: React.FC = () => {
 
         <View style={styles.card}>
           <Text variant="bodyStrong" style={styles.sectionTitle}>
+            Android call screening
+          </Text>
+          <View style={styles.statusRow}>
+            <StatusDot ok={roleHeld} />
+            <Text variant="caption" color="textMuted">
+              {roleHeld ? "M.Y.O.S. is the active call-screening app" : "Call-screening role not granted"}
+            </Text>
+          </View>
+          <Text variant="caption" color="textMuted" style={styles.note}>
+            Blocks only numbers you explicitly blocked. Silences numbers with at least three local
+            reports. A single report never blocks or silences a caller.
+          </Text>
+          {!roleHeld ? (
+            <TouchableOpacity
+              style={styles.roleButton}
+              onPress={() =>
+                void callerBridge.openScreeningRoleSettings().then(() =>
+                  callerBridge.isScreeningRoleHeld().then(setRoleHeld),
+                )
+              }
+            >
+              <Text variant="bodyStrong" style={styles.roleButtonText}>
+                Set as caller ID app
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+
+        <View style={styles.card}>
+          <Text variant="bodyStrong" style={styles.sectionTitle}>
             Open
           </Text>
           <TouchableOpacity style={styles.row} onPress={() => navigation.navigate(Routes.RecentCalls)}>
@@ -133,7 +191,8 @@ export const CallerIdScreen: React.FC = () => {
           </Text>
           <Text variant="caption" color="textMuted" style={styles.note}>
             No M.Y.O.S. user directory is available in this build, so registered-user identity and
-            verification badges are not claimed. Android call-screening role is not enabled.
+            verification badges are not claimed. Call screening cannot display a caller name on the
+            system dialer.
           </Text>
         </View>
       </ScrollView>
@@ -171,5 +230,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   rowText: { flex: 1, color: myos.text },
   privacyRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  roleButton: {
+    alignItems: "center",
+    paddingVertical: 11,
+    borderRadius: 12,
+    backgroundColor: myos.accent,
+  },
+  roleButtonText: { color: "#FFFFFF" },
   note: { lineHeight: 18 },
 });

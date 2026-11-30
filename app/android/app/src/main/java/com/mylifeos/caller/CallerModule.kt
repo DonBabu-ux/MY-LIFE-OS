@@ -9,7 +9,10 @@
 package com.mylifeos.caller
 
 import android.Manifest
+import android.app.role.RoleManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.database.Cursor
 import android.net.Uri
 import android.provider.CallLog
@@ -21,6 +24,7 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReadableArray
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -131,6 +135,51 @@ class CallerModule(private val reactContext: ReactApplicationContext) :
         } finally {
             cursor?.close()
         }
+    }
+
+    @ReactMethod
+    fun isScreeningRoleHeld(promise: Promise) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            promise.resolve(false)
+            return
+        }
+        val roleManager = reactContext.getSystemService(RoleManager::class.java)
+        promise.resolve(roleManager?.isRoleHeld(CallerScreeningService.SCREENING_ROLE) == true)
+    }
+
+    @ReactMethod
+    fun openScreeningRoleSettings(promise: Promise) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            promise.resolve(false)
+            return
+        }
+        val roleManager = reactContext.getSystemService(RoleManager::class.java)
+        if (roleManager == null || !roleManager.isRoleAvailable(CallerScreeningService.SCREENING_ROLE)) {
+            promise.resolve(false)
+            return
+        }
+        val intent = roleManager.createRequestRoleIntent(CallerScreeningService.SCREENING_ROLE)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        reactContext.startActivity(intent)
+        promise.resolve(true)
+    }
+
+    @ReactMethod
+    fun setScreeningRules(
+        enabled: Boolean,
+        blocked: ReadableArray,
+        silenced: ReadableArray,
+        promise: Promise,
+    ) {
+        val toStringSet = { array: ReadableArray ->
+            (0 until array.size()).mapNotNull { index -> array.getString(index) }.toSet()
+        }
+        CallerScreeningService.prefs(reactContext).edit()
+            .putBoolean(CallerScreeningService.KEY_ENABLED, enabled)
+            .putStringSet(CallerScreeningService.KEY_BLOCKED, toStringSet(blocked))
+            .putStringSet(CallerScreeningService.KEY_SILENCED, toStringSet(silenced))
+            .apply()
+        promise.resolve(true)
     }
 
     @ReactMethod

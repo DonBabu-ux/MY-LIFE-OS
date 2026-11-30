@@ -20,6 +20,13 @@ interface CallerNativeModule {
   getRecentCalls(limit: number): Promise<RecentCallRecord[]>;
   lookupContact(number: string): Promise<ContactMatch | null>;
   formatTimestamp(timestamp: number): Promise<string>;
+  isScreeningRoleHeld(): Promise<boolean>;
+  openScreeningRoleSettings(): Promise<boolean>;
+  setScreeningRules(
+    enabled: boolean,
+    blocked: string[],
+    silenced: string[],
+  ): Promise<boolean>;
 }
 
 const native = (Platform.OS === "android" ? NativeModules.CallerModule : null) as
@@ -59,6 +66,31 @@ export const callerBridge = {
       return await native.formatTimestamp(timestamp);
     } catch {
       return new Date(timestamp).toLocaleString();
+    }
+  },
+
+  isScreeningRoleHeld: async (): Promise<boolean> =>
+    native ? native.isScreeningRoleHeld() : false,
+
+  openScreeningRoleSettings: async (): Promise<boolean> => {
+    if (!native) return false;
+    try {
+      return await native.openScreeningRoleSettings();
+    } catch {
+      return false;
+    }
+  },
+
+  setScreeningRules: async (
+    enabled: boolean,
+    blocked: string[],
+    silenced: string[],
+  ): Promise<boolean> => {
+    if (!native) return false;
+    try {
+      return await native.setScreeningRules(enabled, blocked, silenced);
+    } catch {
+      return false;
     }
   },
 };

@@ -55,6 +55,16 @@
         android:exported="false"
         android:foregroundServiceType="microphone" />
 
+      <!-- User must grant the CALL_SCREENING role in Android settings. -->
+      <service
+        android:name=".caller.CallerScreeningService"
+        android:exported="true"
+        android:permission="android.permission.BIND_CALL_SCREENING_SERVICE">
+        <intent-filter>
+          <action android:name="android.telecom.CallScreeningService" />
+        </intent-filter>
+      </service>
+
       <receiver
         android:name=".ai.RecordingBootReceiver"
         android:exported="false">
