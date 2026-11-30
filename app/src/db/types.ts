@@ -222,6 +222,64 @@ export interface UserRow {
   deleted_at: string | null;
 }
 
+export interface SubscriptionStateRow {
+  id: string;
+  user_id: string;
+  package_id: string;
+  status: "trial" | "active" | "expired" | "cancelled" | "paused";
+  started_at: string;
+  expires_at: string;
+  trial_ends_at: string | null;
+  cancelled_at: string | null;
+  resumed_at: string | null;
+  auto_renew: number;
+  payment_provider: string;
+  provider_transaction_id: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface PackageCatalogRow {
+  id: string;
+  name: string;
+  tier: string;
+  price_minor: number;
+  currency: string;
+  billing_period: "monthly" | "yearly" | "lifetime";
+  features: string;
+  is_active: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface LocalEntitlementRow {
+  id: string;
+  user_id: string;
+  feature_key: string;
+  granted: number;
+  granted_at: string;
+  expires_at: string | null;
+  source: "subscription" | "trial" | "manual" | "offline";
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface TrialHistoryRow {
+  id: string;
+  user_id: string;
+  package_id: string;
+  started_at: string;
+  ended_at: string | null;
+  converted: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface NoteTagRow {
   note_id: string;
   tag: string;

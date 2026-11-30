@@ -13,6 +13,7 @@ export * from './savings.schema';
 export * from './investment.schema';
 export * from './mpesaAccount.schema';
 export * from './user.schema';
+export * from './subscription.schema';
 export * from './recurringIncome.schema';
 export * from './event.schema';
 export * from './reminder.schema';
