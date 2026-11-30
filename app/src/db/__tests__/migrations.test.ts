@@ -5,7 +5,7 @@ describe("database migrations", () => {
     expect(migrations.map((migration) => migration.id)).toEqual(
       Array.from({ length: migrations.length }, (_, index) => index + 1),
     );
-    expect(migrations[migrations.length - 1].id).toBe(19);
+    expect(migrations[migrations.length - 1].id).toBe(35);
   });
 
   it("creates the tables required by the offline-first modules", () => {
@@ -32,6 +32,22 @@ describe("database migrations", () => {
       "standalone_reminders",
       "mpesa_accounts",
       "users",
+      "subscription_state",
+      "package_catalog",
+      "trial_history",
+      "ai_usage_ledger",
+      "ai_usage_reservations",
+      "notification_templates",
+      "notification_history",
+      "notification_preferences",
+      "analytics_events",
+      "analytics_sessions",
+      "device_diagnostics",
+      "user_engagement",
+      "advertising_preferences",
+      "campaign_interactions",
+      "subscription_cache",
+      "local_entitlements",
     ];
     for (const table of requiredTables) {
       expect(sql).toMatch(
