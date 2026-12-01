@@ -28,9 +28,12 @@ react {
 }
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ * Size optimisation: run R8 to shrink + obfuscate Java/Kotlin bytecode and
+ * remove unused code/resources. This reduces the APK substantially on top of
+ * the ABI reduction. Keep rules for the bundled native AI SDKs live in
+ * proguard-rules.pro so their entry points are preserved.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -57,6 +60,20 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 4
         versionName "1.3"
+
+        // Ship only the arm64-v8a native libraries (see gradle.properties).
+        // This is explicit so that prebuilt AARs (LiteRT-LM, Whisper, MLKit)
+        // which carry all four ABIs are also filtered down to one.
+        ndk {
+            abiFilters.clear()
+            abiFilters.add("arm64-v8a")
+        }
+
+        // Strip resources for languages the app does not ship translations for.
+        // This removes dozens of locale resource folders bundled by AndroidX,
+        // Play Services and MLKit and trims several MB from the APK.
+        resourceConfigurations.clear()
+        resourceConfigurations.add("en")
     }
     signingConfigs {
         debug {
@@ -82,6 +99,7 @@ android {
             // can be upgraded without uninstalling or losing local data.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
