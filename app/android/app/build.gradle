@@ -28,12 +28,19 @@ react {
 }
 
 /**
- * Size optimisation: run R8 to shrink + obfuscate Java/Kotlin bytecode and
- * remove unused code/resources. This reduces the APK substantially on top of
- * the ABI reduction. Keep rules for the bundled native AI SDKs live in
- * proguard-rules.pro so their entry points are preserved.
+ * R8/ProGuard is intentionally disabled for release builds.
+ *
+ * The app is native-heavy (op-sqlite/SQLCipher, keychain, fs, device-info,
+ * screens, svg) and several of these JNI-native modules do not ship consumer
+ * ProGuard rules. Enabling R8 renamed/stripped their native bindings, which
+ * broke on-device SQLite initialisation ("local data cannot be initialised")
+ * and crashed screens that touch those modules on tap.
+ *
+ * The large, safe size win is the arm64-only ABI filter below. Re-enabling R8
+ * is only advisable once each native module has verified keep rules and the
+ * build has been regression-tested on a physical device.
  */
-def enableProguardInReleaseBuilds = true
+def enableProguardInReleaseBuilds = false
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -99,7 +106,6 @@ android {
             // can be upgraded without uninstalling or losing local data.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
-            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
