@@ -40,6 +40,6 @@
     "types": ["jest", "react-native", "node"]
   },
   "include": ["src/**/*", "index.js", "App.tsx", "../shared/src/**/*"],
-  "exclude": ["node_modules", "android", "**/*.test.ts", "**/*.test.tsx"]
+  "exclude": ["node_modules", "android", ".github", "**/*.test.ts", "**/*.test.tsx"]
 }
 
