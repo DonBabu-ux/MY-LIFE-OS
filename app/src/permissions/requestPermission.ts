@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import * as ReactNativeModule from "react-native";
 import { requestNotificationPermission } from "../services/notifications/notifications";
+import { biometricAvailable } from "../security/keystore";
 
 // PermissionsAndroid does not exist in react-native-web. Keep the native API
 // dynamic so the same module compiles for Android and for the web preview.
@@ -85,7 +86,17 @@ export async function requestAppPermission(
     return false;
   }
 
-  // Keep local state honest: an unavailable capability is never reported as granted.
+  if (permission === "biometrics") {
+    // Biometric unlock is a device-capability gate (BiometricPrompt / Keychain
+    // access control); there is no plain runtime permission to prompt for.
+    const granted = Boolean(await biometricAvailable());
+    store.setPermission("biometrics", granted);
+    return granted;
+  }
+
+  // SMS, camera capture and location tracking are deliberately not part of this
+  // build's native surface. The capabilities stay local-only preferences and
+  // are never reported as granted.
   store.setPermission(permission, false);
   return false;
 }
@@ -94,6 +105,14 @@ export const checkAndroidPermission = async (
   permission: keyof PermissionSettings,
 ): Promise<boolean> => {
   if (Platform.OS !== "android") return false;
+
+  // Biometric unlock is a device-capability gate (BiometricPrompt / Keychain
+  // access control), not a plain runtime permission, but it is surfaced through
+  // the permissions settings surface so the UI stays honest.
+  if (permission === "biometrics") {
+    return Boolean(await biometricAvailable());
+  }
+
   if (permission === "microphone") {
     return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
   }
