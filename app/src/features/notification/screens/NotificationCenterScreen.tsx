@@ -1,239 +1,267 @@
 import React from "react";
-import { View, StyleSheet, ScrollView, Text, TouchableOpacity, Switch, ActivityIndicator } from "react-native";
-import { myos } from "@design";
-import { Screen, Header, Card, Text as BaseText, Icon, Badge } from "../../../components";
 import {
-  notificationEngine,
+  View,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  Switch,
+  ActivityIndicator,
+} from "react-native";
+import { myos } from "@design";
+import { Screen, Header, Text as BaseText } from "../../../components";
+import {
   NotificationCategory,
   FrequencyLimit,
   getTemplate,
   markTemplateUsed,
-  recordNotification,
   getRecentNotifications,
   getNotificationPreferences,
   updateNotificationPreferences,
 } from "../../../services/notificationEngine";
-import { useUserStore } from "../../../state/userStore";
+
+/** Placeholder until a signed-in user directory is wired in. */
+const DEFAULT_USER_ID = "default-user";
+
+const ALL_CATEGORIES = Object.values(NotificationCategory);
+
+type RecentNotification = {
+  id: string;
+  templateKey: string;
+  category: string;
+  sentAt: string;
+};
+
+const formatFrequency = (limit: FrequencyLimit): string => {
+  const map: Record<FrequencyLimit, string> = {
+    [FrequencyLimit.NONE]: "Disabled",
+    [FrequencyLimit.ONCE_DAILY]: "Once daily",
+    [FrequencyLimit.ONCE_WEEKLY]: "Once weekly",
+    [FrequencyLimit.ONCE_MONTHLY]: "Once monthly",
+  };
+  return map[limit] ?? "Disabled";
+};
+
+const labelForCategory = (category: string): string =>
+  category
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 
 export const NotificationCenterScreen: React.FC = () => {
-  const { userId } = useUserStore((s) => s.profile);
   const [categories, setCategories] = React.useState<string[]>([]);
   const [quietHoursStart, setQuietHoursStart] = React.useState<string>("");
   const [quietHoursEnd, setQuietHoursEnd] = React.useState<string>("");
   const [frequencyLimit, setFrequencyLimit] = React.useState<FrequencyLimit>(FrequencyLimit.NONE);
   const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
-  const [recentlyUsed, setRecentlyUsed] = React.useState<Set<string>>(new Set());
-  const [recentNotifications, setRecentNotifications] = React.useState([] as any[]);
+  const [recentNotifications, setRecentNotifications] = React.useState<RecentNotification[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
-  const [showTemplatePreview, setShowTemplatePreview] = React.useState(false);
-  const [selectedTemplate, setSelectedTemplate] = React.useState<{ key: string; text: string; category: NotificationCategory } | null>(null);
+  const [previewText, setPreviewText] = React.useState<string | null>(null);
 
-  const loadData = React.useCallback(async () => {
+  const loadData = React.useCallback(() => {
     setIsLoading(true);
     try {
-      const prefs = await getNotificationPreferences(userId ?? "placeholder");
-      const catArr = prefs?.categories ? prefs.categories.split(",") : [];
-      setCategories(catArr);
-      setQuietHoursStart(prefs?.quietHoursStart ?? "");
-      setQuietHoursEnd(prefs?.quietHoursEnd ?? "");
-      setFrequencyLimit(prefs?.frequencyLimit ?? FrequencyLimit.NONE);
-      setNotificationsEnabled(prefs?.enabled !== false);
+      const prefs = getNotificationPreferences(DEFAULT_USER_ID);
+      setCategories(prefs.categories ?? []);
+      setQuietHoursStart(prefs.quietHoursStart ?? "");
+      setQuietHoursEnd(prefs.quietHoursEnd ?? "");
+      setFrequencyLimit(prefs.frequencyLimit ?? FrequencyLimit.NONE);
+      setNotificationsEnabled(prefs.enabled !== false);
 
-      const recent = await getRecentNotifications(userId ?? "placeholder", 20);
-      setRecentNotifications(recent.map((n: any) => ({
-        id: n.id,
-        templateKey: n.template_key,
-        category: n.category,
-        sentAt: n.sentAt,
-        delivered: n.delivered,
-        read: n.read,
-        dismissed: n.dismissed,
-      })));
-
-      const stored = typeof window !== "undefined" ? localStorage.getItem("notificationRecentlyUsed") : null;
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setRecentlyUsed(new Set(parsed));
-      }
-    } catch (error) {
-      console.error("Failed to load notification preferences:", error);
+      const recent = getRecentNotifications(DEFAULT_USER_ID, 20) as RecentNotification[];
+      setRecentNotifications(recent ?? []);
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   React.useEffect(() => {
     loadData();
   }, [loadData]);
 
-  const toggleCategory = (category: string) => {
-    setCategories(prev => {
-      if (prev.includes(category)) return prev.filter(c => c !== category);
-      return [...prev, category];
+  const persist = (next: {
+    categories?: string[];
+    quietHoursStart?: string;
+    quietHoursEnd?: string;
+    frequencyLimit?: FrequencyLimit;
+    enabled?: boolean;
+  }) => {
+    updateNotificationPreferences({
+      userId: DEFAULT_USER_ID,
+      categories: next.categories ?? categories,
+      quietHoursStart: next.quietHoursStart ?? quietHoursStart,
+      quietHoursEnd: next.quietHoursEnd ?? quietHoursEnd,
+      frequencyLimit: next.frequencyLimit ?? frequencyLimit,
+      enabled: next.enabled ?? notificationsEnabled,
     });
   };
 
-  const formatFrequency = (limit: FrequencyLimit): string => {
-    const map: Record<FrequencyLimit, string> = {
-      [FrequencyLimit.NONE]: "Disabled",
-      [FrequencyLimit.ONCE_DAILY]: "Once daily",
-      [FrequencyLimit.ONCE_WEEKLY]: "Once weekly",
-      [FrequencyLimit.ONCE_MONTHLY]: "Once monthly",
-    };
-    return map[limit] || "Disabled";
+  const toggleCategory = (category: string) => {
+    const next = categories.includes(category)
+      ? categories.filter((c) => c !== category)
+      : [...categories, category];
+    setCategories(next);
+    persist({ categories: next });
   };
 
-  const sendTestNotification = async () => {
-    const template = getTemplate(NotificationCategory.WelcomeBack, recentlyUsed);
+  const previewTemplate = () => {
+    const used = new Set<string>();
+    const template = getTemplate(NotificationCategory.WelcomeBack, used);
     if (template) {
-      markTemplateUsed(template.key, recentlyUsed);
-      await notificationEngine.scheduleNotification({
-        id: Date.now(),
-        title: "MyLifeOS Notification",
-        body: template.text,
-        category: template.category,
-        actions: [{ id: "open", title: "Open", intent: "notification_center" }],
-      });
-      await recordNotification({
-        userId,
-        templateKey: template.key,
-        category: template.category,
-        sentAt: new Date().toISOString(),
-      });
-      setShowTemplatePreview(false);
+      markTemplateUsed(template.key, used);
+      setPreviewText(template.text);
     }
   };
 
   return (
-    <React.Fragment>
-      <Screen style={{ flex: 1, backgroundColor: myos.bg }} edges={["top", "bottom"]}>
-        <Header title="Notification Center" subtitle="Settings and history" />
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.preferencesSection}>
-            <BaseText style={styles.sectionTitle}>Notification Preferences</BaseText>
+    <Screen style={styles.screen} edges={["top", "bottom"]}>
+      <Header title="Notification Center" subtitle="Settings and history" />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.preferencesSection}>
+          <BaseText variant="bodyStrong" style={styles.sectionTitle}>
+            Notification Preferences
+          </BaseText>
 
-            <View style={styles.sectionRow}>
-              <BaseText style={{ color: myos.textMuted }}>Categories</BaseText>
-              <Switch
-                checked={notificationsEnabled}
-                onValueChange={setNotificationsEnabled}
-                trackColor={{ false: myos.surfaceAlt, true: myos.accent }}
-                thumbColor="#FFF"
+          <View style={styles.sectionRow}>
+            <BaseText style={styles.mutedText}>Notifications enabled</BaseText>
+            <Switch
+              value={notificationsEnabled}
+              onValueChange={(value) => {
+                setNotificationsEnabled(value);
+                persist({ enabled: value });
+              }}
+              trackColor={{ false: myos.surfaceAlt, true: myos.accent }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          <BaseText variant="caption" style={styles.groupLabel}>
+            Categories
+          </BaseText>
+          <View style={styles.categoryList}>
+            {ALL_CATEGORIES.map((cat) => {
+              const active = categories.includes(cat);
+              return (
+                <TouchableOpacity
+                  key={cat}
+                  style={[styles.categoryItem, active ? styles.categoryItemActive : undefined]}
+                  onPress={() => toggleCategory(cat)}
+                >
+                  <BaseText variant="caption" style={active ? styles.categoryTextActive : styles.mutedText}>
+                    {labelForCategory(cat)}
+                  </BaseText>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={styles.sectionRow}>
+            <BaseText style={styles.mutedText}>Quiet hours</BaseText>
+            <View style={styles.hoursRow}>
+              <TextInput
+                placeholder="Start"
+                placeholderTextColor={myos.textMuted}
+                value={quietHoursStart}
+                onChangeText={(text) => {
+                  setQuietHoursStart(text);
+                  persist({ quietHoursStart: text });
+                }}
+                keyboardType="numeric"
+                style={styles.input}
+              />
+              <BaseText style={styles.separator}>–</BaseText>
+              <TextInput
+                placeholder="End"
+                placeholderTextColor={myos.textMuted}
+                value={quietHoursEnd}
+                onChangeText={(text) => {
+                  setQuietHoursEnd(text);
+                  persist({ quietHoursEnd: text });
+                }}
+                keyboardType="numeric"
+                style={styles.input}
               />
             </View>
-
-            {categories.length > 0 ? (
-              <View style={styles.categoryList}>
-                {categories.map((cat) => (
-                  <View key={cat} style={styles.categoryItem}>
-                    <BaseText style={{ color: myos.text }}>{cat}</BaseText>
-                    <Switch value={true} trackColor={{ false: myos.surfaceAlt, true: myos.accent }} thumbColor="#FFF" disabled />
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <BaseText style={{ color: myos.textMuted }}>No categories selected</BaseText>
-            )}
-
-            <View style={styles.sectionRow}>
-              <BaseText style={{ color: myos.textMuted }}>Quiet hours</BaseText>
-              <View style={styles.hoursInput}>
-                <TextInput
-                  placeholder="Start (HH:MM)"
-                  value={quietHoursStart}
-                  onChangeText={setQuietHoursStart}
-                  keyboardType="numeric"
-                  style={styles.input}
-                />
-                <BaseText style={{ color: myos.textMuted, margin: "0 4px" }}>–</BaseText>
-                <TextInput
-                  placeholder="End (HH:MM)"
-                  value={quietHoursEnd}
-                  onChangeText={setQuietHoursEnd}
-                  keyboardType="numeric"
-                  style={styles.input}
-                />
-              </View>
-            </View>
-
-            <View style={styles.sectionRow}>
-              <BaseText style={{ color: myos.textMuted }}>Frequency limit</BaseText>
-              <View style={styles.frequencySelector}>
-                {Object.values(FrequencyLimit).map((limit) => (
-                  <TouchableOpacity
-                    key={limit}
-                    style={[
-                      styles.frequencyButton,
-                      frequencyLimit === limit && styles.frequencyButtonActive,
-                    ]}
-                    onPress={() => setFrequencyLimit(limit as FrequencyLimit)}
-                  >
-                    <BaseText style={{
-                      color: frequencyLimit === limit ? myos.accent : myos.textMuted,
-                    }}>
-                      {formatFrequency(limit)}
-                    </BaseText>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
           </View>
 
-          <View style={styles.historySection}>
-            <BaseText style={{ color: myos.text, fontSize: 14, marginBottom: 12 }}>Notification History</BaseText>
-
-            {isLoading ? (
-              <ActivityIndicator size="small" />
-            ) : null}
-
-            {recentNotifications.length === 0 ? (
-              <BaseText style={{ color: myos.textMuted }}>No notifications yet</BaseText>
-            ) : (
-              <View style={styles.notificationList}>
-                {recentNotifications.map((notif) => (
-                  <View key={notif.id} style={styles.notificationItem}>
-                    <View style={styles.notificationMeta}>
-                      <BaseText style={{ color: myos.textMuted }}>
-                        {notif.sentAt ? new Date(notif.sentAt).toLocaleDateString() : "Unknown"}
-                      </BaseText>
-                      <BaseText style={{ color: myos.textMuted }}>
-                        {notif.delivered ? "Delivered" : "Pending"}
-                      </BaseText>
-                    </View>
-                    <View style={styles.notificationContent}>
-                      <BaseText style={{ color: myos.text }}>{selectedTemplate?.text || "Notification"}</BaseText>
-                      <BaseText style={{ color: myos.textMuted }}>{notif.category}</BaseText>
-                    </View>
-                    {notif.dismissed ? null : (
-                      <TouchableOpacity style={{ padding: 4, marginLeft: 8, backgroundColor: myos.accentWash, borderRadius: 4 }} onPress={() => console.log("Mark as read")}>
-                        <BaseText style={{ color: myos.accent }}>Mark as read</BaseText>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                ))}
-              </View>
-            )}
+          <BaseText variant="caption" style={styles.groupLabel}>
+            Frequency limit
+          </BaseText>
+          <View style={styles.frequencySelector}>
+            {Object.values(FrequencyLimit).map((limit) => (
+              <TouchableOpacity
+                key={limit}
+                style={[
+                  styles.frequencyButton,
+                  frequencyLimit === limit ? styles.frequencyButtonActive : undefined,
+                ]}
+                onPress={() => {
+                  setFrequencyLimit(limit);
+                  persist({ frequencyLimit: limit });
+                }}
+              >
+                <BaseText
+                  variant="caption"
+                  style={frequencyLimit === limit ? styles.categoryTextActive : styles.mutedText}
+                >
+                  {formatFrequency(limit)}
+                </BaseText>
+              </TouchableOpacity>
+            ))}
           </View>
-        </ScrollView>
-      </Screen>
 
-      {showTemplatePreview && selectedTemplate && (
-        <View style={styles.modalBackground} onPress={() => setShowTemplatePreview(false)}>
-          <View style={styles.modalBox} style={{ maxWidth: "90%" }}>
-            <BaseText style={{ color: myos.text, textAlign: "center", marginBottom: 16 }}>Template Preview</BaseText>
-            <BaseText style={{ textAlign: "center", marginBottom: 12 }}>{selectedTemplate.text}</BaseText>
-            <TouchableOpacity onPress={() => setShowTemplatePreview(false)}>
-              <Icon name="close" size={20} color={myos.textMuted} />
+          <TouchableOpacity style={styles.previewButton} onPress={previewTemplate}>
+            <BaseText variant="caption" style={styles.previewButtonText}>
+              Preview a template
+            </BaseText>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.historySection}>
+          <BaseText variant="bodyStrong" style={styles.sectionTitle}>
+            Notification History
+          </BaseText>
+
+          {isLoading ? <ActivityIndicator size="small" color={myos.accent} /> : null}
+
+          {recentNotifications.length === 0 ? (
+            <BaseText style={styles.mutedText}>No notifications yet</BaseText>
+          ) : (
+            <View style={styles.notificationList}>
+              {recentNotifications.map((notif) => (
+                <View key={notif.id} style={styles.notificationItem}>
+                  <BaseText variant="caption" style={styles.mutedText}>
+                    {notif.sentAt ? new Date(notif.sentAt).toLocaleDateString() : "Unknown"}
+                  </BaseText>
+                  <BaseText style={styles.notificationCategory}>
+                    {labelForCategory(notif.category)}
+                  </BaseText>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
+        {previewText ? (
+          <View style={styles.previewCard}>
+            <BaseText variant="bodyStrong" style={styles.previewTitle}>
+              Template Preview
+            </BaseText>
+            <BaseText style={styles.previewText}>{previewText}</BaseText>
+            <TouchableOpacity style={styles.closeButton} onPress={() => setPreviewText(null)}>
+              <BaseText variant="caption" style={styles.categoryTextActive}>
+                Close
+              </BaseText>
             </TouchableOpacity>
           </View>
-        </View>
-      )}
-    </React.Fragment>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, backgroundColor: myos.bg },
   content: { padding: 16, gap: 12, paddingBottom: 40 },
   preferencesSection: {
     padding: 12,
@@ -243,15 +271,26 @@ const styles = StyleSheet.create({
     borderColor: myos.border,
   },
   sectionTitle: { color: myos.text, fontSize: 14, marginBottom: 12 },
-  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  categoryList: { gap: 8, marginTop: 8 },
-  categoryItem: {
+  mutedText: { color: myos.textMuted },
+  groupLabel: { color: myos.textMuted, marginTop: 12, marginBottom: 6 },
+  sectionRow: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 8,
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  categoryList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  categoryItem: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     backgroundColor: myos.surfaceAlt,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: myos.border,
   },
+  categoryItemActive: { backgroundColor: myos.accentWash, borderColor: myos.accentBorder },
+  categoryTextActive: { color: myos.accent },
+  hoursRow: { flexDirection: "row", alignItems: "center" },
   input: {
     borderRadius: 8,
     borderWidth: 1,
@@ -259,48 +298,45 @@ const styles = StyleSheet.create({
     backgroundColor: myos.surfaceAlt,
     padding: 10,
     color: myos.text,
-    width: 120,
+    width: 80,
   },
   separator: { color: myos.textMuted, marginHorizontal: 4 },
-  frequencySelector: { gap: 8, marginTop: 4 },
+  frequencySelector: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
   frequencyButton: {
-    padding: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     backgroundColor: myos.surfaceAlt,
     borderRadius: 6,
     borderWidth: 1,
     borderColor: myos.border,
   },
-  frequencyButtonActive: {
-    padding: 6,
+  frequencyButtonActive: { backgroundColor: myos.accentWash, borderColor: myos.accentBorder },
+  previewButton: {
+    marginTop: 16,
+    paddingVertical: 8,
+    alignItems: "center",
+    borderRadius: 8,
     backgroundColor: myos.accentWash,
-    borderRadius: 6,
+    borderWidth: 1,
     borderColor: myos.accentBorder,
   },
-  historySection: { marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: myos.divider },
+  previewButtonText: { color: myos.accent },
+  historySection: { marginTop: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: myos.divider },
   notificationList: { gap: 8 },
   notificationItem: {
     padding: 12,
     backgroundColor: myos.surface,
     borderRadius: 8,
-    marginBottom: 8,
   },
-  notificationMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 4,
-  },
-  notificationContent: { flex: 1, marginLeft: 8 },
-  modalBackground: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
-  modalBox: {
-    width: "80%",
-    backgroundColor: myos.surface,
+  notificationCategory: { color: myos.text, marginTop: 4 },
+  previewCard: {
+    padding: 16,
     borderRadius: 16,
-    padding: 20,
-    alignSelf: "center",
+    backgroundColor: myos.surface,
+    borderWidth: 1,
+    borderColor: myos.border,
   },
-  closeButton: {
-    padding: 8,
-    alignSelf: "flex-end",
-  },
+  previewTitle: { color: myos.text, marginBottom: 8 },
+  previewText: { color: myos.text, marginBottom: 12 },
+  closeButton: { alignSelf: "flex-end", padding: 4 },
 });
