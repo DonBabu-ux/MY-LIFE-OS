@@ -11,8 +11,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { ThemeProvider, useTheme } from "@design";
 import { ToastProvider } from "@components/feedback";
+import { ErrorBoundary } from "./src/components/feedback/ErrorBoundary";
 import { Text } from "@components/primitives";
 import { RootNavigator } from "@navigation/RootNavigator";
+import { Routes } from "./src/navigation/routes";
 import { linking } from "@navigation/linking";
 import { bootstrap, retryDatabase } from "./src/bootstrap/index";
 import { useDatabaseState } from "./src/state/databaseState";
@@ -31,6 +33,15 @@ const queryClient = new QueryClient({
   },
 });
 
+const resetToHome = (): void => {
+  if (navigationRef.isReady()) {
+    navigationRef.resetRoot({
+      index: 0,
+      routes: [{ name: Routes.Main }],
+    });
+  }
+};
+
 const ThemedShell: React.FC = () => {
   const theme = useTheme();
   return (
@@ -40,7 +51,10 @@ const ThemedShell: React.FC = () => {
         backgroundColor={theme.colors.bg}
       />
       <NavigationContainer ref={navigationRef} linking={linking}>
-        <RootNavigator />
+        {/* A render error in one screen must never terminate the app. */}
+        <ErrorBoundary scope="app" onGoHome={resetToHome}>
+          <RootNavigator />
+        </ErrorBoundary>
       </NavigationContainer>
     </>
   );
@@ -141,7 +155,9 @@ const App: React.FC = () => {
               <View style={{ flex: 1 }}>
                 <DatabaseStatusBanner />
                 <View style={{ flex: 1 }}>
-                  <ThemedShell />
+                  <ErrorBoundary scope="app shell">
+                    <ThemedShell />
+                  </ErrorBoundary>
                 </View>
               </View>
             </ToastProvider>

@@ -41,6 +41,25 @@ const openVerified = (key: string): DB => {
 };
 
 /**
+ * Opening can fail transiently while the previous native connection is still
+ * releasing the file handle (for example right after an app upgrade). One
+ * short retry makes startup resilient without hiding a real failure.
+ */
+const openWithRetry = async (key: string): Promise<DB> => {
+  try {
+    return openVerified(key);
+  } catch (firstError) {
+    closeDatabase();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    try {
+      return openVerified(key);
+    } catch {
+      throw firstError;
+    }
+  }
+};
+
+/**
  * op-sqlite keeps databases in the app-private databases directory. Check the
  * native path first, plus legacy locations, so an existing database is never
  * mistaken for a fresh installation (which would risk a new, wrong key).
@@ -131,7 +150,7 @@ export const initDatabase = async (
 
   let db: DB;
   try {
-    db = openVerified(encryptionKey);
+    db = await openWithRetry(encryptionKey);
   } catch (primaryError) {
     if (!existingDatabase) {
       closeDatabase();
@@ -144,9 +163,13 @@ export const initDatabase = async (
     }
 
     try {
-      const legacy = openVerified(LEGACY_DATABASE_KEY);
-      legacy.executeSync(`PRAGMA rekey = '${encryptionKey}';`);
-      db = openVerified(encryptionKey);
+      const legacy = await openWithRetry(LEGACY_DATABASE_KEY);
+      // Single quotes must be escaped because SQLCipher's PRAGMA syntax does
+      // not accept bound parameters.
+      legacy.executeSync(
+        `PRAGMA rekey = '${encryptionKey.replace(/'/g, "''")}';`,
+      );
+      db = await openWithRetry(encryptionKey);
     } catch {
       closeDatabase();
       throw new DatabaseStartupError(
@@ -171,7 +194,7 @@ export const initDatabase = async (
       // same database with the same key before applying any migration.
       closeDatabase();
       await backupBeforeMigration(currentVersion);
-      db = openVerified(encryptionKey);
+      db = await openWithRetry(encryptionKey);
       await db.transaction(async (tx) => {
         for (const migration of migrations) {
           if (migration.id > currentVersion) {
@@ -192,7 +215,15 @@ export const initDatabase = async (
         error instanceof Error ? error.message : String(error),
       );
     }
-    categoryRepository.seedDefaults();
+    // Seeding default categories is a convenience, never a startup blocker.
+    try {
+      categoryRepository.seedDefaults();
+    } catch (error) {
+      console.warn(
+        "[MyLifeOS] default categories could not be seeded:",
+        error instanceof Error ? error.name : "Error",
+      );
+    }
   } catch (error) {
     closeDatabase();
     if (error instanceof DatabaseStartupError) throw error;
