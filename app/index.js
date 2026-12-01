@@ -1,5 +1,6 @@
-﻿// Must run before uuid or any module that calls crypto.getRandomValues().
+// Must run before uuid or any module that calls crypto.getRandomValues().
 import "./src/security/installWebCrypto";
+import "./src/globalErrorHandler";
 import "react-native-gesture-handler";
 import { AppRegistry } from "react-native";
 import App from "./App";
