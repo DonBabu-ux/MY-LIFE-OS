@@ -23,6 +23,7 @@ const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const pinSalt = useSettingsStore((s) => s.pinSalt);
   const isBiometricEnabled = useSettingsStore((s) => s.isBiometricEnabled);
   const databaseStatus = useDatabaseState((s) => s.status);
+  const databaseDiagnostics = useDatabaseState((s) => s.diagnostics);
 
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | undefined>();
@@ -134,6 +135,11 @@ const LockScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
               Local data services are unavailable. Your records have not been
               changed.
             </Text>
+            {databaseDiagnostics.length > 0 ? (
+              <Text variant="caption" color="textSubtle" style={{ textAlign: "center" }}>
+                {databaseDiagnostics[0]}
+              </Text>
+            ) : null}
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => {

@@ -74,6 +74,7 @@ export const ModelHubScreen: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [threshold, setThreshold] = useState("1024");
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
   const [providerEndpoint, setProviderEndpoint] = useState("");
   const [providerModel, setProviderModel] = useState("");
 
@@ -92,14 +93,18 @@ export const ModelHubScreen: React.FC = () => {
   }, [refresh]);
 
   const providers = useMemo(() => listCloudProviders(), [view]);
-  const activeProvider = providers.find((item) => item.enabled) ?? providers[0];
+  const activeProvider =
+    providers.find((item) => item.id === selectedProviderId) ??
+    providers.find((item) => item.enabled) ??
+    providers[0];
 
   useEffect(() => {
     if (activeProvider) {
+      if (!selectedProviderId) setSelectedProviderId(activeProvider.id);
       setProviderEndpoint(activeProvider.endpoint);
       setProviderModel(activeProvider.model);
     }
-  }, [activeProvider?.id]);
+  }, [activeProvider?.id, selectedProviderId]);
 
   const models = useMemo(() => {
     if (!view) return [];
@@ -418,10 +423,26 @@ export const ModelHubScreen: React.FC = () => {
       })}
 
       <GlassCard style={{ marginBottom: theme.spacing.xl, gap: theme.spacing.sm }}>
-        <Text variant="captionStrong" color="accent">CLOUD PROVIDER (OPTIONAL)</Text>
+        <Text variant="captionStrong" color="accent">CLOUD PROVIDERS (OPTIONAL)</Text>
         <Text variant="caption" color="textMuted">
           API keys are never stored in the app. Configure an HTTPS backend you control; it holds provider credentials and enforces access.
         </Text>
+        {providers.length ? (
+          <View style={{ flexDirection: "row", gap: theme.spacing.sm, flexWrap: "wrap" }}>
+            {providers.map((provider) => (
+              <Chip
+                key={provider.id}
+                label={provider.displayName}
+                selected={activeProvider?.id === provider.id}
+                onPress={() => {
+                  setSelectedProviderId(provider.id);
+                  setProviderEndpoint(provider.endpoint);
+                  setProviderModel(provider.model);
+                }}
+              />
+            ))}
+          </View>
+        ) : null}
         {activeProvider ? (
           <>
             <Text variant="bodyStrong">{activeProvider.displayName}</Text>

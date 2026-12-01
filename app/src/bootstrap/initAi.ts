@@ -78,9 +78,21 @@ const registerLifecycle = (): void => {
  * is connected.
  */
 export const initAi = async (): Promise<void> => {
-  seedKnownModels();
-  seedModelHub();
+  try {
+    seedKnownModels();
+  } catch (error) {
+    console.warn("[MyLifeOS] AI model seed failed:", error instanceof Error ? error.message : String(error));
+  }
+  try {
+    seedModelHub();
+  } catch (error) {
+    console.warn("[MyLifeOS] AI model hub seed skipped:", error instanceof Error ? error.message : String(error));
+  }
   registerLifecycle();
-  await recoverInterruptedRecordings();
+  try {
+    await recoverInterruptedRecordings();
+  } catch (error) {
+    console.warn("[MyLifeOS] recording recovery skipped:", error instanceof Error ? error.message : String(error));
+  }
   void drainQueue();
 };

@@ -105,6 +105,18 @@ const backupBeforeMigration = async (
   }
 };
 
+const splitSqlStatements = (sql: string): string[] =>
+  sql
+    .split(/;\s*(?:\n|$)/)
+    .map((statement) =>
+      statement
+        .split("\n")
+        .filter((line) => !line.trim().startsWith("--"))
+        .join("\n")
+        .trim(),
+    )
+    .filter((statement) => statement.length > 0);
+
 const verifyIntegrity = (db: DB): void => {
   const result = db.executeSync("PRAGMA integrity_check;");
   const value = (result.rows?.[0] as any)?.integrity_check;
@@ -195,14 +207,31 @@ export const initDatabase = async (
       closeDatabase();
       await backupBeforeMigration(currentVersion);
       db = await openWithRetry(encryptionKey);
-      await db.transaction(async (tx) => {
-        for (const migration of migrations) {
-          if (migration.id > currentVersion) {
-            await tx.execute(migration.sql);
-          }
+      let appliedVersion = currentVersion;
+      for (const migration of migrations) {
+        if (migration.id <= currentVersion) continue;
+        const statements = splitSqlStatements(migration.sql);
+        try {
+          await db.transaction(async (tx) => {
+            for (const statement of statements) {
+              await tx.execute(statement);
+            }
+            await tx.execute(`PRAGMA user_version = ${migration.id};`);
+          });
+          appliedVersion = migration.id;
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          console.warn(
+            `[MyLifeOS] migration ${migration.id} failed; opening at schema v${appliedVersion}: ${detail}`,
+          );
+          // A failed additive migration must not block local data access.
+          // Reopen to clear any aborted transaction state, then continue at the
+          // last successful version. The migration will be retried on next start.
+          closeDatabase();
+          db = await openWithRetry(encryptionKey);
+          break;
         }
-        await tx.execute(`PRAGMA user_version = ${maxVersion};`);
-      });
+      }
     }
 
     // Optional search extension. A missing FTS5 module is a degraded search
