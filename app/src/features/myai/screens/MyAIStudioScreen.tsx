@@ -103,7 +103,7 @@ export const MyAIStudioScreen: React.FC = () => {
           Your lecture, documents and writing stay yours.
         </Text>
         <Text variant="caption" color="textMuted">
-          Mode: {mode.toUpperCase()} · Free storage: {formatBytes(freeBytes)}
+          Mode: {mode.toUpperCase()} · Free storage: {formatBytes(freeBytes)} · Bundled, downloaded and consented cloud AI.
         </Text>
       </GlassCard>
 

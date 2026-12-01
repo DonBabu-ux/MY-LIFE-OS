@@ -72,6 +72,7 @@ import {
   StudyCentreScreen,
   LibraryScreen,
   ModelManagerScreen,
+  ModelHubScreen,
 } from "../features/myai";
 import {
   OfficeHomeScreen,
@@ -187,7 +188,7 @@ const MoreStack = () => (
     <MoreNav.Screen name={Routes.AiPdfStudio} component={PdfStudioScreen} />
     <MoreNav.Screen name={Routes.AiStudyCentre} component={StudyCentreScreen} />
     <MoreNav.Screen name={Routes.AiLibrary} component={LibraryScreen} />
-    <MoreNav.Screen name={Routes.AiModelManager} component={ModelManagerScreen} options={{ animation: "slide_from_bottom" }} />
+    <MoreNav.Screen name={Routes.AiModelManager} component={ModelHubScreen} options={{ animation: "slide_from_bottom" }} />
     <MoreNav.Screen name={Routes.OfficeHome} component={OfficeHomeScreen} />
     <MoreNav.Screen name={Routes.MyPdfStudio} component={MyPdfStudioScreen} />
     <MoreNav.Screen name={Routes.MyFiles} component={MyFilesScreen} />

@@ -13,6 +13,7 @@ export * from './ActivityRecord';
 export * from './ContactSnapshot';
 export * from './SyncRecord';
 export * from './AiIntelligence';
+export * from './AiModel';
 export * from './MpesaAccount';
 export * from './User';
 export * from './Subscription';

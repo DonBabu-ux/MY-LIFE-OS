@@ -33,6 +33,7 @@ import m032 from './032_advertisingpreferences';
 import m033 from './033_campaigninteractions';
 import m034 from './034_subscriptioncache';
 import m035 from './035_localentitlements';
+import m036 from './036_ai_model_hub';
 
 export const migrations = [
   { id: 1, sql: m001 },
@@ -70,4 +71,5 @@ export const migrations = [
   { id: 33, sql: m033 },
   { id: 34, sql: m034 },
   { id: 35, sql: m035 },
+  { id: 36, sql: m036 },
 ];

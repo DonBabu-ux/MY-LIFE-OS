@@ -5,7 +5,7 @@ describe("database migrations", () => {
     expect(migrations.map((migration) => migration.id)).toEqual(
       Array.from({ length: migrations.length }, (_, index) => index + 1),
     );
-    expect(migrations[migrations.length - 1].id).toBe(35);
+    expect(migrations[migrations.length - 1].id).toBe(36);
   });
 
   it("creates the tables required by the offline-first modules", () => {
@@ -157,5 +157,21 @@ describe("database migrations", () => {
     }
     expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
     expect(sql).toMatch(/CHECK \(kind IN/);
+  });
+
+  it("creates hybrid model hub tables without destructive statements", () => {
+    const sql = migrations.find((migration) => migration.id === 36)?.sql ?? "";
+    const requiredTables = [
+      "ai_model_catalog",
+      "ai_model_downloads",
+      "ai_task_runs",
+      "ai_execution_events",
+      "ai_cloud_providers",
+      "ai_model_benchmarks",
+    ];
+    for (const table of requiredTables) {
+      expect(sql).toMatch(new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`));
+    }
+    expect(sql).not.toMatch(/DROP|DELETE FROM|UPDATE .* SET/i);
   });
 });

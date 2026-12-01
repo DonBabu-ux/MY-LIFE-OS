@@ -54,6 +54,8 @@ export const AssistantScreen: React.FC = () => {
 
   const model = getDefaultModel("llm");
 
+  const [taskState, setTaskState] = useState<"idle" | "queued" | "blocked">("idle");
+
   const handleRun = async () => {
     if (!input.trim()) {
       setError("Add some source text first.");
@@ -66,6 +68,7 @@ export const AssistantScreen: React.FC = () => {
     setBusy(true);
     setError(null);
     setNotice(null);
+    setTaskState("idle");
     setOutput("");
     setProgress(0);
     streamedRef.current = "";
@@ -77,6 +80,7 @@ export const AssistantScreen: React.FC = () => {
         jobId: currentJobId,
         mode,
         allowCloudFallback: cloudConsent,
+        queueWhenOffline: true,
         signal: signalRef.current,
         onToken: (token) => {
           streamedRef.current += token;
@@ -87,7 +91,12 @@ export const AssistantScreen: React.FC = () => {
       setOutput(streamedRef.current.trim() || result.output);
       setNotice("Output is editable. Export it when you are satisfied.");
     } catch (runError) {
-      setError(runError instanceof Error ? runError.message : String(runError));
+      if (runError instanceof Error && runError.name === "AiTaskQueuedError") {
+        setTaskState("queued");
+        setNotice(`Queued: ${runError.message} You can retry from Model Hub → Pending tasks.`);
+      } else {
+        setError(runError instanceof Error ? runError.message : String(runError));
+      }
     } finally {
       setBusy(false);
       setJobId(null);
@@ -131,6 +140,9 @@ export const AssistantScreen: React.FC = () => {
       <AiStatusBanner title="Local language model" capability={capabilities.llm} />
 
       <GlassCard intensity="strong" style={{ marginVertical: theme.spacing.lg, gap: theme.spacing.md }}>
+        <Text variant="caption" color="textMuted">
+          Routing: bundled Lite for basic writing when no local model is installed; downloaded models are preferred offline. Cloud runs only with a consented backend and your per-request permission.
+        </Text>
         <Text variant="captionStrong" color="textMuted">TASK</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.sm }}>
           {TASKS.map((item) => (
@@ -197,8 +209,10 @@ export const AssistantScreen: React.FC = () => {
         {model ? (
           <Text variant="caption" color="textMuted">Using installed model: {String(model.name)}</Text>
         ) : (
-          <Text variant="caption" color="warning">Install Gemma in Model Manager to work offline.</Text>
+          <Text variant="caption" color="warning">No local model installed. Basic tasks use the built-in Lite engine; install a model in Model Hub for higher quality.</Text>
         )}
+        {notice ? <Text variant="caption" color={taskState === "queued" ? "warning" : "success"}>{notice}</Text> : null}
+        {error ? <Text variant="caption" color="danger">{error}</Text> : null}
       </GlassCard>
 
       <GlassCard style={{ gap: theme.spacing.md, marginBottom: theme.spacing.lg }}>
