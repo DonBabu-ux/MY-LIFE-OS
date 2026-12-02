@@ -2,6 +2,18 @@ import { Platform } from "react-native";
 import * as ReactNativeModule from "react-native";
 import { requestNotificationPermission } from "../services/notifications/notifications";
 import { biometricAvailable } from "../security/keystore";
+import {
+  cameraPermission,
+  requestCameraPermission,
+} from "./camera";
+import { contactsPermission, requestContactsPermission } from "./contacts";
+import {
+  locationPermission,
+  requestLocationPermission,
+} from "./location";
+import { microphonePermission, requestMicrophonePermission } from "./microphone";
+import { smsPermission, requestSmsPermission } from "./sms";
+import { usageAccessPermission, openUsageAccessSettings } from "./usageAccess";
 
 // PermissionsAndroid does not exist in react-native-web. Keep the native API
 // dynamic so the same module compiles for Android and for the web preview.
@@ -11,9 +23,10 @@ import { useSettingsStore, type PermissionSettings } from "../state/settingsStor
 /**
  * Only request device permissions that this native build actually uses.
  *
- * Notification delivery, lecture microphone access, and permission-gated
- * caller-ID lookup are implemented. SMS, camera capture, location tracking and
- * usage access remain local preferences only.
+ * Implemented capabilities: notification delivery, lecture microphone access,
+ * camera capture, SMS read access, location tracking, and permission-gated
+ * caller-ID lookup. Each request degrades gracefully when the runtime permission
+ * is unavailable or denied; local-only capabilities are never reported granted.
  */
 export async function requestAppPermission(
   permission: keyof PermissionSettings,
@@ -32,17 +45,7 @@ export async function requestAppPermission(
 
   if (permission === "microphone") {
     if (Platform.OS === "android") {
-      const result = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-        {
-          title: "Lecture recording",
-          message: "MyLifeOS needs the microphone to record lectures on your device.",
-          buttonNeutral: "Ask later",
-          buttonNegative: "Cancel",
-          buttonPositive: "Allow",
-        },
-      );
-      const granted = result === PermissionsAndroid.RESULTS.GRANTED;
+      const granted = await requestMicrophonePermission();
       store.setPermission("microphone", granted);
       return granted;
     }
@@ -50,23 +53,41 @@ export async function requestAppPermission(
     return false;
   }
 
+  if (permission === "camera") {
+    if (Platform.OS === "android") {
+      const granted = await requestCameraPermission();
+      store.setPermission("camera", granted);
+      return granted;
+    }
+    store.setPermission("camera", false);
+    return false;
+  }
+
+  if (permission === "sms") {
+    if (Platform.OS === "android") {
+      const granted = await requestSmsPermission();
+      store.setPermission("sms", granted);
+      return granted;
+    }
+    store.setPermission("sms", false);
+    return false;
+  }
+
+  if (permission === "location") {
+    if (Platform.OS === "android") {
+      const granted = await requestLocationPermission();
+      store.setPermission("location", granted);
+      return granted;
+    }
+    store.setPermission("location", false);
+    return false;
+  }
+
   if (permission === "callLog" || permission === "contacts") {
     if (Platform.OS === "android") {
-      const androidPermission =
-        permission === "callLog"
-          ? PermissionsAndroid.PERMISSIONS.READ_CALL_LOG
-          : PermissionsAndroid.PERMISSIONS.READ_CONTACTS;
-      const result = await PermissionsAndroid.request(androidPermission, {
-        title: permission === "callLog" ? "Recent call identification" : "Contact names",
-        message:
-          permission === "callLog"
-            ? "M.Y.O.S. Caller ID can show your existing call history and identify saved contacts on this device. Nothing is uploaded."
-            : "Allow M.Y.O.S. to match numbers against names already saved on this device. Nothing is uploaded.",
-        buttonNeutral: "Ask later",
-        buttonNegative: "Cancel",
-        buttonPositive: "Allow",
-      });
-      const granted = result === PermissionsAndroid.RESULTS.GRANTED;
+      const granted = await (permission === "callLog"
+        ? requestCallLogPermission()
+        : await requestContactsPermission());
       store.setPermission(permission, granted);
       return granted;
     }
@@ -75,12 +96,11 @@ export async function requestAppPermission(
   }
 
   if (permission === "usage") {
-    if (Platform.OS === "android" && (ReactNativeModule as any).NativeModules?.UsageStatsModule) {
-      try {
-        await (ReactNativeModule as any).NativeModules.UsageStatsModule.openUsageAccessSettings();
-      } catch {
-        // The settings screen may be unavailable; keep the permission honest.
-      }
+    if (Platform.OS === "android") {
+      await openUsageAccessSettings();
+      const granted = await usageAccessPermission();
+      store.setPermission("usage", granted);
+      return granted;
     }
     store.setPermission("usage", false);
     return false;
@@ -94,9 +114,7 @@ export async function requestAppPermission(
     return granted;
   }
 
-  // SMS, camera capture and location tracking are deliberately not part of this
-  // build's native surface. The capabilities stay local-only preferences and
-  // are never reported as granted.
+  // Local-only capabilities are never reported as granted.
   store.setPermission(permission, false);
   return false;
 }
@@ -114,21 +132,45 @@ export const checkAndroidPermission = async (
   }
 
   if (permission === "microphone") {
-    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+    return microphonePermission();
   }
   if (permission === "notifications") {
     const { notificationPermission } = await import("./notifications");
     return notificationPermission();
   }
+  if (permission === "camera") {
+    return cameraPermission();
+  }
+  if (permission === "sms") {
+    return smsPermission();
+  }
+  if (permission === "location") {
+    return locationPermission();
+  }
   if (permission === "callLog") {
     return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_CALL_LOG);
   }
   if (permission === "contacts") {
-    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_CONTACTS);
+    return contactsPermission();
   }
   if (permission === "usage") {
-    const module = (ReactNativeModule as any).NativeModules?.UsageStatsModule;
-    return module ? Boolean(await module.hasPermission()) : false;
+    return usageAccessPermission();
   }
   return false;
-};
+}
+
+async function requestCallLogPermission(): Promise<boolean> {
+  if (Platform.OS !== "android") return false;
+  const result = await PermissionsAndroid.request(
+    PermissionsAndroid.PERMISSIONS.READ_CALL_LOG,
+    {
+      title: "Recent call identification",
+      message:
+        "M.Y.O.S. Caller ID can show your existing call history and identify saved contacts on this device. Nothing is uploaded.",
+      buttonNeutral: "Ask later",
+      buttonNegative: "Cancel",
+      buttonPositive: "Allow",
+    },
+  );
+  return result === PermissionsAndroid.RESULTS.GRANTED;
+}
