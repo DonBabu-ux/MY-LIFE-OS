@@ -32,7 +32,7 @@ jobs:
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: 21
+          node-version: 20
           cache: 'npm'
 
       - name: Install dependencies
@@ -91,19 +91,6 @@ jobs:
           mkdir -p release-output
           cp app/android/app/build/outputs/apk/release/app-release.apk release-output/MyLifeOS-release.apk
           ls -la release-output/
-
-      - name: Report APK size
-        run: |
-          set -euo pipefail
-          SIZE_BYTES=$(stat -c%s release-output/MyLifeOS-release.apk)
-          SIZE_MB=$(awk "BEGIN { printf \"%.2f\", $SIZE_BYTES / 1048576 }")
-          echo "APK size: ${SIZE_MB} MB (${SIZE_BYTES} bytes)"
-          {
-            echo "### Release APK"
-            echo ""
-            echo "- Size: **${SIZE_MB} MB** (${SIZE_BYTES} bytes)"
-            echo "- ABIs: arm64-v8a only"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK Build Artifact
         uses: actions/upload-artifact@v4

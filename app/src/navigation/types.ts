@@ -28,10 +28,6 @@ export type DashboardStackParamList = {
 
 export type MoneyStackParamList = {
   FinanceHome: undefined;
-  Budgets: undefined;
-  Savings: undefined;
-  Investments: undefined;
-  RecurringIncome: undefined;
   TransactionsList: undefined;
   TransactionDetail: { id: string };
   AddTransaction: undefined;
@@ -44,7 +40,6 @@ export type MoneyStackParamList = {
 };
 
 export type VaultStackParamList = {
-  VaultHome: undefined;
   NotesList: undefined;
   NoteEditor: { id?: string };
   TagsManager: undefined;
@@ -54,9 +49,6 @@ export type VaultStackParamList = {
 };
 
 export type PlanStackParamList = {
-  PlanHome: undefined;
-  Events: undefined;
-  Reminders: undefined;
   DayView: undefined;
   TaskDetail: { id?: string } | undefined;
   Upcoming: undefined;
@@ -64,7 +56,6 @@ export type PlanStackParamList = {
 
 export type MoreStackParamList = {
   MoreHub: undefined;
-  Profile: undefined;
   Permissions: undefined;
   UsageDashboard: undefined;
   AppDetail: { appId: string };
@@ -74,10 +65,6 @@ export type MoreStackParamList = {
   ContactsList: undefined;
   ContactDetail: { id: string };
   DuplicateReview: undefined;
-  CallerId: undefined;
-  RecentCalls: undefined;
-  CallerProfile: { number: string; name?: string };
-  SpamReports: undefined;
   ReferralHome: undefined;
   AiStudio: undefined;
   AiRecorder: undefined;

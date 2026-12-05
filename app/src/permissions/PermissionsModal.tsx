@@ -43,25 +43,18 @@ const PERMISSION_ITEMS: PermissionItem[] = [
     badge: "Unavailable",
   },
   {
-    key: "callLog",
-    title: "Caller ID History",
-    desc: "Read your existing call history to show recent-call intelligence on this device.",
-    icon: "phone-outline",
-    badge: "Optional",
-  },
-  {
     key: "contacts",
-    title: "Caller Name Matching",
-    desc: "Match numbers to names already saved on this device. Nothing is uploaded.",
+    title: "Sovereign Contacts Directory",
+    desc: "Manage a local contact book; device contacts are not read.",
     icon: "people",
-    badge: "Optional",
+    badge: "Local Only",
   },
   {
     key: "usage",
     title: "Screen Time & App Limits",
-    desc: "Android usage access is granted in system settings and stays on this device.",
+    desc: "Usage access is not enabled in this build.",
     icon: "hourglass-outline",
-    badge: "Optional",
+    badge: "Unavailable",
   },
 ];
 
@@ -173,13 +166,7 @@ export const PermissionsModal: React.FC<PermissionsModalProps> = ({ visible, onC
 
                   <Switch
                     value={isGranted}
-                    disabled={
-                      item.key !== "notifications" &&
-                      item.key !== "microphone" &&
-                      item.key !== "callLog" &&
-                      item.key !== "contacts" &&
-                      item.key !== "usage"
-                    }
+                    disabled={item.key !== "notifications" && item.key !== "microphone"}
                     onValueChange={() => handleToggle(item.key)}
                     trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
                     thumbColor="#FFF"

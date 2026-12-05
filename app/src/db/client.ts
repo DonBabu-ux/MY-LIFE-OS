@@ -19,11 +19,9 @@ export const openDatabase = (encryptionKey: string): DB => {
     encryptionKey,
   });
 
-  // Run the required PRAGMAs synchronously so they are applied before any
-  // caller reads or writes, and so a failure surfaces here instead of as an
-  // unhandled promise rejection later.
-  dbInstance.executeSync('PRAGMA foreign_keys = ON;');
-  dbInstance.executeSync('PRAGMA journal_mode = WAL;');
+  // Execute required PRAGMAs
+  dbInstance.execute('PRAGMA foreign_keys = ON;');
+  dbInstance.execute('PRAGMA journal_mode = WAL;');
 
   return dbInstance;
 };

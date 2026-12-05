@@ -20,29 +20,12 @@ export interface SyncCategorySettings {
   contacts: boolean;
 }
 
-export interface NotificationPreferences {
-  tasks: boolean;
-  calendar: boolean;
-  finance: boolean;
-  shopping: boolean;
-  daily: boolean;
-  important: boolean;
-}
-
-export interface SpamReport {
-  id: string;
-  number: string;
-  category: "scam" | "fraud" | "telemarketing" | "suspicious";
-  createdAt: string;
-}
-
 export interface PermissionSettings {
   sms: boolean;
   location: boolean;
   camera: boolean;
   microphone: boolean;
   notifications: boolean;
-  callLog: boolean;
   contacts: boolean;
   usage: boolean;
   biometrics: boolean;
@@ -56,13 +39,8 @@ interface SettingsState {
   autoLockTimeout: "immediate" | "1min" | "5min" | "15min" | "never";
   themeMode: "system" | "dark" | "light";
   reducedMotion: boolean;
-  notificationPreferences: NotificationPreferences;
   syncCategories: SyncCategorySettings;
   permissions: PermissionSettings;
-  callerIdEnabled: boolean;
-  callerIdentityVisible: boolean;
-  spamReports: SpamReport[];
-  blockedNumbers: string[];
   hasPromptedPermissions: boolean;
   lastBackupTime: string;
 
@@ -72,32 +50,14 @@ interface SettingsState {
   setAutoLockTimeout: (timeout: "immediate" | "1min" | "5min" | "15min" | "never") => void;
   setThemeMode: (mode: "system" | "dark" | "light") => void;
   setReducedMotion: (reduced: boolean) => void;
-  setNotificationPreference: (
-    key: keyof NotificationPreferences,
-    enabled: boolean,
-  ) => void;
   toggleSyncCategory: (category: keyof SyncCategorySettings) => void;
   togglePermission: (perm: keyof PermissionSettings) => void;
   setPermission: (perm: keyof PermissionSettings, granted: boolean) => void;
-  setCallerIdEnabled: (enabled: boolean) => void;
-  setCallerIdentityVisible: (visible: boolean) => void;
-  addSpamReport: (number: string, category: SpamReport["category"]) => void;
-  removeSpamReport: (id: string) => void;
-  toggleBlockedNumber: (number: string) => void;
   setHasPromptedPermissions: (prompted: boolean) => void;
   exportBackupJson: () => string;
   clearAllLocalData: () => void;
   hydrateSettings: () => void;
 }
-
-const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
-  tasks: true,
-  calendar: true,
-  finance: true,
-  shopping: true,
-  daily: false,
-  important: true,
-};
 
 const DEFAULT_SYNC_CATEGORIES: SyncCategorySettings = {
   money: false,
@@ -114,14 +74,10 @@ const DEFAULT_PERMISSIONS: PermissionSettings = {
   camera: false,
   microphone: false,
   notifications: false,
-  callLog: false,
   contacts: false,
   usage: false,
   biometrics: false,
 };
-
-const EMPTY_SPAM_REPORTS: SpamReport[] = [];
-const EMPTY_BLOCKED_NUMBERS: string[] = [];
 
 const pendingWrites = new Map<string, unknown>();
 
@@ -151,15 +107,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   pinSalt: "",
   isBiometricEnabled: false,
   autoLockTimeout: "5min",
-  themeMode: "dark",
+  themeMode: "system",
   reducedMotion: false,
-  notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
   syncCategories: DEFAULT_SYNC_CATEGORIES,
   permissions: DEFAULT_PERMISSIONS,
-  callerIdEnabled: false,
-  callerIdentityVisible: false,
-  spamReports: EMPTY_SPAM_REPORTS,
-  blockedNumbers: EMPTY_BLOCKED_NUMBERS,
   hasPromptedPermissions: false,
   lastBackupTime: "Never",
 
@@ -177,22 +128,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       ) as SettingsState["autoLockTimeout"],
       themeMode: settingsRepository.getJson(
         "settings.themeMode",
-        "dark",
+        "system",
       ) as SettingsState["themeMode"],
       reducedMotion: boolean("reducedMotion", false),
-      notificationPreferences: settingsRepository.getJson(
-        "settings.notificationPreferences",
-        DEFAULT_NOTIFICATION_PREFERENCES,
-      ),
       syncCategories: settingsRepository.getJson(
         "settings.syncCategories",
         DEFAULT_SYNC_CATEGORIES,
       ),
       permissions: settingsRepository.getJson("settings.permissions", DEFAULT_PERMISSIONS),
-      callerIdEnabled: boolean("callerIdEnabled", false),
-      callerIdentityVisible: boolean("callerIdentityVisible", false),
-      spamReports: settingsRepository.getJson("settings.spamReports", EMPTY_SPAM_REPORTS),
-      blockedNumbers: settingsRepository.getJson("settings.blockedNumbers", EMPTY_BLOCKED_NUMBERS),
       hasPromptedPermissions: boolean("hasPromptedPermissions", false),
       lastBackupTime: settingsRepository.getJson("settings.lastBackupTime", "Never"),
     });
@@ -233,12 +176,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     persist("reducedMotion", reduced);
   },
 
-  setNotificationPreference: (key, enabled) => {
-    const next = { ...get().notificationPreferences, [key]: enabled };
-    set({ notificationPreferences: next });
-    persist("notificationPreferences", next);
-  },
-
   toggleSyncCategory: (category) => {
     const next = {
       ...get().syncCategories,
@@ -258,43 +195,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const next = { ...get().permissions, [perm]: granted };
     set({ permissions: next });
     persist("permissions", next);
-  },
-
-  setCallerIdEnabled: (enabled) => {
-    set({ callerIdEnabled: enabled });
-    persist("callerIdEnabled", enabled);
-  },
-
-  setCallerIdentityVisible: (visible) => {
-    set({ callerIdentityVisible: visible });
-    persist("callerIdentityVisible", visible);
-  },
-
-  addSpamReport: (number, category) => {
-    const report: SpamReport = {
-      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      number,
-      category,
-      createdAt: new Date().toISOString(),
-    };
-    const next = [report, ...get().spamReports];
-    set({ spamReports: next });
-    persist("spamReports", next);
-  },
-
-  removeSpamReport: (id) => {
-    const next = get().spamReports.filter((report) => report.id !== id);
-    set({ spamReports: next });
-    persist("spamReports", next);
-  },
-
-  toggleBlockedNumber: (number) => {
-    const current = get().blockedNumbers;
-    const next = current.includes(number)
-      ? current.filter((value) => value !== number)
-      : [...current, number];
-    set({ blockedNumbers: next });
-    persist("blockedNumbers", next);
   },
 
   setHasPromptedPermissions: (prompted) => {
@@ -338,13 +238,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       "goals",
       "emergency_items",
       "categories",
-      "budgets",
-      "budget_history",
-      "investments",
-      "investment_history",
-      "recurring_income",
-      "events",
-      "standalone_reminders",
     ];
     for (const table of tables) {
       try {
@@ -359,26 +252,16 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       pin: "",
       pinSalt: "",
       isBiometricEnabled: false,
-      notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
       syncCategories: DEFAULT_SYNC_CATEGORIES,
       permissions: DEFAULT_PERMISSIONS,
-      callerIdEnabled: false,
-      callerIdentityVisible: false,
-      spamReports: EMPTY_SPAM_REPORTS,
-      blockedNumbers: EMPTY_BLOCKED_NUMBERS,
       lastBackupTime: "Never",
     });
     persist("isOnboarded", false);
     persist("isBiometricEnabled", false);
     persist("pinHash", "");
     persist("pinSalt", "");
-    persist("notificationPreferences", DEFAULT_NOTIFICATION_PREFERENCES);
     persist("syncCategories", DEFAULT_SYNC_CATEGORIES);
     persist("permissions", DEFAULT_PERMISSIONS);
-    persist("callerIdEnabled", false);
-    persist("callerIdentityVisible", false);
-    persist("spamReports", EMPTY_SPAM_REPORTS);
-    persist("blockedNumbers", EMPTY_BLOCKED_NUMBERS);
     persist("lastBackupTime", "Never");
   },
 }));

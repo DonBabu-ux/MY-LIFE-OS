@@ -3,25 +3,17 @@ import React, { useEffect } from "react";
 import { ActivityIndicator, Alert, StatusBar, TouchableOpacity, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import {
-  NavigationContainer,
-  createNavigationContainerRef,
-} from "@react-navigation/native";
+import { NavigationContainer } from "@react-navigation/native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { ThemeProvider, useTheme } from "@design";
 import { ToastProvider } from "@components/feedback";
-import { ErrorBoundary } from "./src/components/feedback/ErrorBoundary";
 import { Text } from "@components/primitives";
 import { RootNavigator } from "@navigation/RootNavigator";
-import { Routes } from "./src/navigation/routes";
 import { linking } from "@navigation/linking";
 import { bootstrap, retryDatabase } from "./src/bootstrap/index";
 import { useDatabaseState } from "./src/state/databaseState";
 import { useSettingsStore } from "./src/state/settingsStore";
-import { useAutoLock } from "./src/hooks/useAutoLock";
-
-const navigationRef = createNavigationContainerRef<any>();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,15 +25,6 @@ const queryClient = new QueryClient({
   },
 });
 
-const resetToHome = (): void => {
-  if (navigationRef.isReady()) {
-    navigationRef.resetRoot({
-      index: 0,
-      routes: [{ name: Routes.Main }],
-    });
-  }
-};
-
 const ThemedShell: React.FC = () => {
   const theme = useTheme();
   return (
@@ -50,11 +33,8 @@ const ThemedShell: React.FC = () => {
         barStyle={theme.scheme === "dark" ? "light-content" : "dark-content"}
         backgroundColor={theme.colors.bg}
       />
-      <NavigationContainer ref={navigationRef} linking={linking}>
-        {/* A render error in one screen must never terminate the app. */}
-        <ErrorBoundary scope="app" onGoHome={resetToHome}>
-          <RootNavigator />
-        </ErrorBoundary>
+      <NavigationContainer linking={linking}>
+        <RootNavigator />
       </NavigationContainer>
     </>
   );
@@ -139,8 +119,6 @@ const App: React.FC = () => {
   const themeMode = useSettingsStore((s) => s.themeMode);
   const reducedMotion = useSettingsStore((s) => s.reducedMotion);
 
-  useAutoLock(navigationRef);
-
   useEffect(() => {
     // Deliberately fire-and-forget: React renders before any service finishes.
     bootstrap();
@@ -155,9 +133,7 @@ const App: React.FC = () => {
               <View style={{ flex: 1 }}>
                 <DatabaseStatusBanner />
                 <View style={{ flex: 1 }}>
-                  <ErrorBoundary scope="app shell">
-                    <ThemedShell />
-                  </ErrorBoundary>
+                  <ThemedShell />
                 </View>
               </View>
             </ToastProvider>

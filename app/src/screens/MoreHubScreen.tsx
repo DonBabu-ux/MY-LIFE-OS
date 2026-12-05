@@ -70,28 +70,6 @@ export const MoreHubScreen: React.FC = () => {
           </Text>
 
           <Card style={styles.groupCard}>
-            {/* Profile */}
-            <TouchableOpacity
-              style={styles.actionRow}
-              onPress={() => navigation.navigate(Routes.Profile)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIconBox, { backgroundColor: `${theme.colors.accent}20` }]}>
-                <Icon name="person-outline" size={20} color={theme.colors.accent} />
-              </View>
-              <View style={styles.actionTextCol}>
-                <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
-                  Profile
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  Display name and caller information visibility
-                </Text>
-              </View>
-              <Icon name="chevron-forward" size={16} color={theme.colors.textMuted} />
-            </TouchableOpacity>
-
-            <Divider />
-
             {/* Full Settings Page */}
             <TouchableOpacity
               style={styles.actionRow}
@@ -284,8 +262,8 @@ export const MoreHubScreen: React.FC = () => {
               onPress={() => navigation.navigate(Routes.ActivityDashboard)}
               activeOpacity={0.7}
             >
-              <View style={[styles.actionIconBox, { backgroundColor: "#9A86E820" }]}>
-                <Icon name="fitness-outline" size={20} color="#9A86E8" />
+              <View style={[styles.actionIconBox, { backgroundColor: "#EC489920" }]}>
+                <Icon name="fitness-outline" size={20} color="#EC4899" />
               </View>
               <View style={styles.actionTextCol}>
                 <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
@@ -318,28 +296,6 @@ export const MoreHubScreen: React.FC = () => {
                 </Text>
               </View>
               <Icon name="chevron-forward" size={16} color={theme.colors.textMuted} />
-            </TouchableOpacity>
-
-            <Divider />
-
-            {/* M.Y.O.S. Caller ID */}
-            <TouchableOpacity
-              style={styles.actionRow}
-              onPress={() => navigation.navigate(Routes.CallerId)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIconBox, { backgroundColor: `${theme.colors.accent}20` }]}>
-                <Icon name="phone-outline" size={20} color={theme.colors.accent} />
-              </View>
-              <View style={styles.actionTextCol}>
-                <Text variant="bodyStrong" style={{ color: theme.colors.text }}>
-                  M.Y.O.S. Caller ID
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  Permission-gated call history and saved-contact identification
-                </Text>
-              </View>
-              <Badge label="On-device" variant="accent" size="small" />
             </TouchableOpacity>
 
             <Divider />

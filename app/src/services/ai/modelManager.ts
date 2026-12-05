@@ -24,11 +24,6 @@ import {
   subscribeToAiProgress,
 } from "./nativeBridge";
 import { AiUnavailableError, type StorageInfo } from "./types";
-import {
-  assertSafeFileName,
-  assertSafeModelId,
-  assertSafeVersion,
-} from "./modelManifest";
 
 const HF_LITERT = "https://huggingface.co/litert-community";
 const HF_WHISPER = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main";
@@ -101,8 +96,8 @@ export type KnownModel = (typeof KNOWN_MODELS)[number];
 const activeDownloads = new Map<string, string>();
 const cancelledDownloads = new Set<string>();
 
-const modelDirectory = async (id: string, version = "1"): Promise<string> => {
-  const path = `${RNFS.DocumentDirectoryPath}/ai/models/${assertSafeModelId(id)}/${assertSafeVersion(version)}`;
+const modelDirectory = async (id: string): Promise<string> => {
+  const path = `${RNFS.DocumentDirectoryPath}/ai/models/${id}`;
   await RNFS.mkdir(path);
   return path;
 };
@@ -173,7 +168,6 @@ export const getAllowMobileDownloads = async (): Promise<boolean> => {
 export const downloadModel = async (
   modelId: string,
   onProgress?: (progress: number) => void,
-  options: { version?: string; fileName?: string; jobId?: string } = {},
 ): Promise<string> => {
   seedKnownModels();
   const model = aiModelRepository.get(modelId);
@@ -182,9 +176,8 @@ export const downloadModel = async (
   }
 
   cancelledDownloads.delete(modelId);
-  const jobId = aiJobRepository.create("model_download", "local", modelId, modelId, options.jobId);
+  const jobId = aiJobRepository.create("model_download", "local", modelId, modelId);
   activeDownloads.set(modelId, jobId);
-  const version = options.version ?? String(model.version ?? "1");
   const removeListener = onProgress
     ? subscribeToAiProgress(jobId, onProgress)
     : () => undefined;
@@ -192,10 +185,8 @@ export const downloadModel = async (
   try {
     aiJobRepository.update(jobId, { status: "running", progress: 0 });
     patchModel(model, { status: "downloading" });
-    const directory = await modelDirectory(modelId, version);
-    const fileName = assertSafeFileName(
-      options.fileName ?? String(model.source_url).split("/").pop() ?? `${modelId}.bin`,
-    );
+    const directory = await modelDirectory(modelId);
+    const fileName = String(model.source_url).split("/").pop() ?? `${modelId}.bin`;
     const targetPath = `${directory}/${fileName}`;
     const result = await downloadAiModel(
       jobId,
@@ -218,7 +209,6 @@ export const downloadModel = async (
     patchModel(model, {
       status: verified ? "ready" : "verification_failed",
       local_path: result.path,
-      version,
       size_bytes: result.size || Number(model.size_bytes || 0),
       checksum_sha256: verified ? checksum : model.checksum_sha256,
     });

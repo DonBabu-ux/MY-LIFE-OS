@@ -22,23 +22,6 @@ const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * Safe log label: golden rule 7 forbids logging raw detail, which can contain
- * file paths or record content. The full message is only shown in the
- * user-facing diagnostics panel.
- */
-const logLabelOf = (error: unknown): string => {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    typeof (error as { code?: unknown }).code === "string"
-  ) {
-    return (error as { code: string }).code;
-  }
-  return error instanceof Error ? error.name : "Error";
-};
-
-/**
  * Performs the real database connection in the background. The UI never waits
  * on this promise. Repeated calls while a connection is running reuse it.
  */
@@ -92,10 +75,7 @@ export const connectDatabase = async (): Promise<void> => {
       }
     } catch (error) {
       const detail = messageOf(error);
-      console.error(
-        "[MyLifeOS] database connection failed:",
-        logLabelOf(error),
-      );
+      console.error("[MyLifeOS] database connection failed:", detail);
       useDatabaseState
         .getState()
         .setStatus("FAILED", "Local data services are unavailable.");

@@ -26,12 +26,10 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.mylifeos.ai.AiPackage
-import com.mylifeos.caller.CallerPackage
 import com.mylifeos.notifications.MyLifeNotificationsPackage
 import com.mylifeos.ota.OtaBundleLoader
 import com.mylifeos.ota.OtaPackage
 import com.mylifeos.security.SecureRandomPackage
-import com.mylifeos.usage.UsagePackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -47,10 +45,6 @@ class MainApplication : Application(), ReactApplication {
               add(OtaPackage())
               // Offline-first AI: LiteRT-LM, whisper.cpp, ML Kit and PDF engine.
               add(AiPackage())
-              // Local, permission-gated call-log lookup for M.Y.O.S. Caller ID.
-              add(CallerPackage())
-              // Permission-gated Android usage statistics collector.
-              add(UsagePackage())
             }
 
         /**

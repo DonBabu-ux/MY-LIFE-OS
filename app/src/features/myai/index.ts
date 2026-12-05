@@ -6,7 +6,6 @@ export { PdfStudioScreen } from "./screens/PdfStudioScreen";
 export { StudyCentreScreen } from "./screens/StudyCentreScreen";
 export { LibraryScreen } from "./screens/LibraryScreen";
 export { ModelManagerScreen } from "./screens/ModelManagerScreen";
-export { ModelHubScreen } from "./screens/ModelHubScreen";
 
 export { AiProgress } from "./components/AiProgress";
 export { AiStatusBanner } from "./components/AiStatusBanner";

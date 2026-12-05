@@ -41,25 +41,6 @@ const openVerified = (key: string): DB => {
 };
 
 /**
- * Opening can fail transiently while the previous native connection is still
- * releasing the file handle (for example right after an app upgrade). One
- * short retry makes startup resilient without hiding a real failure.
- */
-const openWithRetry = async (key: string): Promise<DB> => {
-  try {
-    return openVerified(key);
-  } catch (firstError) {
-    closeDatabase();
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    try {
-      return openVerified(key);
-    } catch {
-      throw firstError;
-    }
-  }
-};
-
-/**
  * op-sqlite keeps databases in the app-private databases directory. Check the
  * native path first, plus legacy locations, so an existing database is never
  * mistaken for a fresh installation (which would risk a new, wrong key).
@@ -104,18 +85,6 @@ const backupBeforeMigration = async (
     }
   }
 };
-
-const splitSqlStatements = (sql: string): string[] =>
-  sql
-    .split(/;\s*(?:\n|$)/)
-    .map((statement) =>
-      statement
-        .split("\n")
-        .filter((line) => !line.trim().startsWith("--"))
-        .join("\n")
-        .trim(),
-    )
-    .filter((statement) => statement.length > 0);
 
 const verifyIntegrity = (db: DB): void => {
   const result = db.executeSync("PRAGMA integrity_check;");
@@ -162,7 +131,7 @@ export const initDatabase = async (
 
   let db: DB;
   try {
-    db = await openWithRetry(encryptionKey);
+    db = openVerified(encryptionKey);
   } catch (primaryError) {
     if (!existingDatabase) {
       closeDatabase();
@@ -175,13 +144,9 @@ export const initDatabase = async (
     }
 
     try {
-      const legacy = await openWithRetry(LEGACY_DATABASE_KEY);
-      // Single quotes must be escaped because SQLCipher's PRAGMA syntax does
-      // not accept bound parameters.
-      legacy.executeSync(
-        `PRAGMA rekey = '${encryptionKey.replace(/'/g, "''")}';`,
-      );
-      db = await openWithRetry(encryptionKey);
+      const legacy = openVerified(LEGACY_DATABASE_KEY);
+      legacy.executeSync(`PRAGMA rekey = '${encryptionKey}';`);
+      db = openVerified(encryptionKey);
     } catch {
       closeDatabase();
       throw new DatabaseStartupError(
@@ -206,32 +171,15 @@ export const initDatabase = async (
       // same database with the same key before applying any migration.
       closeDatabase();
       await backupBeforeMigration(currentVersion);
-      db = await openWithRetry(encryptionKey);
-      let appliedVersion = currentVersion;
-      for (const migration of migrations) {
-        if (migration.id <= currentVersion) continue;
-        const statements = splitSqlStatements(migration.sql);
-        try {
-          await db.transaction(async (tx) => {
-            for (const statement of statements) {
-              await tx.execute(statement);
-            }
-            await tx.execute(`PRAGMA user_version = ${migration.id};`);
-          });
-          appliedVersion = migration.id;
-        } catch (error) {
-          const detail = error instanceof Error ? error.message : String(error);
-          console.warn(
-            `[MyLifeOS] migration ${migration.id} failed; opening at schema v${appliedVersion}: ${detail}`,
-          );
-          // A failed additive migration must not block local data access.
-          // Reopen to clear any aborted transaction state, then continue at the
-          // last successful version. The migration will be retried on next start.
-          closeDatabase();
-          db = await openWithRetry(encryptionKey);
-          break;
+      db = openVerified(encryptionKey);
+      await db.transaction(async (tx) => {
+        for (const migration of migrations) {
+          if (migration.id > currentVersion) {
+            await tx.execute(migration.sql);
+          }
         }
-      }
+        await tx.execute(`PRAGMA user_version = ${maxVersion};`);
+      });
     }
 
     // Optional search extension. A missing FTS5 module is a degraded search
@@ -244,15 +192,7 @@ export const initDatabase = async (
         error instanceof Error ? error.message : String(error),
       );
     }
-    // Seeding default categories is a convenience, never a startup blocker.
-    try {
-      categoryRepository.seedDefaults();
-    } catch (error) {
-      console.warn(
-        "[MyLifeOS] default categories could not be seeded:",
-        error instanceof Error ? error.name : "Error",
-      );
-    }
+    categoryRepository.seedDefaults();
   } catch (error) {
     closeDatabase();
     if (error instanceof DatabaseStartupError) throw error;

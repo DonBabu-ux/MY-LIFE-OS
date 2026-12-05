@@ -47,7 +47,7 @@ const KIND_META: Record<
   transactions: { label: "Money", icon: "cash", color: "#10B981" },
   receipts: { label: "Receipt", icon: "receipt", color: "#F59E0B" },
   notes: { label: "Note", icon: "document-text-outline", color: "#8B5CF6" },
-  diary: { label: "Diary", icon: "book-outline", color: "#9A86E8" },
+  diary: { label: "Diary", icon: "book-outline", color: "#EC4899" },
   tasks: { label: "Task", icon: "checkbox-outline", color: "#6366F1" },
   shopping: { label: "Shopping", icon: "cart-outline", color: "#06B6D4" },
   contacts: { label: "Contact", icon: "person", color: "#3B82F6" },

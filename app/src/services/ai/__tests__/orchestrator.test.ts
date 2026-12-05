@@ -40,28 +40,7 @@ jest.mock("../../../db/repositories/aiRepositories", () => ({
 jest.mock("../modelManager", () => ({
   getAiMode: jest.fn(() => "local"),
   getDefaultModel: jest.fn(() => null),
-  listModels: jest.fn(() => []),
   seedKnownModels: jest.fn(),
-}));
-
-jest.mock("../cloudProviders", () => ({
-  getConsentedProvider: jest.fn(() => null),
-  probeCloudConnectivity: jest.fn(async () => true),
-  createBackendCloudProvider: jest.fn(),
-}));
-
-jest.mock("../resourceManager", () => ({
-  getResourceMode: jest.fn(() => "balanced"),
-  getResourceSnapshot: jest.fn(async () => ({
-    totalRamMb: 8192,
-    appRamBudgetMb: 4096,
-    freeStorageBytes: 64 * 1024 * 1024 * 1024,
-    batteryLevel: 80,
-    isCharging: false,
-    lowPowerMode: false,
-    thermalStatus: 0,
-    cpuLoadPercent: null,
-  })),
 }));
 
 jest.mock("../nativeBridge", () => ({

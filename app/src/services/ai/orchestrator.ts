@@ -34,23 +34,8 @@ import {
   nativeSpeechRecorder,
   whisperSpeechRecognizer,
 } from "./nativeBridge";
-import { getAiMode, getDefaultModel, listModels } from "./modelManager";
+import { getAiMode, getDefaultModel } from "./modelManager";
 import { assertAiWorkAllowed, waitForForeground } from "./aiPerformance";
-import { planAiTask } from "./modelRouter";
-import { supportsBundledTask, generateBundled } from "./bundledLiteEngine";
-import { getCatalogEntry } from "./modelCatalog";
-import { getResourceMode, getResourceSnapshot } from "./resourceManager";
-import {
-  createBackendCloudProvider,
-  getConsentedProvider,
-  probeCloudConnectivity,
-} from "./cloudProviders";
-import { AiTaskQueuedError, enqueueAiTask } from "./aiTaskQueue";
-import type {
-  AiRouterDecision,
-  AiRouterInput,
-  AiTaskId,
-} from "@shared/entities/AiModel";
 import {
   AiUnavailableError,
   type AiMode,
@@ -143,134 +128,26 @@ const timestamp = (ms: number): string => {
 
 const activeMode = (requested?: AiMode): AiMode => requested ?? getAiMode();
 
-/** Maps the concrete text task to the user-facing task family used by routing. */
-const KIND_TO_TASK: Record<AiTaskKind, AiTaskId> = {
-  summarize: "summarizer",
-  humanize: "humanizer",
-  rewrite: "writer",
-  simplify: "writer",
-  expand: "writer",
-  proofread: "grammar",
-  explain: "complex_reasoning",
-  outline: "writer",
-  study_notes: "study_assistant",
-  questions: "study_assistant",
-  flashcards: "study_assistant",
-  lecture_notes: "study_assistant",
-  concepts: "study_assistant",
-  definitions: "study_assistant",
-  examples: "study_assistant",
-  practice_exam: "study_assistant",
-  document_analysis: "document_summary",
-  translate: "translator",
-  write: "office_writer",
-  generate: "writer",
-  spellcheck: "grammar",
-  presentation: "slides_builder",
-  insights: "sheets_insights",
-};
-
-const rowToCandidate = (row: AiRow): AiRouterInput["candidates"][number] => {
-  const entry = getCatalogEntry(String(row.id));
-  const runtimeId = (entry?.runtimeId ??
-    (String(row.provider) === "whisper.cpp" ? "whisper-cpp" : "litert-lm")) as AiRouterInput["candidates"][number]["runtimeId"];
-  return {
-    id: String(row.id),
-    runtimeId,
-    kind: "llm",
-    minRamMb: entry?.minRamMb ?? 2048,
-    qualityTier: entry?.qualityTier ?? 3,
-    speedTier: entry?.speedTier ?? 3,
-    offlineCapable: true,
-  };
-};
-
-const cloudGenerate = async (
+const generate = async (
   prompt: string,
   options: GenerationOptions,
-): Promise<string> => {
-  const provider = getConsentedProvider();
-  if (provider) {
-    return createBackendCloudProvider(provider).generate(prompt, options);
-  }
-  return configuredCloudProvider.generate(prompt, options);
-};
-
-/**
- * Chooses local, bundled, cloud or queue for one text task. The decision is
- * made once per task, not once per chunk, so a long document cannot flip tiers
- * halfway through.
- */
-const planForTextTask = async (
-  task: AiTaskKind,
   mode: AiMode,
-  options: TextTaskOptions,
-): Promise<AiRouterDecision> => {
-  const installed = listModels().filter(
-    (row) => String(row.status) === "ready" && String(row.kind) === "llm" && row.local_path,
-  );
-  const candidates = installed.map(rowToCandidate);
-  const selected = getDefaultModel("llm");
-  if (selected?.local_path && !candidates.some((candidate) => candidate.id === selected.id)) {
-    candidates.push(rowToCandidate(selected));
-  }
-
-  const [snapshot, resourceMode, provider] = await Promise.all([
-    getResourceSnapshot(),
-    Promise.resolve(getResourceMode()),
-    Promise.resolve(getConsentedProvider()),
-  ]);
-  const cloudConfigured = Boolean(provider);
-  const cloudConsent = options.allowCloudFallback === true;
-  const shouldProbe = cloudConfigured && mode !== "local" && cloudConsent;
-  const networkAvailable = shouldProbe ? await probeCloudConnectivity() : null;
-
-  const runtimes: Record<string, boolean> = { bundled: true };
-  for (const candidate of candidates) {
-    runtimes[candidate.runtimeId] = true; // verified when installed and selected as default
-  }
-
-  return planAiTask({
-    task: KIND_TO_TASK[task],
-    capability: "llm",
-    mode,
-    candidates,
-    runtimes,
-    resources: snapshot,
-    resourceMode,
-    networkAvailable,
-    cloudConfigured,
-    cloudConsent,
-    bundledAvailable: supportsBundledTask(task),
-    queueWhenOffline: options.queueWhenOffline === true,
-    taskNeedsModel: !supportsBundledTask(task),
-  });
-};
-
-const executeTextPlan = async (
-  plan: AiRouterDecision,
-  task: AiTaskKind,
-  prompt: string,
-  rawInput: string,
-  options: GenerationOptions,
+  allowCloudFallback: boolean,
 ): Promise<string> => {
-  if (plan.tier === "blocked") {
-    throw new AiUnavailableError(
-      "model",
-      plan.reason,
-    );
+  if (mode === "online") {
+    return configuredCloudProvider.generate(prompt, options);
   }
-  if (plan.tier === "queued") {
-    throw new AiUnavailableError("model", plan.reason);
+  try {
+    await ensureLanguageModelLoaded(options.modelId);
+    return await litertLanguageModel.stream(prompt, options);
+  } catch (error) {
+    // Automatic mode prefers local. It only falls back to the cloud when the
+    // caller has recorded explicit, per-request consent.
+    if (mode === "automatic" && allowCloudFallback) {
+      return configuredCloudProvider.generate(prompt, options);
+    }
+    throw error;
   }
-  if (plan.tier === "cloud") {
-    return cloudGenerate(prompt, options);
-  }
-  if (plan.tier === "bundled") {
-    return generateBundled(task, rawInput);
-  }
-  await ensureLanguageModelLoaded(plan.modelId ?? options.modelId);
-  return litertLanguageModel.stream(prompt, options);
 };
 
 const persistResult = (
@@ -309,8 +186,6 @@ export interface TextTaskOptions {
   sourceKind?: string;
   sourceId?: string | null;
   allowCloudFallback?: boolean;
-  /** Queue the task locally instead of failing when offline and no model fits. */
-  queueWhenOffline?: boolean;
   signal?: { cancelled: boolean };
   onToken?: (token: string) => void;
   onProgress?: (progress: number) => void;
@@ -331,51 +206,7 @@ export const runTextTask = async (
 
   try {
     aiJobRepository.update(jobId, { status: "running", model_id: model?.id ?? options.modelId ?? null });
-    const plan = await planForTextTask(task, mode, options);
-    if (plan.tier === "local") {
-      await assertAiWorkAllowed("llm");
-    }
-
-    if (plan.tier === "queued" && options.queueWhenOffline === true) {
-      const queuedId = enqueueAiTask({
-        task: KIND_TO_TASK[task],
-        mode,
-        text: input,
-        inputRef: options.sourceId ?? null,
-        reason: plan.reason,
-        id: jobId,
-      });
-      aiJobRepository.update(jobId, {
-        status: "queued",
-        model_id: null,
-        error: plan.reason,
-      });
-      throw new AiTaskQueuedError(queuedId, plan.reason);
-    }
-
-    const generatePiece = async (prompt: string, source: string): Promise<string> => {
-      try {
-        return await executeTextPlan(plan, task, prompt, source, {
-          jobId,
-          modelId: options.modelId ?? plan.modelId ?? model?.id,
-          signal: options.signal,
-          onToken: options.onToken,
-        });
-      } catch (error) {
-        // Automatic mode may use the cloud after a genuine local failure, but
-        // only when the caller recorded explicit per-request consent.
-        if (plan.tier === "local" && mode === "automatic" && options.allowCloudFallback === true) {
-          return cloudGenerate(prompt, {
-            jobId,
-            modelId: options.modelId ?? plan.modelId ?? model?.id,
-            signal: options.signal,
-            onToken: options.onToken,
-          });
-        }
-        throw error;
-      }
-    };
-
+    await assertAiWorkAllowed("llm");
     const chunks = chunkText(input);
     const pieces: string[] = [];
 
@@ -383,7 +214,12 @@ export const runTextTask = async (
       await waitForForeground(options.signal);
       if (options.signal?.cancelled) throw new AiUnavailableError("model", "Task was cancelled");
       const prompt = `${INSTRUCTIONS[task]}\n\n--- SOURCE ${index + 1}/${chunks.length} ---\n${chunks[index]}`;
-      const piece = await generatePiece(prompt, chunks[index]);
+      const piece = await generate(prompt, {
+        jobId,
+        modelId: options.modelId ?? model?.id,
+        signal: options.signal,
+        onToken: options.onToken,
+      }, activeMode(options.mode), options.allowCloudFallback === true);
       pieces.push(piece);
       options.onProgress?.(Math.round(((index + 1) / chunks.length) * 100));
     }
@@ -392,14 +228,16 @@ export const runTextTask = async (
       ? pieces[0]
       : pieces.map((piece, index) => `## Part ${index + 1}\n${piece}`).join("\n\n");
 
-    if (
-      plan.tier !== "bundled" &&
-      pieces.length > 1 &&
-      ["summarize", "lecture_notes", "study_notes"].includes(task)
-    ) {
-      const combined = await generatePiece(
+    if (pieces.length > 1 && ["summarize", "lecture_notes", "study_notes"].includes(task)) {
+      const combined = await generate(
         `${INSTRUCTIONS[task]}\n\nThe following section summaries cover the entire source. Merge them without inventing facts.\n\n${output}`,
-        output,
+        {
+          jobId,
+          modelId: options.modelId ?? model?.id,
+          signal: options.signal,
+        },
+        activeMode(options.mode),
+        options.allowCloudFallback === true,
       );
       output = `${combined}\n\n--- Section details ---\n${output}`;
     }
@@ -410,7 +248,7 @@ export const runTextTask = async (
       options.sourceKind ?? "text",
       options.sourceId ?? null,
       output,
-      options.modelId ?? plan.modelId ?? model?.id,
+      options.modelId ?? model?.id,
     );
     aiJobRepository.update(jobId, {
       status: "completed",
@@ -419,10 +257,7 @@ export const runTextTask = async (
     });
     return { jobId, output, savedRef };
   } catch (error) {
-    aiJobRepository.update(jobId, {
-      status: error instanceof AiTaskQueuedError ? "queued" : "failed",
-      error: message(error),
-    });
+    aiJobRepository.update(jobId, { status: "failed", error: message(error) });
     throw error;
   }
 };

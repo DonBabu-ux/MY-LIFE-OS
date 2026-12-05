@@ -1,8 +1,8 @@
 import React from "react";
-import { ActivityIndicator, StyleSheet, Text as RNText, View } from "react-native";
-import { myos } from "@design";
+import { ActivityIndicator, View } from "react-native";
+import { useTheme } from "@design";
+import { Card, Text } from "../../../components";
 import type { DatabaseStatus } from "../../../state/databaseState";
-import { PremiumCard } from "./PremiumCard";
 
 const STATUS_COPY: Partial<Record<DatabaseStatus, string>> = {
   INITIALIZING: "Loading local data…",
@@ -15,40 +15,33 @@ const STATUS_COPY: Partial<Record<DatabaseStatus, string>> = {
 export const DashboardSkeleton: React.FC<{ status: DatabaseStatus }> = ({
   status,
 }) => {
+  const theme = useTheme();
   const busy =
     status === "INITIALIZING" ||
     status === "MIGRATING" ||
     status === "RECOVERING";
 
   return (
-    <PremiumCard>
-      <View style={styles.row}>
-        {busy ? <ActivityIndicator size="small" color={myos.accent} /> : null}
-        <RNText style={styles.message}>
+    <Card padding="md" style={{ gap: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        {busy ? (
+          <ActivityIndicator size="small" color={theme.colors.accent} />
+        ) : null}
+        <Text variant="bodyStrong" color="text">
           {STATUS_COPY[status] ?? "Waiting for local data…"}
-        </RNText>
+        </Text>
       </View>
       {[0, 1, 2].map((row) => (
         <View
           key={row}
-          style={[styles.bar, { width: row === 2 ? "62%" : "100%" }]}
+          style={{
+            height: 12,
+            borderRadius: 6,
+            backgroundColor: `${theme.colors.textMuted}1A`,
+            width: row === 2 ? "62%" : "100%",
+          }}
         />
       ))}
-    </PremiumCard>
+    </Card>
   );
 };
-
-const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
-  message: {
-    color: myos.text,
-    fontSize: myos.font.support,
-    fontWeight: "600",
-  },
-  bar: {
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: myos.whiteWash,
-    marginBottom: 8,
-  },
-});

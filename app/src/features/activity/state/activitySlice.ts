@@ -5,39 +5,18 @@
 import { create } from "zustand";
 import { uuidv4 } from "@security/uuid";
 import {
-  hydrateActivityData,
+  mockTodayActivity,
+  type ActivityToday,
+  type ActivityDay,
+  type WorkoutItem,
+} from "../mock";
+import {
   applyStepsTargetToDays,
-  persistStepsTarget,
+  hydrateActivityData,
   persistLocationEnabled,
+  persistStepsTarget,
   persistWorkouts,
 } from "../services/activityService";
-
-interface ActivityToday {
-  date: string;
-  totalSteps: number;
-  activeMinutes: number;
-  hourlySteps: number[];
-}
-
-interface ActivityDay {
-  date: string;
-  dayLabel: string;
-  steps: number;
-  distanceKm: number;
-  activeMinutes: number;
-  stepsTarget: number;
-  goalAchieved: boolean;
-  caloriesBurned?: number;
-  level: number;
-}
-
-interface WorkoutItem {
-  id: string;
-  date: string;
-  type: string;
-  durationMin: number;
-  calories: number;
-}
 
 interface ActivityState {
   today: ActivityToday;
@@ -58,24 +37,21 @@ interface ActivityState {
 }
 
 const emptyToday = (): ActivityToday => ({
-  date: new Date().toISOString().slice(0, 10),
-  totalSteps: 0,
-  activeMinutes: 0,
-  hourlySteps: new Array(24).fill(0),
+  ...mockTodayActivity,
+  hourlySteps: [...mockTodayActivity.hourlySteps],
 });
 
 export const useActivityStore = create<ActivityState>((set, get) => ({
   today: emptyToday(),
-  weekly: [] as ActivityDay[],
-  history: [] as ActivityDay[],
+  weekly: [],
+  history: [],
   workouts: [],
   isLocationEnabled: false,
 
-  hydrateActivity: (now?) => {
-    let data: Partial<ActivityState>;
+  hydrateActivity: (now) => {
+    let data: Omit<ActivityState, "hydrateActivity" | "toggleLocation" | "updateStepsTarget" | "addWorkout" | "getWeeklyAverageSteps" | "getDaysGoalReachedThisMonth">;
     try {
-      const today = hydrateActivityData(now);
-      data = { today };
+      data = hydrateActivityData(now);
     } catch {
       data = {
         today: emptyToday(),
@@ -85,7 +61,7 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
         isLocationEnabled: false,
       };
     }
-    set(data as any);
+    set(data);
   },
 
   toggleLocation: (val) => {
@@ -98,7 +74,7 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
     const nextTarget = Math.max(0, Math.round(target));
     persistStepsTarget(nextTarget);
     set((state) => ({
-      today: { ...state.today, totalSteps: nextTarget },
+      today: { ...state.today, stepsTarget: nextTarget },
       weekly: applyStepsTargetToDays(state.weekly, nextTarget),
       history: applyStepsTargetToDays(state.history, nextTarget),
     }));

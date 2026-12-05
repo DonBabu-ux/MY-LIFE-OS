@@ -2,7 +2,7 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { myos } from "@design";
+import { useTheme } from "@design";
 import { GlassCard } from "../components/primitives/GlassCard";
 import type { BottomTabParamList } from "./types";
 import { Routes } from "./routes";
@@ -17,10 +17,6 @@ import type {
   MoreStackParamList,
 } from "./types";
 import { DashboardScreen } from "../features/dashboard";
-import { BudgetsScreen } from "../features/budgets";
-import { SavingsScreen } from "../features/savings";
-import { InvestmentsScreen } from "../features/investments";
-import { RecurringIncomeScreen } from "../features/recurring-income";
 import {
   FinanceDashboardScreen,
   TransactionsListScreen,
@@ -57,7 +53,10 @@ import {
   AppDetailScreen,
   FocusRulesScreen,
 } from "../features/usage";
-import { ActivityDashboardScreen } from "../features/activity";
+import {
+  ActivityDashboardScreen,
+  ActivityHistoryScreen,
+} from "../features/activity";
 import {
   ContactsListScreen,
   ContactDetailScreen,
@@ -72,7 +71,6 @@ import {
   StudyCentreScreen,
   LibraryScreen,
   ModelManagerScreen,
-  ModelHubScreen,
 } from "../features/myai";
 import {
   OfficeHomeScreen,
@@ -90,26 +88,15 @@ import {
   DocumentChatScreen,
 } from "../features/office";
 import { MoreHubScreen } from "../screens/MoreHubScreen";
-import { ProfileScreen } from "../screens/ProfileScreen";
-import { VaultHubScreen } from "../screens/VaultHubScreen";
-import { PlanHubScreen } from "../screens/PlanHubScreen";
-import { EventsScreen } from "../features/events";
-import { RemindersScreen } from "../features/reminders";
-import {
-  CallerIdScreen,
-  RecentCallsScreen,
-  CallerProfileScreen,
-  SpamReportsScreen,
-} from "../features/caller";
 
-// Tab definitions. Active Home uses the restrained indigo signature.
+// Tab definitions with crisp vector icon names & theme accent colors
 const TABS = [
-  { icon: "home", label: "Home", color: myos.accent },
-  { icon: "cash", label: "Money", color: myos.accentSecondary },
-  { icon: "lock-closed", label: "Vault", color: myos.accentSecondary },
-  { icon: "calendar", label: "Plan", color: myos.accentSecondary },
-  { icon: "grid", label: "More", color: myos.accentSecondary },
-] as const;
+  { icon: "home", label: "Home", color: "#6366F1" },
+  { icon: "cash", label: "Money", color: "#10B981" },
+  { icon: "lock-closed", label: "Vault", color: "#8B5CF6" },
+  { icon: "calendar", label: "Plan", color: "#F59E0B" },
+  { icon: "grid", label: "More", color: "#06B6D4" },
+];
 
 // ─── Stacks ────────────────────────────────────────────────────────────────────
 const DashboardNav = createNativeStackNavigator<DashboardStackParamList>();
@@ -123,10 +110,6 @@ const MoneyNav = createNativeStackNavigator<MoneyStackParamList>();
 const MoneyStack = () => (
   <MoneyNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
     <MoneyNav.Screen name={Routes.FinanceHome} component={FinanceDashboardScreen} />
-    <MoneyNav.Screen name={Routes.Budgets} component={BudgetsScreen} />
-    <MoneyNav.Screen name={Routes.Savings} component={SavingsScreen} />
-    <MoneyNav.Screen name={Routes.Investments} component={InvestmentsScreen} />
-    <MoneyNav.Screen name={Routes.RecurringIncome} component={RecurringIncomeScreen} />
     <MoneyNav.Screen name={Routes.TransactionsList} component={TransactionsListScreen} />
     <MoneyNav.Screen name={Routes.TransactionDetail} component={TransactionDetailScreen} />
     <MoneyNav.Screen name={Routes.AddTransaction} component={AddTransactionScreen} options={{ animation: "slide_from_bottom" }} />
@@ -142,7 +125,6 @@ const MoneyStack = () => (
 const VaultNav = createNativeStackNavigator<VaultStackParamList>();
 const VaultStack = () => (
   <VaultNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
-    <VaultNav.Screen name={Routes.VaultHome} component={VaultHubScreen} />
     <VaultNav.Screen name={Routes.NotesList} component={NotesListScreen} />
     <VaultNav.Screen name={Routes.NoteEditor} component={NoteEditorScreen} options={{ animation: "slide_from_right" }} />
     <VaultNav.Screen name={Routes.TagsManager} component={TagsManagerScreen} />
@@ -155,9 +137,6 @@ const VaultStack = () => (
 const PlanNav = createNativeStackNavigator<PlanStackParamList>();
 const PlanStack = () => (
   <PlanNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
-    <PlanNav.Screen name={Routes.PlanHome} component={PlanHubScreen} />
-    <PlanNav.Screen name={Routes.Events} component={EventsScreen} />
-    <PlanNav.Screen name={Routes.Reminders} component={RemindersScreen} />
     <PlanNav.Screen name={Routes.DayView} component={DayViewScreen} />
     <PlanNav.Screen name={Routes.TaskDetail} component={TaskDetailScreen} options={{ animation: "slide_from_bottom" }} />
     <PlanNav.Screen name={Routes.Upcoming} component={UpcomingViewScreen} />
@@ -168,19 +147,14 @@ const MoreNav = createNativeStackNavigator<MoreStackParamList>();
 const MoreStack = () => (
   <MoreNav.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
     <MoreNav.Screen name={Routes.MoreHub} component={MoreHubScreen} />
-    <MoreNav.Screen name={Routes.Profile} component={ProfileScreen} />
     <MoreNav.Screen name={Routes.UsageDashboard} component={UsageDashboardScreen} />
     <MoreNav.Screen name={Routes.AppDetail} component={AppDetailScreen} />
     <MoreNav.Screen name={Routes.FocusRules} component={FocusRulesScreen} />
     <MoreNav.Screen name={Routes.ActivityDashboard} component={ActivityDashboardScreen} />
-    <MoreNav.Screen name={Routes.ActivityDashboard} component={ActivityDashboardScreen} />
+    <MoreNav.Screen name={Routes.ActivityHistory} component={ActivityHistoryScreen} />
     <MoreNav.Screen name={Routes.ContactsList} component={ContactsListScreen} />
     <MoreNav.Screen name={Routes.ContactDetail} component={ContactDetailScreen} />
     <MoreNav.Screen name={Routes.DuplicateReview} component={DuplicateReviewScreen} />
-    <MoreNav.Screen name={Routes.CallerId} component={CallerIdScreen} />
-    <MoreNav.Screen name={Routes.RecentCalls} component={RecentCallsScreen} />
-    <MoreNav.Screen name={Routes.CallerProfile} component={CallerProfileScreen} />
-    <MoreNav.Screen name={Routes.SpamReports} component={SpamReportsScreen} />
     <MoreNav.Screen name={Routes.AiStudio} component={MyAIStudioScreen} />
     <MoreNav.Screen name={Routes.AiRecorder} component={RecorderScreen} />
     <MoreNav.Screen name={Routes.AiScanner} component={ScannerScreen} />
@@ -188,7 +162,7 @@ const MoreStack = () => (
     <MoreNav.Screen name={Routes.AiPdfStudio} component={PdfStudioScreen} />
     <MoreNav.Screen name={Routes.AiStudyCentre} component={StudyCentreScreen} />
     <MoreNav.Screen name={Routes.AiLibrary} component={LibraryScreen} />
-    <MoreNav.Screen name={Routes.AiModelManager} component={ModelHubScreen} options={{ animation: "slide_from_bottom" }} />
+    <MoreNav.Screen name={Routes.AiModelManager} component={ModelManagerScreen} options={{ animation: "slide_from_bottom" }} />
     <MoreNav.Screen name={Routes.OfficeHome} component={OfficeHomeScreen} />
     <MoreNav.Screen name={Routes.MyPdfStudio} component={MyPdfStudioScreen} />
     <MoreNav.Screen name={Routes.MyFiles} component={MyFilesScreen} />
@@ -213,22 +187,18 @@ type CustomTabBarProps = {
 };
 
 const CustomTabBar: React.FC<CustomTabBarProps> = ({ state, navigation }) => {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabBarOuter, { paddingBottom: insets.bottom + 10 }]}>
+    <View style={[styles.tabBarOuter, { paddingBottom: insets.bottom + 8 }]}>
       <GlassCard intensity="strong" style={styles.tabBar}>
         {state.routes.map((route: any, index: number) => {
           const isFocused = state.index === index;
           const tab = TABS[index];
-          const activeColor = tab.color;
 
           const onPress = () => {
-            const event = navigation.emit({
-              type: "tabPress",
-              target: route.key,
-              canPreventDefault: true,
-            });
+            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
@@ -243,30 +213,26 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({ state, navigation }) => {
               accessibilityState={isFocused ? { selected: true } : {}}
               accessibilityLabel={tab.label}
             >
-              <View
-                style={[
-                  styles.tabIconWrap,
-                  isFocused && styles.activeIconWrap,
-                ]}
-              >
+              <View style={[
+                styles.tabIconWrap,
+                isFocused && { backgroundColor: `${tab.color}18`, borderRadius: 12 },
+              ]}>
                 <Icon
                   name={isFocused ? tab.icon : `${tab.icon}-outline`}
                   size={20}
-                  color={isFocused ? activeColor : myos.textMuted}
+                  color={isFocused ? tab.color : theme.colors.textMuted}
                 />
-                {isFocused ? (
-                  <View style={[styles.tabDot, { backgroundColor: activeColor }]} />
-                ) : null}
+                {isFocused && (
+                  <View style={[styles.tabDot, { backgroundColor: tab.color }]} />
+                )}
               </View>
-              <Text
-                style={[
-                  styles.tabLabel,
-                  {
-                    color: isFocused ? activeColor : myos.textMuted,
-                    fontWeight: isFocused ? "700" : "500",
-                  },
-                ]}
-              >
+              <Text style={[
+                styles.tabLabel,
+                {
+                  color: isFocused ? tab.color : theme.colors.textMuted,
+                  fontWeight: isFocused ? "700" : "500",
+                },
+              ]}>
                 {tab.label}
               </Text>
             </Pressable>
@@ -298,21 +264,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 4,
     backgroundColor: "transparent",
   },
   tabBar: {
     flexDirection: "row",
-    borderRadius: 28,
-    paddingVertical: 7,
-    paddingHorizontal: 6,
-    backgroundColor: myos.glass,
-    borderColor: myos.accentBorder,
-    shadowColor: myos.accent,
-    shadowOpacity: 0.24,
-    shadowRadius: 20,
-    elevation: 12,
+    borderRadius: 24,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
   },
   tabItem: {
     flex: 1,
@@ -322,17 +282,11 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   tabIconWrap: {
-    width: 48,
-    height: 34,
+    width: 42,
+    height: 32,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
-    borderRadius: 14,
-  },
-  activeIconWrap: {
-    backgroundColor: myos.accentWash,
-    borderWidth: 1,
-    borderColor: myos.accentBorder,
   },
   tabDot: {
     position: "absolute",
@@ -342,7 +296,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   tabLabel: {
-    fontSize: myos.font.nav,
+    fontSize: 10,
     letterSpacing: 0.2,
   },
 });

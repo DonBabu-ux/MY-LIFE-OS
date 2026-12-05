@@ -3,6 +3,7 @@
 
     <!-- Permissions required by functionality that exists in this build. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -15,11 +16,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <!-- M.Y.O.S. Caller ID: requested only after explicit user consent. -->
-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- Special permission; granted only in Android usage-access settings. -->
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
 
     <!-- react-native-fs declares this, but backups use app-private DocumentDirectoryPath. -->
     <uses-permission
@@ -55,16 +51,6 @@
         android:name=".ai.RecordingService"
         android:exported="false"
         android:foregroundServiceType="microphone" />
-
-      <!-- User must grant the CALL_SCREENING role in Android settings. -->
-      <service
-        android:name=".caller.CallerScreeningService"
-        android:exported="true"
-        android:permission="android.permission.BIND_CALL_SCREENING_SERVICE">
-        <intent-filter>
-          <action android:name="android.telecom.CallScreeningService" />
-        </intent-filter>
-      </service>
 
       <receiver
         android:name=".ai.RecordingBootReceiver"

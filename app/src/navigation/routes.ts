@@ -25,10 +25,6 @@ export const Routes = {
 
   // Money stack
   FinanceHome: "FinanceHome",
-  Budgets: "Budgets",
-  Savings: "Savings",
-  Investments: "Investments",
-  RecurringIncome: "RecurringIncome",
   TransactionsList: "TransactionsList",
   TransactionDetail: "TransactionDetail",
   AddTransaction: "AddTransaction",
@@ -40,7 +36,6 @@ export const Routes = {
   PriceHistory: "PriceHistory",
 
   // Vault stack
-  VaultHome: "VaultHome",
   NotesList: "NotesList",
   NoteEditor: "NoteEditor",
   TagsManager: "TagsManager",
@@ -49,16 +44,12 @@ export const Routes = {
   DiaryEditor: "DiaryEditor",
 
   // Plan stack
-  PlanHome: "PlanHome",
-  Events: "Events",
-  Reminders: "Reminders",
   DayView: "DayView",
   TaskDetail: "TaskDetail",
   Upcoming: "Upcoming",
 
   // More stack
   MoreHub: "MoreHub",
-  Profile: "Profile",
   Permissions: "Permissions",
   UsageDashboard: "UsageDashboard",
   AppDetail: "AppDetail",
@@ -68,10 +59,6 @@ export const Routes = {
   ContactsList: "ContactsList",
   ContactDetail: "ContactDetail",
   DuplicateReview: "DuplicateReview",
-  CallerId: "CallerId",
-  RecentCalls: "RecentCalls",
-  CallerProfile: "CallerProfile",
-  SpamReports: "SpamReports",
   ReferralHome: "ReferralHome",
 
   // MyAI Studio stack
